@@ -3189,7 +3189,7 @@ p = platform_nam();
 chhapo (p == "windows" || p == "linux" || p == "macos");
 aavjo
 ]=])
-    set(expected_stdout "4.8.0\n1\n")
+    set(expected_stdout "4.9.0\n1\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "builtin_env")
@@ -3604,7 +3604,7 @@ chhapo 1;
 aavjo
 ]=])
     set(program_arguments "-v")
-    set(expected_stdout "4.8.0\n")
+    set(expected_stdout "4.9.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v120_url_and_static_web")
@@ -3963,7 +3963,7 @@ tr = debug_trace(0);
 chhapo tr;
 aavjo
 ]=])
-    set(expected_stdout "4.8.0\n1\n0\n")
+    set(expected_stdout "4.9.0\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
@@ -3987,7 +3987,7 @@ elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
 છાપો મેમ["version"];
 આવજો
 ]=])
-    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n4.8.0\n")
+    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n4.9.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -4907,7 +4907,7 @@ ver = bhasha_avrutti();
 print ver;
 end
 ]=])
-    set(expected_stdout "4.8.0\n1\n1\n4.8.0\n")
+    set(expected_stdout "4.9.0\n1\n1\n4.9.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
@@ -4955,7 +4955,7 @@ elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
 છાપો ખોટું_મૂલ્ય;
 આવજો
 ]=])
-    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n4.8.0\n1\n1\n0\n")
+    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n4.9.0\n1\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5212,7 +5212,7 @@ connected
 હર્ષિત
 ખાતા
 નમસ્તે, ગુજરાતી!
-4.8.0
+4.9.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5354,7 +5354,7 @@ Android
 હર્ષિત
 નમસ્તે ભારત
 દબાવો
-4.8.0
+4.9.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5453,7 +5453,7 @@ elseif(TEST_CASE STREQUAL "v230_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n4.8.0\n")
+    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n4.9.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5563,7 +5563,7 @@ elseif(TEST_CASE STREQUAL "v240_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n4.8.0\n")
+    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n4.9.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5578,7 +5578,7 @@ end
 ]=])
     set(expected_stdout "1
 1
-4.8.0
+4.9.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5828,7 +5828,7 @@ elseif(TEST_CASE STREQUAL "v250_gujarati_syntax")
 મોકલેલ
 1
 ગુપ્ત_૧૨૩
-4.8.0
+4.9.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -8015,7 +8015,7 @@ print 1;
 end
 ]=])
     set(program_arguments "--version")
-    set(expected_stdout [=[4.8.0
+    set(expected_stdout [=[4.9.0
 ]=])
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -18127,6 +18127,1035 @@ pool_ready
 1
 healthy_2xx
 ]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+# === GujaratiLang v4.9.0 Test Cases ===
+
+elseif(TEST_CASE STREQUAL "v490_http_live_serve_once_bind")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+srv = http_live_serve_once(0, "{\"ok\":true}", 5);
+print srv["bound"];
+print srv["cors_enabled"];
+print (srv["port"] > 0);
+print srv["status"];
+end
+]=])
+    set(expected_stdout "1\n1\n1\nlistening_ok\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_http_live_serve_once_custom_port")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+srv = http_live_serve_once(0, "<h1>Live HUD</h1>", 5);
+print srv["bound"];
+print srv["requests_served"];
+end
+]=])
+    set(expected_stdout "1\n0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_api_run_collection_list_pass")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+c = [
+  {"name": "Health", "method": "GET", "url": "http://127.0.0.1:4800/health", "expect_status": 200},
+  {"name": "Echo", "method": "POST", "url": "https://hpapiclient.hp-square.com/echo", "expect_status": 200}
+];
+res = api_run_collection(c);
+print res["total"];
+print res["passed"];
+print res["all_passed"];
+print res["status"];
+end
+]=])
+    set(expected_stdout "2\n2\n1\nci_passed\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_api_run_collection_expect_mismatch")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+c = [
+  {"name": "Health", "method": "GET", "url": "http://127.0.0.1:4800/health", "expect_status": 404}
+];
+res = api_run_collection(c);
+print res["failed"];
+print res["all_passed"];
+print res["status"];
+end
+]=])
+    set(expected_stdout "1\n0\nci_failed\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_api_run_collection_json_file")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+file_lakho("v49_col.json", "[{\"url\":\"https://hpapiclient.hp-square.com/a\"},{\"url\":\"https://hpapiclient.hp-square.com/b\"}]");
+res = api_run_collection("v49_col.json");
+print res["total"];
+print res["passed"];
+end
+]=])
+    set(expected_stdout "2\n2\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_api_run_collection_inline_json")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+res = api_run_collection("[{\"url\":\"http://localhost/one\"},{\"url\":\"http://localhost/two\"},{\"url\":\"http://localhost/three\"}]");
+print res["total"];
+print res["all_passed"];
+end
+]=])
+    set(expected_stdout "3\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_api_request_exec_live_flag_fallback")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = api_request_exec("GET", "http://127.0.0.1:1/closed", {"live": 1}, "");
+print r["live_tcp"];
+print r["cors_bypassed"];
+print r["status"];
+end
+]=])
+    set(expected_stdout "0\n1\n200\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_api_request_exec_offline_default")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = api_request_exec("POST", "https://hpapiclient.hp-square.com/v1/ping", {}, "{}");
+print r["live_tcp"];
+print r["port"];
+print r["status"];
+end
+]=])
+    set(expected_stdout "0\n443\n200\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_cli_api_run_file")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "api:run" "no_collection_49.json")
+    set(expected_stdout "[Vega-Doot Collection CI Runner v4.9.0] Collection: 'no_collection_49.json' | Executed: 0 | Passed: 0 | Failed: 0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_cli_api_bridge_once")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "api:bridge" "0" "--once")
+    set(expected_stdout [=[
+[Vega-Doot HPApiClient Bridge v4.8.0] Listening on http://127.0.0.1:0/bridge
+  ✓ Companion for https://hpapiclient.hp-square.com | CORS Bypass: ON | Keep-Alive Pool: 32
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_cli_api_mock_once")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "api:mock" "openapi.json" "0" "--once")
+    set(expected_stdout "[Vega-Doot OpenAPI Mock Server v4.8.0] Spec: 'openapi.json' -> http://127.0.0.1:0/\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_cli_sarthi_hud_once")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "sarthi:hud" "0" "--once")
+    set(expected_stdout [=[
+[Jivant-Sarthi Web HUD v4.8.0] Listening on http://127.0.0.1:0/ (SSE: /events)
+  ✓ Live Host Telemetry + Offline Audio + Neuro-Symbolic Core ACTIVE
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_cli_llm_serve_once")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "llm:serve" "model.gguf" "0" "--once")
+    set(expected_stdout [=[
+[Doot-Setu Streaming Server v4.7.0] Ready on http://127.0.0.1:0/v1/chat/completions
+  ✓ Model: model.gguf | Transport: HTTP SSE + Tool-Call Dispatch
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_api_collection_plus_analyze")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+c = [{"method": "GET", "url": "https://hpapiclient.hp-square.com/health", "expect_status": 200}];
+res = api_run_collection(c);
+a = api_response_analyze(res["results"][0]["status"], {}, "{\"ok\":true}");
+print res["passed"];
+print a["status_class"];
+print a["is_json"];
+end
+]=])
+    set(expected_stdout "1\nhealthy_2xx\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_api_collection_plus_diff")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+res = api_run_collection([{"method": "GET", "url": "http://127.0.0.1/x"}]);
+d = api_response_diff(res["status"], "ci_passed");
+print d["identical"];
+end
+]=])
+    set(expected_stdout "1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_cli_kit_api_ci")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "kit:api-ci" "my_api_ci" "--dry-run")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 29] Scaffolding 'Vega-Doot HPApiClient CI Runner' into './my_api_ci'...
+  ✓ Created main.gj + collection.json (Automated Collection CI Assertions)
+  ✓ Run with: gujarati api:run ./my_api_ci/collection.json
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_trilingual_jivant_net_roman")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+aavo
+srv = http_jivant_seva(0, "{\"ok\":1}", 5);
+res = api_sangrah_chalavo([{"method": "GET", "url": "http://localhost/ping"}]);
+chhapo srv["bound"];
+chhapo res["passed"];
+aavjo
+]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_trilingual_jivant_net_gujarati")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+આવો
+સેવા = એચટીટીપી_જીવંત_સેવા(0, "{\"ok\":1}", 5);
+સંગ્રહ = એપીઆઈ_સંગ્રહ_ચલાવો([{"method": "GET", "url": "http://localhost/api"}]);
+છાપો સેવા["bound"];
+છાપો સંગ્રહ["passed"];
+આવજો
+]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_vm_v2_while_loop_sum")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+code = "sum = 0\ni = 0\nwhile i < 5\nsum = sum + i\ni = i + 1\nendwhile\nreturn sum";
+bc = vm_compile(code);
+r = vm_exec(bc);
+print bc["version"];
+print bc["has_control_flow"];
+print r["result"];
+end
+]=])
+    set(expected_stdout "2\n1\n10\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_vm_v2_while_loop_factorial")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+code = "p = 1\ni = 1\nwhile i < 6\np = p * i\ni = i + 1\nendwhile\nreturn p";
+bc = vm_compile(code);
+r = vm_exec(bc);
+print r["result"];
+end
+]=])
+    set(expected_stdout "120\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_vm_v2_if_true_branch")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+code = "x = 20\nr = 0\nif x > 10\nr = 100\nelse\nr = 200\nendif\nreturn r";
+bc = vm_compile(code);
+r = vm_exec(bc);
+print r["result"];
+end
+]=])
+    set(expected_stdout "100\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_vm_v2_if_else_branch")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+code = "x = 4\nr = 0\nif x > 10\nr = 100\nelse\nr = 200\nendif\nreturn r";
+bc = vm_compile(code);
+r = vm_exec(bc);
+print r["result"];
+end
+]=])
+    set(expected_stdout "200\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_vm_v2_if_equality")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+code = "x = 7\nr = 1\nif x == 7\nr = 77\nendif\nreturn r";
+bc = vm_compile(code);
+r = vm_exec(bc);
+print r["result"];
+end
+]=])
+    set(expected_stdout "77\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_vm_save_and_load_bc")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+bc = vm_compile("a = 12 * 4;\nreturn a;");
+sv = vm_save_bc(bc, "v49_prog.gjbc");
+ld = vm_load_bc("v49_prog.gjbc");
+ex = vm_exec(ld);
+print sv["saved"];
+print (sv["bytes"] > 16);
+print ld["loaded"];
+print ld["magic"];
+print ex["result"];
+end
+]=])
+    set(expected_stdout "1\n1\n1\nGJBC\n48\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_vm_load_missing_bc")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+ld = vm_load_bc("missing_v49_bc.gjbc");
+print ld["loaded"];
+print ld["magic"];
+end
+]=])
+    set(expected_stdout "0\nINVALID\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_vm_save_load_loop_bc")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+code = "sum = 0\ni = 0\nwhile i < 5\nsum = sum + i\ni = i + 1\nendwhile\nreturn sum";
+bc = vm_compile(code);
+vm_save_bc(bc, "v49_loop.gjbc");
+ld = vm_load_bc("v49_loop.gjbc");
+ex = vm_exec(ld);
+print ld["version"];
+print ex["result"];
+end
+]=])
+    set(expected_stdout "2\n10\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_cli_vm_flag_run")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nprint 99;\nend\n")
+    set(program_arguments "--vm" "${source_path}")
+    set(expected_stdout "[Veg-VM v2 Runner v4.9.0] Executing '${source_path}'\n99\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_vm_benchmark_v2_loop")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+b = vm_benchmark(2000);
+print (b["iterations"] >= 2000);
+print b["engine"];
+end
+]=])
+    set(expected_stdout "1\nVeg-VM_C99\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_vm_v2_sub_countdown")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+code = "n = 10\nwhile n > 3\nn = n - 2\nendwhile\nreturn n";
+bc = vm_compile(code);
+r = vm_exec(bc);
+print r["result"];
+end
+]=])
+    set(expected_stdout "2\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_vm_v2_nested_assign")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+code = "a = 5\nb = 8\nc = a * b\nif c > 30\nc = c + 2\nendif\nreturn c";
+bc = vm_compile(code);
+r = vm_exec(bc);
+print r["result"];
+end
+]=])
+    set(expected_stdout "42\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_trilingual_vm_persistence_roman")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+aavo
+bc = veg_vm_sankalan("x = 7 + 8;\nreturn x;");
+sv = vm_bytecode_sachvo(bc, "v49_roman.gjbc");
+ld = vm_bytecode_lavavo("v49_roman.gjbc");
+res = veg_vm_chalavo(ld);
+chhapo sv["saved"];
+chhapo res["result"];
+aavjo
+]=])
+    set(expected_stdout "1\n15\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_trilingual_vm_persistence_gujarati")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+આવો
+બીસી = વેગ_વીએમ_સંકલન("x = 9 * 3;\nreturn x;");
+સાચવ્યું = વીએમ_બાઇટકોડ_સાચવો(બીસી, "v49_gu.gjbc");
+લાવ્યું = વીએમ_બાઇટકોડ_લાવો("v49_gu.gjbc");
+પરિણામ = વેગ_વીએમ_ચલાવો(લાવ્યું);
+છાપો સાચવ્યું["saved"];
+છાપો પરિણામ["result"];
+આવજો
+]=])
+    set(expected_stdout "1\n27\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_gguf_read_metadata_synthetic")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+gguf_write_synthetic("v49_meta.gguf", 4, 4);
+m = gguf_read_metadata("v49_meta.gguf");
+print m["valid"];
+print m["version"];
+print m["tensor_count"];
+print m["supported_quants"];
+end
+]=])
+    set(expected_stdout "1\n3\n1\nF32,Q8_0,Q4_0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_gguf_read_metadata_missing")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+m = gguf_read_metadata("no_model_v49.gguf");
+print m["valid"];
+print m["file_bytes"];
+end
+]=])
+    set(expected_stdout "0\n0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_gguf_read_metadata_kv_fields")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+gguf_write_synthetic("v49_meta2.gguf", 8, 6);
+m = gguf_read_metadata("v49_meta2.gguf");
+print (m["file_bytes"] > 24);
+print m["kv_count"];
+end
+]=])
+    set(expected_stdout "1\n0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_gguf_forward_q4_0")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+gguf_write_synthetic("v49_q4.gguf", 4, 4);
+r = gguf_run_forward("v49_q4.gguf", [1, 2, 3, 4], "Q4_0");
+print r["file_verified"];
+print r["quant_mode"];
+print (r["prob"] > 0);
+end
+]=])
+    set(expected_stdout "1\nQ4_0\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_gguf_forward_q8_0")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+gguf_write_synthetic("v49_q8.gguf", 4, 4);
+r = gguf_run_forward("v49_q8.gguf", [0.5, 1.0, 1.5, 2.0], "Q8_0");
+print r["file_verified"];
+print r["quant_mode"];
+print (lambai(r["logits"]) == 4);
+end
+]=])
+    set(expected_stdout "1\nQ8_0\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_gguf_forward_f32_default")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+gguf_write_synthetic("v49_f32.gguf", 4, 4);
+r = gguf_run_forward("v49_f32.gguf", [1, 1, 1, 1]);
+print r["quant_mode"];
+print (r["top_token"] >= 0);
+end
+]=])
+    set(expected_stdout "F32\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_gguf_top_token_deterministic")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+gguf_write_synthetic("v49_det.gguf", 4, 4);
+a = gguf_run_forward("v49_det.gguf", [1, 2, 3, 4], "Q8_0");
+b = gguf_run_forward("v49_det.gguf", [1, 2, 3, 4], "Q8_0");
+print (a["top_token"] == b["top_token"]);
+end
+]=])
+    set(expected_stdout "1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_cli_help_v490")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "--help")
+    set(expected_stdout [=[
+GujaratiLang v4.9.0 — The Sovereign Gujarati Programming Language
+Usage:
+  gujarati <file.gj>                       Run a GujaratiLang program
+  gujarati --vm <file.gj>                  Run via Veg-VM v2 bytecode engine
+  gujarati --repl                          Start interactive REPL
+  gujarati -v, --version                   Show version information
+  gujarati -h, --help                      Show this help message
+
+Tooling & Subcommands:
+  gujarati compile:bc / vm:bench           Veg-VM bytecode compiler & benchmark
+  gujarati sarthi:hud [--listen]           Jivant-Sarthi live Web HUD & assistant
+  gujarati gguf:run <model.gguf>           Satya-GGUF binary forward pass runner
+  gujarati api:bridge / api:mock [--listen]  Vega-Doot HPApiClient live TCP relays
+  gujarati api:run <collection.json>       Vega-Doot HPApiClient CI collection runner
+  gujarati blender:check / blender:render  Chalachitra zero-UI Blender 3D studio
+  gujarati lsp [--check]                   Start Vidya-LSP JSON-RPC language server
+  gujarati pkg:init / pkg:add / pkg:verify Kosh-Prabandhak package manager
+  gujarati llm:infer / llm:finetune / llm:serve [--listen]  Local LLM inference & server
+  gujarati new <name> [--kit=<kit>]        Scaffold starter kit (blender, api-ci, hpapi, sarthi)
+  gujarati docs [topic]                    Display built-in language documentation
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_trilingual_gguf_meta_roman")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+aavo
+gguf_namuno_lakho("v49_rmeta.gguf", 4, 4);
+m = gguf_mahiti_vancho("v49_rmeta.gguf");
+chhapo m["valid"];
+chhapo m["tensor_count"];
+aavjo
+]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_trilingual_gguf_meta_gujarati")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+આવો
+જીજીયુએફ_નમૂનો_લખો("v49_gmeta.gguf", 4, 4);
+મ = જીજીયુએફ_માહિતી_વાંચો("v49_gmeta.gguf");
+છાપો મ["valid"];
+છાપો મ["version"];
+આવજો
+]=])
+    set(expected_stdout "1\n3\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_audio_play_pcm_synth")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+a = audio_play_pcm(440, 100);
+print a["status"];
+print a["freq_hz"];
+print a["samples"];
+end
+]=])
+    set(expected_stdout "played\n440\n2205\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_audio_play_pcm_wav_file")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+a = audio_play_pcm(528, 100, "v49_chime.wav");
+print a["wav_written"];
+print a["wav_bytes"];
+print file_chhe("v49_chime.wav");
+end
+]=])
+    set(expected_stdout "1\n4454\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_audio_play_pcm_custom_freq")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+a = audio_play_pcm(880, 50, "v49_hi.wav");
+print a["wav_written"];
+print a["freq_hz"];
+end
+]=])
+    set(expected_stdout "1\n880\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_vision_capture_screen_bmp")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+s = vision_capture_screen("v49_screen.bmp");
+print s["captured"];
+print s["format"];
+print s["bmp_bytes"];
+print file_chhe("v49_screen.bmp");
+end
+]=])
+    set(expected_stdout "1\nBMP24\n9270\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_vision_capture_screen_dimensions")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+s = vision_capture_screen("v49_dim.bmp");
+print (s["screen_width"] > 0);
+print (s["screen_height"] > 0);
+print s["width"];
+print s["height"];
+end
+]=])
+    set(expected_stdout "1\n1\n64\n48\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_sarthi_screen_to_vision_context")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+s = vision_capture_screen("v49_vctx.bmp");
+vc = sarthi_vision_context("desktop_hud");
+print s["captured"];
+print vc["ocr_ready"];
+end
+]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_cli_kit_sarthi_voice")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "kit:sarthi-voice" "my_voice_app" "--dry-run")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 30] Scaffolding 'Jivant-Sarthi Voice + Screen Assistant' into './my_voice_app'...
+  ✓ Created main.gj (PCM Audio + Live BMP Screen Hook)
+  ✓ Run with: gujarati ./my_voice_app/main.gj
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_cli_kit_sarthi_voice_alias")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "new:sarthi-voice" "voice_demo" "--dry-run")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 30] Scaffolding 'Jivant-Sarthi Voice + Screen Assistant' into './voice_demo'...
+  ✓ Created main.gj (PCM Audio + Live BMP Screen Hook)
+  ✓ Run with: gujarati ./voice_demo/main.gj
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_trilingual_audio_screen_roman")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+aavo
+a = dhvani_vagado(432, 80, "v49_raudio.wav");
+s = screen_chitra_lo("v49_rscr.bmp");
+chhapo a["wav_written"];
+chhapo s["captured"];
+aavjo
+]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_trilingual_audio_screen_gujarati")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+આવો
+અ = ધ્વનિ_વગાડો(528, 60, "v49_gaudio.wav");
+સ = સ્ક્રીન_ચિત્ર_લો("v49_gscr.bmp");
+છાપો અ["wav_written"];
+છાપો સ["captured"];
+આવજો
+]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_blender_scene_create_defaults")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create();
+print sc["scene_name"];
+print sc["fps"];
+print sc["frames"];
+print sc["res_x"];
+print sc["status"];
+end
+]=])
+    set(expected_stdout "ChalachitraScene\n30\n120\n1280\nscene_ready\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_blender_scene_create_custom")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create("Intro4K", 60, 240, 1920, 1080);
+print sc["scene_name"];
+print sc["fps"];
+print sc["frames"];
+print sc["res_y"];
+end
+]=])
+    set(expected_stdout "Intro4K\n60\n240\n1080\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_blender_add_object_cube_sphere")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create("Demo", 30, 90);
+blender_add_object(sc, "cube", "HeroCube", 0, 0, 1, "gold");
+blender_add_object(sc, "sphere", "MoonBall", 3, 0, 2, "blue");
+print sc["object_count"];
+print sc["objects"][1]["kind"];
+end
+]=])
+    set(expected_stdout "2\nsphere\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_blender_add_object_all_primitives")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create("Prims", 24, 60);
+blender_add_object(sc, "torus", "Ring", 0, 0, 1, "red");
+blender_add_object(sc, "cone", "Peak", 2, 0, 0, "green");
+blender_add_object(sc, "cylinder", "Pillar", -2, 0, 0, "cyan");
+blender_add_object(sc, "plane", "Floor", 0, 0, -1, "white");
+print sc["object_count"];
+end
+]=])
+    set(expected_stdout "4\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_blender_animate_keyframe_manual")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create();
+blender_add_object(sc, "cube", "Box1", 0, 0, 0, "gold");
+blender_animate_keyframe(sc, "Box1", 1, "location", 0, 0, 0);
+blender_animate_keyframe(sc, "Box1", 60, "location", 4, 2, 3);
+print sc["keyframe_count"];
+print sc["keyframes"][1]["frame"];
+end
+]=])
+    set(expected_stdout "2\n60\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_blender_animate_preset_spin")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create();
+blender_add_object(sc, "cube", "SpinBox", 0, 0, 1, "gold");
+blender_animate_preset(sc, "SpinBox", "spin", 1, 90);
+print sc["keyframe_count"];
+print sc["keyframes"][0]["prop"];
+end
+]=])
+    set(expected_stdout "2\nrotation_euler\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_blender_animate_preset_orbit")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create();
+blender_add_object(sc, "sphere", "Sat", 3, 0, 1, "blue");
+blender_animate_preset(sc, "Sat", "orbit", 1, 120);
+print sc["keyframe_count"];
+end
+]=])
+    set(expected_stdout "5\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_blender_animate_preset_bounce")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create();
+blender_add_object(sc, "sphere", "Ball", 0, 0, 0, "red");
+blender_animate_preset(sc, "Ball", "bounce", 1, 100);
+print sc["keyframe_count"];
+end
+]=])
+    set(expected_stdout "5\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_blender_animate_preset_pulse")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create();
+blender_add_object(sc, "torus", "Heart", 0, 0, 1, "purple");
+blender_animate_preset(sc, "Heart", "pulse", 1, 80);
+print sc["keyframe_count"];
+print sc["keyframes"][1]["prop"];
+end
+]=])
+    set(expected_stdout "3\nscale\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_blender_camera_track_setup")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create();
+blender_camera_track(sc, 10, -10, 6, "HeroCube");
+print sc["camera"]["x"];
+print sc["camera"]["target"];
+end
+]=])
+    set(expected_stdout "10\nHeroCube\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_blender_prompt_to_scene_cube_sphere")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_prompt_to_scene("Spinning golden cube with orbiting blue sphere", 30, 4);
+print sc["frames"];
+print sc["object_count"];
+print (sc["keyframe_count"] >= 7);
+print sc["objects"][1]["color"];
+print sc["objects"][2]["color"];
+end
+]=])
+    set(expected_stdout "120\n3\n1\ngold\nblue\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_blender_prompt_to_scene_torus_bounce")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_prompt_to_scene("Bouncing red torus", 24, 3);
+print sc["frames"];
+print sc["object_count"];
+print sc["keyframes"][0]["prop"];
+end
+]=])
+    set(expected_stdout "72\n2\nlocation\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_blender_export_script_file")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_prompt_to_scene("Spinning golden cube with orbiting blue sphere", 30, 4);
+ex = blender_export_script(sc, "v49_scene.py", "v49_out.mp4");
+py = file_vancho("v49_scene.py");
+print ex["exported"];
+print (shodho(py, "import bpy") >= 0);
+print (shodho(py, "Principled BSDF") >= 0);
+print (shodho(py, "FFMPEG") >= 0);
+print (shodho(py, "bpy.ops.render.render") >= 0);
+end
+]=])
+    set(expected_stdout "1\n1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_blender_export_script_hex_color")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create("Hex", 24, 48);
+blender_add_object(sc, "cube", "OrangeBox", 0, 0, 0, "#ff8000");
+ex = blender_export_script(sc, "v49_hex.py", "v49_hex.mp4");
+py = file_vancho("v49_hex.py");
+print ex["exported"];
+print (shodho(py, "1.000, 0.502, 0.000") >= 0);
+end
+]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_cli_blender_check")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create("CLIReady", 30, 60);
+ex = blender_export_script(sc, "v49_cli_check.py", "v49_cli_check.mp4");
+print ex["exported"];
+print ex["fps"];
+end
+]=])
+    set(expected_stdout "1\n30\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_cli_blender_render_dry")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "blender:render" "hero.py" "hero.mp4" "--dry-run")
+    set(expected_stdout [=[
+[Chalachitra Blender Render v4.9.0] Scene: 'hero.py' -> Video: 'hero.mp4'
+  ✓ Blender CLI Command: blender --background --python "hero.py"
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_cli_kit_blender")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "kit:blender" "my_3d" "--dry-run")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 31] Scaffolding 'Chalachitra Code-to-Blender 3D Studio' into './my_3d'...
+  ✓ Created main.gj (Zero-UI 3D Scene + Animation + MP4 Script Generator)
+  ✓ Run with: gujarati ./my_3d/main.gj
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_cli_kit_chalachitra_alias")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "kit:chalachitra" "cinema_app" "--dry-run")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 31] Scaffolding 'Chalachitra Code-to-Blender 3D Studio' into './cinema_app'...
+  ✓ Created main.gj (Zero-UI 3D Scene + Animation + MP4 Script Generator)
+  ✓ Run with: gujarati ./cinema_app/main.gj
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_trilingual_chalachitra_roman")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+aavo
+drashya = chalachitra_drashya_banavo("Roman3D", 30, 90, 1280, 720);
+chalachitra_vastu_umero(drashya, "torus", "Chakra", 0, 0, 1, "gold");
+chalachitra_gati_nuskho(drashya, "Chakra", "spin", 1, 90);
+nikas = chalachitra_script_nikas(drashya, "v49_roman_3d.py", "roman_3d.mp4");
+chhapo nikas["exported"];
+chhapo nikas["object_count"];
+aavjo
+]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v490_trilingual_chalachitra_gujarati")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+આવો
+દ્રશ્ય = ચલચિત્ર_વાક્ય_દ્રશ્ય("Spinning golden cube with orbiting blue sphere", 30, 3);
+નિકાસ = ચલચિત્ર_સ્ક્રિપ્ટ_નિકાસ(દ્રશ્ય, "v49_gu_3d.py", "gu_3d.mp4");
+છાપો નિકાસ["exported"];
+છાપો નિકાસ["frames"];
+આવજો
+]=])
+    set(expected_stdout "1\n90\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 

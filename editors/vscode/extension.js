@@ -1,4 +1,4 @@
-// Zero-dependency VS Code extension host for GujaratiLang (v4.8.0 Vidya-IDE)
+// Zero-dependency VS Code extension host for GujaratiLang (v4.9.0 Vidya-IDE)
 const vscode = require("vscode");
 const { spawn } = require("child_process");
 
@@ -79,8 +79,11 @@ function activate(context) {
         const docs = {
           sarthi_goal_plan: "S.A.R.T.H.I. neuro-symbolic autonomous goal planner (zero external AI).",
           api_load_bench: "Vega-Doot parallel API load benchmarker returning p50/p95/p99 and RPS.",
-          vm_compile: "Veg-VM pure C99 bytecode compiler emitting GJBC chunks.",
-          gguf_run_forward: "Satya-GGUF real binary GGUF v3 forward pass runner."
+          api_run_collection: "Vega-Doot CI runner executing Postman/OpenAPI/array request suites with assertions.",
+          vm_compile: "Veg-VM v2 pure C99 bytecode compiler supporting loops, branches & GJBC chunks.",
+          gguf_run_forward: "Satya-GGUF v2 binary GGUF forward pass supporting F32, Q8_0, and Q4_0.",
+          blender_prompt_to_scene: "Chalachitra zero-UI prompt-to-Blender 3D animation scene generator.",
+          blender_export_script: "Chalachitra standalone bpy script & H.264 MP4 render config exporter."
         };
         if (docs[word]) return new vscode.Hover(docs[word]);
         return null;

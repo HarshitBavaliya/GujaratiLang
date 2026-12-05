@@ -3136,5 +3136,29 @@
       "print(\"Result: \" + lakhan(res[\"result\"]) + \" | Status: \" + res[\"status\"]);"
     ],
     "description": "Compile source to GJBC bytecode and execute on Veg-VM."
+  },
+  "Chalachitra Zero-UI Code-to-Blender 3D Animation (v4.9.0)": {
+    "prefix": [
+      "blender_scene",
+      "chalachitra"
+    ],
+    "body": [
+      "// Generate a ready-to-render Blender bpy animation script + MP4 video target",
+      "scene = blender_prompt_to_scene(\"${1:Spinning golden cube with orbiting blue sphere}\", 30, 4);",
+      "out = blender_export_script(scene, \"${2:chalachitra_scene.py}\", \"${3:chalachitra_out.mp4}\");",
+      "print(\"Exported \" + out[\"script_path\"] + \" (\" + lakhan(out[\"frames\"]) + \" frames)\");"
+    ],
+    "description": "Generate a standalone Blender bpy Python animation script with zero Blender UI required."
+  },
+  "Vega-Doot Collection CI Runner (v4.9.0)": {
+    "prefix": [
+      "api_run_ci",
+      "hpapi_ci"
+    ],
+    "body": [
+      "res = api_run_collection(\"${1:collection.json}\");",
+      "print(\"CI Passed: \" + lakhan(res[\"passed\"]) + \"/\" + lakhan(res[\"total\"]));"
+    ],
+    "description": "Execute an API collection against HPApiClient/local endpoints with CI status verification."
   }
 }

@@ -657,3 +657,13 @@ GujaratiLang v4.6.0 introduces sovereign, offline Large Language Model (LLM) tra
 - **Satya-GGUF (Binary GGUF v3):** `gguf_parse_binary` (`gguf_dvibhagi_vancho` / `જીજીયુએફ_દ્વિભાગી_વાંચો`), `gguf_write_synthetic` (`gguf_namuno_lakho` / `જીજીયુએફ_નમૂનો_લખો`), `gguf_run_forward` (`gguf_aagal_chalavo` / `જીજીયુએફ_આગળ_ચલાવો`).
 - **Vidya-IDE (Symbol Extraction):** `lsp_extract_symbols` (`vidya_chinha_shodho` / `વિદ્યા_ચિહ્ન_શોધો`).
 - **Vega-Doot (HPApiClient Acceleration):** See [docs/VEGA_DOOT_HPAPICLIENT.md](VEGA_DOOT_HPAPICLIENT.md) for all 13 trilingual built-ins (`api_pool_create`, `api_request_exec`, `api_load_bench`, `api_import_curl`, `api_import_openapi`, `api_import_postman`, `api_codegen`, `api_ws_probe`, `api_sse_tap`, `api_graphql_introspect`, `api_mock_route`, `api_response_analyze`, `api_response_diff`).
+
+---
+
+### 16. v4.9.0 Jivant-Net, Veg-VM v2, Satya-Core & Chalachitra (Blender 3D Studio)
+
+- **Jivant-Net (Live TCP Relays & Collection CI):** `api_run_collection` (`api_sangrah_chalavo` / `એપીઆઈ_સંગ્રહ_ચલાવો`), `http_live_serve_once` (`http_jivant_seva` / `એચટીટીપી_જીવંત_સેવા`), `--listen` / `--once` TCP sockets on `api:bridge`, `api:mock`, `sarthi:hud`, `llm:serve`, and outbound TCP probing in `api_request_exec` (`{"live": 1}`).
+- **Veg-VM v2 (Control-Flow & Binary `.gjbc` Persistence):** `while` / `if` / `else` jump compilation (`VEG_OP_JMP`, `VEG_OP_JMP_IF_FALSE`), `vm_save_bc` (`vm_bytecode_sachvo` / `વીએમ_બાઇટકોડ_સાચવો`), `vm_load_bc` (`vm_bytecode_lavavo` / `વીએમ_બાઇટકોડ_લાવો`), and `gujarati --vm <file.gj>`.
+- **Satya-GGUF v2 (Metadata & Q4_0 / Q8_0 Dequant):** `gguf_read_metadata` (`gguf_mahiti_vancho` / `જીજીયુએફ_માહિતી_વાંચો`) and 3rd quantization mode parameter on `gguf_run_forward` (`"F32"`, `"Q8_0"`, `"Q4_0"`).
+- **Jivant-Audio & Screen:** `audio_play_pcm` (`dhvani_vagado` / `ધ્વનિ_વગાડો`) and `vision_capture_screen` (`screen_chitra_lo` / `સ્ક્રીન_ચિત્ર_લો`).
+- **Chalachitra (Zero-UI Code-to-Blender 3D Animation & Video Studio):** See [docs/CHALACHITRA_BLENDER.md](CHALACHITRA_BLENDER.md) for `blender_scene_create` (`chalachitra_drashya_banavo` / `ચલચિત્ર_દ્રશ્ય_બનાવો`), `blender_add_object` (`chalachitra_vastu_umero` / `ચલચિત્ર_વસ્તુ_ઉમેરો`), `blender_animate_keyframe` (`chalachitra_gati_bindu` / `ચલચિત્ર_ગતિ_બિંદુ`), `blender_animate_preset` (`chalachitra_gati_nuskho` / `ચલચિત્ર_ગતિ_નુસખો`), `blender_camera_track` (`chalachitra_camera_set` / `ચલચિત્ર_કેમેરા_સેટ`), `blender_prompt_to_scene` (`chalachitra_vakya_drashya` / `ચલચિત્ર_વાક્ય_દ્રશ્ય`), `blender_export_script` (`chalachitra_script_nikas` / `ચલચિત્ર_સ્ક્રિપ્ટ_નિકાસ`), and CLI `blender:check` / `blender:render`.

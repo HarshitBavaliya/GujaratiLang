@@ -1,3 +1,15 @@
+## [4.9.0] - 2026-12-06
+
+### Major Release — Synchronized with GujaratiLang v4.9.0 (Jivant-Net, Veg-VM v2, Satya-Core & Chalachitra 3D)
+This 65-point mega-milestone brings live TCP/CI networking, bytecode control-flow & persistence, GGUF metadata/dequant, WAV/screen capture, and zero-UI Blender animation scripting (1,292 tests):
+
+- **Jivant-Net (Phase 1)**: `api_run_collection`, `http_live_serve_once`, live `--listen`/`--once` TCP sockets for `api:bridge`, `api:mock`, `sarthi:hud`, `llm:serve`, and outbound TCP probing inside `api_request_exec`.
+- **Veg-VM v2 (Phase 2)**: `while`/`if`/`else` jump compilation (`OP_JMP`, `OP_JMP_IF_FALSE`), `vm_save_bc`, `vm_load_bc`, and `--vm <file.gj>`.
+- **Satya-GGUF v2 (Phase 3)**: `gguf_read_metadata` and `Q4_0`/`Q8_0` dequantized forward execution.
+- **Jivant-Audio & Screen (Phase 4)**: `audio_play_pcm` (RIFF/WAVE `.wav` + Windows PCM playback) and `vision_capture_screen` (BMP24 capture).
+- **Chalachitra Code-to-Blender 3D Studio (Phase 6)**: `blender_scene_create`, `blender_add_object`, `blender_animate_keyframe`, `blender_animate_preset`, `blender_camera_track`, `blender_prompt_to_scene`, `blender_export_script` + CLI `blender:check` & `blender:render`.
+- **Starter Kits 29–31**: `--kit=api-ci`, `--kit=sarthi-voice`, `--kit=blender` (`--kit=chalachitra`).
+
 ## [4.8.0] - 2026-12-05
 
 ### Major Release — Synchronized with GujaratiLang v4.8.0 (Veg, Jivant-Sarthi, Satya-GGUF & Vega-Doot)

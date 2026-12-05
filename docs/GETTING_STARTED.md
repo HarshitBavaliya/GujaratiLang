@@ -20,7 +20,7 @@ Extract the archive and add the directory to your system's `PATH`:
 ```bash
 # Verify installation
 gujarati --version
-# Output: 4.8.0
+# Output: 4.9.0
 ```
 
 ### Option B: Build from Source (Any Platform with C99 & CMake)
@@ -128,6 +128,8 @@ gujarati new synth_studio --kit=audio
 cd synth_studio
 gujarati app.gj
 ```
+
+New **v4.9.0 Starter Kits 29–31** (`gujarati kit:api-ci`, `gujarati kit:sarthi-voice`, `gujarati kit:blender` / `gujarati kit:chalachitra`) are also ready out of the box — see [Chalachitra Zero-UI Blender Guide](CHALACHITRA_BLENDER.md)!
 
 ---
 

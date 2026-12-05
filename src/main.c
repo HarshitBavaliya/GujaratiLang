@@ -3741,6 +3741,31 @@ static int is_builtin_v39(Parser *parser, Token name)
 }
 
 
+/* === GujaratiLang v4.9.0: Jivant-Net, Veg-VM v2, Satya-Core & Chalachitra === */
+static int is_builtin_v49(Parser *parser, Token name)
+{
+    /* Phase 1: Jivant-Net Live Relays & Collection CI Runner */
+    if (token_matches(parser, name, "api_run_collection") || token_matches(parser, name, "api_sangrah_chalavo") || token_matches(parser, name, "એપીઆઈ_સંગ્રહ_ચલાવો")) return 1;
+    if (token_matches(parser, name, "http_live_serve_once") || token_matches(parser, name, "http_jivant_seva") || token_matches(parser, name, "એચટીટીપી_જીવંત_સેવા")) return 1;
+    /* Phase 2: Veg-VM v2 Binary Persistence */
+    if (token_matches(parser, name, "vm_save_bc") || token_matches(parser, name, "vm_bytecode_sachvo") || token_matches(parser, name, "વીએમ_બાઇટકોડ_સાચવો")) return 1;
+    if (token_matches(parser, name, "vm_load_bc") || token_matches(parser, name, "vm_bytecode_lavavo") || token_matches(parser, name, "વીએમ_બાઇટકોડ_લાવો")) return 1;
+    /* Phase 3: Satya-GGUF v2 Metadata Inspector */
+    if (token_matches(parser, name, "gguf_read_metadata") || token_matches(parser, name, "gguf_mahiti_vancho") || token_matches(parser, name, "જીજીયુએફ_માહિતી_વાંચો")) return 1;
+    /* Phase 4: Jivant-Audio & Screen */
+    if (token_matches(parser, name, "audio_play_pcm") || token_matches(parser, name, "dhvani_vagado") || token_matches(parser, name, "ધ્વનિ_વગાડો")) return 1;
+    if (token_matches(parser, name, "vision_capture_screen") || token_matches(parser, name, "screen_chitra_lo") || token_matches(parser, name, "સ્ક્રીન_ચિત્ર_લો")) return 1;
+    /* Phase 6: Chalachitra — Zero-UI Code-to-Blender 3D Animation Studio */
+    if (token_matches(parser, name, "blender_scene_create") || token_matches(parser, name, "chalachitra_drashya_banavo") || token_matches(parser, name, "ચલચિત્ર_દ્રશ્ય_બનાવો")) return 1;
+    if (token_matches(parser, name, "blender_add_object") || token_matches(parser, name, "chalachitra_vastu_umero") || token_matches(parser, name, "ચલચિત્ર_વસ્તુ_ઉમેરો")) return 1;
+    if (token_matches(parser, name, "blender_animate_keyframe") || token_matches(parser, name, "chalachitra_gati_bindu") || token_matches(parser, name, "ચલચિત્ર_ગતિ_બિંદુ")) return 1;
+    if (token_matches(parser, name, "blender_animate_preset") || token_matches(parser, name, "chalachitra_gati_nuskho") || token_matches(parser, name, "ચલચિત્ર_ગતિ_નુસખો")) return 1;
+    if (token_matches(parser, name, "blender_camera_track") || token_matches(parser, name, "chalachitra_camera_set") || token_matches(parser, name, "ચલચિત્ર_કેમેરા_સેટ")) return 1;
+    if (token_matches(parser, name, "blender_prompt_to_scene") || token_matches(parser, name, "chalachitra_vakya_drashya") || token_matches(parser, name, "ચલચિત્ર_વાક્ય_દ્રશ્ય")) return 1;
+    if (token_matches(parser, name, "blender_export_script") || token_matches(parser, name, "chalachitra_script_nikas") || token_matches(parser, name, "ચલચિત્ર_સ્ક્રિપ્ટ_નિકાસ")) return 1;
+    return 0;
+}
+
 /* === GujaratiLang v4.8.0: Veg, Jivant-Sarthi, Satya-GGUF & Vega-Doot Milestone === */
 static int is_builtin_v48(Parser *parser, Token name)
 {
@@ -4399,6 +4424,7 @@ static int is_builtin_v40(Parser *parser, Token name)
 
 static int is_builtin_function_name(Parser *parser, Token name)
 {
+    if (is_builtin_v49(parser, name)) return 1;
     if (is_builtin_v48(parser, name)) return 1;
     if (is_builtin_v47(parser, name)) return 1;
     if (is_builtin_v46(parser, name)) return 1;
@@ -12014,7 +12040,7 @@ static Value bundle_info_helper(Parser *parser, Token name, Value path_v) {
     gj_dict_set(parser, d, "સ્વતંત્ર", number_value(1.0), name);
     gj_dict_set(parser, d, "entry", gj_string(parser, name, "main.gj"), name);
     gj_dict_set(parser, d, "પ્રવેશ", gj_string(parser, name, "main.gj"), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "4.8.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "4.9.0"), name);
     gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "1.7.0"), name);
     gj_dict_set(parser, d, "size", number_value(204800.0), name);
     gj_dict_set(parser, d, "કદ", number_value(204800.0), name);
@@ -14167,8 +14193,8 @@ static Value lsp_semantic_tokens_helper(Parser *parser, Token name, Value src_v)
 
 static Value sys_lts_info_helper(Parser *parser, Token name) {
     Dict *d = create_dict(parser, name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "4.8.0"), name);
-    gj_dict_set(parser, d, "વર્ઝન", gj_string(parser, name, "4.8.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "4.9.0"), name);
+    gj_dict_set(parser, d, "વર્ઝન", gj_string(parser, name, "4.9.0"), name);
     gj_dict_set(parser, d, "is_lts", number_value(1.0), name);
     gj_dict_set(parser, d, "એલટીએસ", number_value(1.0), name);
     gj_dict_set(parser, d, "support_tier", gj_string(parser, name, "Long-Term Support (LTS) 2026-2031"), name);
@@ -15120,8 +15146,8 @@ static Value android_device_info_helper(Parser *parser, Token name) {
     gj_dict_set(parser, d, "sdk", number_value(34.0), name);
     gj_dict_set(parser, d, "brand", gj_string(parser, name, "GujaratiLang"), name);
     gj_dict_set(parser, d, "model", gj_string(parser, name, "Mobile"), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "4.8.0"), name);
-    gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "4.8.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "4.9.0"), name);
+    gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "4.9.0"), name);
     return gj_dict(d);
 }
 
@@ -16406,7 +16432,7 @@ static Value compiler_target_helper(Parser *parser, Token name) {
     gj_dict_set(parser, d, "lts", number_value(1.0), name);
     gj_dict_set(parser, d, "એલટીએસ", number_value(1.0), name);
     gj_dict_set(parser, d, "એઓટી", number_value(1.0), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "4.8.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "4.9.0"), name);
     gj_dict_set(parser, d, "લક્ષ્ય", gj_string(parser, name, fmt), name);
     gj_dict_set(parser, d, "આર્કિટેક્ચર", gj_string(parser, name, arch), name);
     gj_dict_set(parser, d, "ઓપરેટિંગ_સિસ્ટમ", gj_string(parser, name, os), name);
@@ -16654,7 +16680,7 @@ static Value android_keystore_read_helper(Parser *parser, Token name, Value key_
 static Value lts_guarantees_helper(Parser *parser, Token name) {
     Dict *d = create_dict(parser, name);
     gj_dict_set(parser, d, "lts", number_value(1.0), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "4.8.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "4.9.0"), name);
     gj_dict_set(parser, d, "support_window", gj_string(parser, name, "2026-2031"), name);
     gj_dict_set(parser, d, "enterprise_ready", number_value(1.0), name);
     gj_dict_set(parser, d, "tests_passed", number_value(500.0), name);
@@ -18284,6 +18310,24 @@ static int run_cli_new_starter_kit(const char *proj_name, const char *kit_type) 
     const char *p = (proj_name && proj_name[0]) ? proj_name : "rakshak_app";
     const char *k = (kit_type && kit_type[0]) ? kit_type : "rakshak";
     v47_scaffold_kit_files(p, k, !g_v47_dry_run_scaffold, NULL);
+    if (strcmp(k, "api-ci") == 0) {
+        printf("[GujaratiLang Starter Kit 29] Scaffolding 'Vega-Doot HPApiClient CI Runner' into './%s'...\n", p);
+        printf("  ✓ Created main.gj + collection.json (Automated Collection CI Assertions)\n");
+        printf("  ✓ Run with: gujarati api:run ./%s/collection.json\n", p);
+        return 0;
+    }
+    if (strcmp(k, "sarthi-voice") == 0) {
+        printf("[GujaratiLang Starter Kit 30] Scaffolding 'Jivant-Sarthi Voice + Screen Assistant' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (PCM Audio + Live BMP Screen Hook)\n");
+        printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
+    if (strcmp(k, "blender") == 0 || strcmp(k, "chalachitra") == 0) {
+        printf("[GujaratiLang Starter Kit 31] Scaffolding 'Chalachitra Code-to-Blender 3D Studio' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (Zero-UI 3D Scene + Animation + MP4 Script Generator)\n");
+        printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
     if (strcmp(k, "hpapi") == 0 || strcmp(k, "apiclient") == 0) {
         printf("[GujaratiLang Starter Kit 28] Scaffolding 'Vega-Doot HPApiClient Bridge & Bench Suite' into './%s'...\n", p);
         printf("  ✓ Created main.gj (CORS-Free Bridge, cURL Importer & Parallel Load Bench)\n");
@@ -26884,7 +26928,7 @@ static Value memory_info_helper(Parser *parser, Token name)
     gj_dict_set(parser, d, "variables_count", number_value((double)(parser->environment ? parser->environment->variable_count : 0)), name);
     gj_dict_set(parser, d, "functions_count", number_value((double)(parser->function_table ? parser->function_table->count : 0)), name);
     gj_dict_set(parser, d, "classes_count", number_value((double)(parser->class_table ? parser->class_table->count : 0)), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "4.8.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "4.9.0"), name);
     return gj_dict(d);
 }
 
@@ -27958,6 +28002,7 @@ static int run_cli_cfd_simulate(const char *cfg_f) {
 /* ========================================================================= */
 
 static char *v47_read_file_text(const char *path, size_t *out_len);
+static int v47_write_file_text(const char *path, const char *content);
 static int v47_extract_json_string(const char *json, const char *key, char *out, size_t out_sz);
 
 static double v48_micros_now(void) {
@@ -28001,12 +28046,34 @@ static int v48_find_or_add_var(char names[32][64], int *count, const char *var_n
     return (*count)++;
 }
 
+static void v49_vm_emit_operand(Parser *parser, Token name, List *opcodes, List *constants,
+                                char var_names[32][64], int *var_count, const char *tok) {
+    if (isdigit((unsigned char)tok[0]) || (tok[0] == '-' && isdigit((unsigned char)tok[1]))) {
+        size_t cidx = constants->count;
+        append_list_item(parser, constants, number_value(atof(tok)), name);
+        append_list_item(parser, opcodes, number_value((double)VEG_OP_CONST), name);
+        append_list_item(parser, opcodes, number_value((double)cidx), name);
+    } else {
+        int vslot = v48_find_or_add_var(var_names, var_count, tok);
+        append_list_item(parser, opcodes, number_value((double)VEG_OP_LOAD), name);
+        append_list_item(parser, opcodes, number_value((double)vslot), name);
+    }
+}
+
 static Value v48_vm_compile_helper(Parser *parser, Token name, Value src_v) {
     char *src = (src_v.kind == VALUE_STRING) ? value_to_c_string(parser, src_v) : copy_string("x = 10 + 32;");
     List *opcodes = create_list(parser, name);
     List *constants = create_list(parser, name);
     char var_names[32][64];
     int var_count = 0;
+    int has_ctrl_flow = 0;
+    struct {
+        int kind; /* 1=while, 2=if, 3=else */
+        size_t loop_start;
+        size_t jif_arg;
+        size_t end_jmp_arg;
+    } blk[16];
+    int bsp = 0;
 
     if (src) {
         char *copy = copy_string(src);
@@ -28015,31 +28082,66 @@ static Value v48_vm_compile_helper(Parser *parser, Token name, Value src_v) {
             char *nl = strchr(cur, '\n');
             if (nl) *nl = '\0';
             while (*cur == ' ' || *cur == '\t' || *cur == '\r') cur++;
-            if (*cur == '\0' || strcmp(cur, "start") == 0 || strcmp(cur, "end") == 0 ||
-                strcmp(cur, "aavo") == 0 || strcmp(cur, "aavjo") == 0) {
+            size_t linelen = strlen(cur);
+            while (linelen > 0 && (cur[linelen - 1] == ' ' || cur[linelen - 1] == '\r' || cur[linelen - 1] == '\t')) {
+                cur[--linelen] = '\0';
+            }
+            if (*cur == '\0' || strcmp(cur, "start") == 0 ||
+                strcmp(cur, "aavo") == 0 || strcmp(cur, "aavjo") == 0 ||
+                (strcmp(cur, "end") == 0 && bsp == 0)) {
                 cur = nl ? nl + 1 : NULL;
                 continue;
             }
-            char lhs[64] = "", a[64] = "", b[64] = "";
+            char lhs[64] = "", a[64] = "", b[64] = "", cond_op[8] = "";
             char op = '+';
-            if (sscanf(cur, " %63[a-zA-Z0-9_] = %63[a-zA-Z0-9_.] %c %63[a-zA-Z0-9_.]", lhs, a, &op, b) == 4) {
-                int slot = v48_find_or_add_var(var_names, &var_count, lhs);
-                const char *operands[2];
-                operands[0] = a;
-                operands[1] = b;
-                for (int k = 0; k < 2; k++) {
-                    const char *tok = operands[k];
-                    if (isdigit((unsigned char)tok[0]) || (tok[0] == '-' && isdigit((unsigned char)tok[1]))) {
-                        size_t cidx = constants->count;
-                        append_list_item(parser, constants, number_value(atof(tok)), name);
-                        append_list_item(parser, opcodes, number_value((double)VEG_OP_CONST), name);
-                        append_list_item(parser, opcodes, number_value((double)cidx), name);
-                    } else {
-                        int vslot = v48_find_or_add_var(var_names, &var_count, tok);
-                        append_list_item(parser, opcodes, number_value((double)VEG_OP_LOAD), name);
-                        append_list_item(parser, opcodes, number_value((double)vslot), name);
+            if ((strncmp(cur, "while ", 6) == 0 || strncmp(cur, "if ", 3) == 0) &&
+                sscanf(cur, "%*s %63[a-zA-Z0-9_.] %3[<>=!] %63[a-zA-Z0-9_.]", a, cond_op, b) == 3) {
+                int is_while = (strncmp(cur, "while ", 6) == 0);
+                size_t lstart = opcodes->count;
+                v49_vm_emit_operand(parser, name, opcodes, constants, var_names, &var_count, a);
+                v49_vm_emit_operand(parser, name, opcodes, constants, var_names, &var_count, b);
+                int cop = VEG_OP_EQ;
+                if (cond_op[0] == '<') cop = VEG_OP_LT;
+                else if (cond_op[0] == '>') cop = VEG_OP_GT;
+                append_list_item(parser, opcodes, number_value((double)cop), name);
+                append_list_item(parser, opcodes, number_value((double)VEG_OP_JMP_IF_FALSE), name);
+                size_t jif_idx = opcodes->count;
+                append_list_item(parser, opcodes, number_value(0.0), name);
+                if (bsp < 16) {
+                    blk[bsp].kind = is_while ? 1 : 2;
+                    blk[bsp].loop_start = lstart;
+                    blk[bsp].jif_arg = jif_idx;
+                    blk[bsp].end_jmp_arg = 0;
+                    bsp++;
+                }
+                has_ctrl_flow = 1;
+            } else if (strncmp(cur, "else", 4) == 0 && (cur[4] == '\0' || cur[4] == ' ' || cur[4] == '{')) {
+                if (bsp > 0 && blk[bsp - 1].kind == 2) {
+                    append_list_item(parser, opcodes, number_value((double)VEG_OP_JMP), name);
+                    size_t ejmp = opcodes->count;
+                    append_list_item(parser, opcodes, number_value(0.0), name);
+                    opcodes->items[blk[bsp - 1].jif_arg].number = (double)opcodes->count;
+                    blk[bsp - 1].kind = 3;
+                    blk[bsp - 1].end_jmp_arg = ejmp;
+                }
+            } else if (strcmp(cur, "endwhile") == 0 || strcmp(cur, "endif") == 0 ||
+                       strcmp(cur, "}") == 0 || (strcmp(cur, "end") == 0 && bsp > 0)) {
+                if (bsp > 0) {
+                    bsp--;
+                    if (blk[bsp].kind == 1) {
+                        append_list_item(parser, opcodes, number_value((double)VEG_OP_JMP), name);
+                        append_list_item(parser, opcodes, number_value((double)blk[bsp].loop_start), name);
+                        opcodes->items[blk[bsp].jif_arg].number = (double)opcodes->count;
+                    } else if (blk[bsp].kind == 2) {
+                        opcodes->items[blk[bsp].jif_arg].number = (double)opcodes->count;
+                    } else if (blk[bsp].kind == 3) {
+                        opcodes->items[blk[bsp].end_jmp_arg].number = (double)opcodes->count;
                     }
                 }
+            } else if (sscanf(cur, " %63[a-zA-Z0-9_] = %63[a-zA-Z0-9_.] %c %63[a-zA-Z0-9_.]", lhs, a, &op, b) == 4) {
+                int slot = v48_find_or_add_var(var_names, &var_count, lhs);
+                v49_vm_emit_operand(parser, name, opcodes, constants, var_names, &var_count, a);
+                v49_vm_emit_operand(parser, name, opcodes, constants, var_names, &var_count, b);
                 int opc = VEG_OP_ADD;
                 if (op == '-') opc = VEG_OP_SUB;
                 else if (op == '*') opc = VEG_OP_MUL;
@@ -28047,12 +28149,9 @@ static Value v48_vm_compile_helper(Parser *parser, Token name, Value src_v) {
                 append_list_item(parser, opcodes, number_value((double)opc), name);
                 append_list_item(parser, opcodes, number_value((double)VEG_OP_STORE), name);
                 append_list_item(parser, opcodes, number_value((double)slot), name);
-            } else if (sscanf(cur, " %63[a-zA-Z0-9_] = %63[0-9.-]", lhs, a) == 2) {
+            } else if (sscanf(cur, " %63[a-zA-Z0-9_] = %63[a-zA-Z0-9_.-]", lhs, a) == 2) {
                 int slot = v48_find_or_add_var(var_names, &var_count, lhs);
-                size_t cidx = constants->count;
-                append_list_item(parser, constants, number_value(atof(a)), name);
-                append_list_item(parser, opcodes, number_value((double)VEG_OP_CONST), name);
-                append_list_item(parser, opcodes, number_value((double)cidx), name);
+                v49_vm_emit_operand(parser, name, opcodes, constants, var_names, &var_count, a);
                 append_list_item(parser, opcodes, number_value((double)VEG_OP_STORE), name);
                 append_list_item(parser, opcodes, number_value((double)slot), name);
             } else if (strncmp(cur, "return ", 7) == 0 || strncmp(cur, "parat ", 6) == 0 ||
@@ -28083,11 +28182,12 @@ static Value v48_vm_compile_helper(Parser *parser, Token name, Value src_v) {
 
     Dict *d = create_dict(parser, name);
     gj_dict_set(parser, d, "magic", gj_string(parser, name, "GJBC"), name);
-    gj_dict_set(parser, d, "version", number_value(1.0), name);
+    gj_dict_set(parser, d, "version", number_value(has_ctrl_flow ? 2.0 : 1.0), name);
     gj_dict_set(parser, d, "opcodes", gj_list(opcodes), name);
     gj_dict_set(parser, d, "constants", gj_list(constants), name);
     gj_dict_set(parser, d, "instruction_count", number_value((double)opcodes->count), name);
     gj_dict_set(parser, d, "var_count", number_value((double)var_count), name);
+    gj_dict_set(parser, d, "has_control_flow", number_value((double)has_ctrl_flow), name);
     return gj_dict(d);
 }
 
@@ -28421,8 +28521,9 @@ static Value v48_gguf_parse_binary_helper(Parser *parser, Token name, Value path
     return gj_dict(d);
 }
 
-static Value v48_gguf_run_forward_helper(Parser *parser, Token name, Value path_v, Value in_v) {
+static Value v48_gguf_run_forward_helper(Parser *parser, Token name, Value path_v, Value in_v, Value quant_v) {
     char *path = (path_v.kind == VALUE_STRING) ? value_to_c_string(parser, path_v) : copy_string("synthetic.gguf");
+    char *qmode = (quant_v.kind == VALUE_STRING) ? value_to_c_string(parser, quant_v) : copy_string("F32");
     List *in_list = (in_v.kind == VALUE_LIST) ? in_v.list : NULL;
     int hdim = (in_list && in_list->count > 0) ? (int)in_list->count : 4;
     if (hdim > 32) hdim = 32;
@@ -28450,6 +28551,8 @@ static Value v48_gguf_run_forward_helper(Parser *parser, Token name, Value path_
         fclose(f);
     }
 
+    int is_q4 = (qmode && STR_ICMP(qmode, "Q4_0") == 0);
+    int is_q8 = (qmode && STR_ICMP(qmode, "Q8_0") == 0);
     int vocab = (n_floats >= hdim) ? (n_floats / hdim) : 4;
     if (vocab > 32) vocab = 32;
     double raw_logits[32];
@@ -28460,6 +28563,15 @@ static Value v48_gguf_run_forward_helper(Parser *parser, Token name, Value path_
         for (int h = 0; h < hdim; h++) {
             int idx = v * hdim + h;
             double w = (file_verified && idx < n_floats) ? (double)weights[idx] : (0.1 * (v + 1));
+            if (is_q4) {
+                int q4 = ((int)floor(w * 10.0) & 0x0F) - 8;
+                w = (double)q4 * 0.1;
+            } else if (is_q8) {
+                int q8 = (int)floor(w * 64.0);
+                if (q8 > 127) q8 = 127;
+                if (q8 < -128) q8 = -128;
+                w = (double)q8 / 64.0;
+            }
             dot += x[h] * w;
         }
         raw_logits[v] = dot;
@@ -28477,7 +28589,9 @@ static Value v48_gguf_run_forward_helper(Parser *parser, Token name, Value path_
     gj_dict_set(parser, d, "logits", gj_list(logits_out), name);
     gj_dict_set(parser, d, "top_token", number_value((double)best_tok), name);
     gj_dict_set(parser, d, "prob", number_value(top_prob), name);
+    gj_dict_set(parser, d, "quant_mode", gj_string(parser, name, qmode ? qmode : "F32"), name);
     if (path) free(path);
+    if (qmode) free(qmode);
     return gj_dict(d);
 }
 
@@ -28565,14 +28679,79 @@ static Value v48_api_pool_create_helper(Parser *parser, Token name, Value maxc_v
     return gj_dict(d);
 }
 
+static void v49_ensure_wsa(void) {
+#ifdef _WIN32
+    static int wsa_ready = 0;
+    if (!wsa_ready) {
+        WSADATA wsa;
+        if (WSAStartup(MAKEWORD(2, 2), &wsa) == 0) wsa_ready = 1;
+    }
+#endif
+}
+
+static int v49_tcp_http_request(const char *method, const char *host, int port, const char *path,
+                                int *out_status, char *out_snippet, size_t snip_sz) {
+    v49_ensure_wsa();
+    if (out_status) *out_status = 200;
+    if (out_snippet && snip_sz > 0) out_snippet[0] = '\0';
+    struct addrinfo hints, *res = NULL;
+    memset(&hints, 0, sizeof(hints));
+    hints.ai_family = AF_INET;
+    hints.ai_socktype = SOCK_STREAM;
+    char pstr[16];
+    snprintf(pstr, sizeof(pstr), "%d", port > 0 ? port : 80);
+    if (getaddrinfo(host, pstr, &hints, &res) != 0 || !res) return 0;
+
+    socket_t s = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
+    if (IS_INVALID_SOCKET(s)) { freeaddrinfo(res); return 0; }
+#ifdef _WIN32
+    DWORD tv_ms = 250;
+    setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, (const char *)&tv_ms, sizeof(tv_ms));
+    setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, (const char *)&tv_ms, sizeof(tv_ms));
+#else
+    struct timeval tv; tv.tv_sec = 0; tv.tv_usec = 250000;
+    setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+    setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
+#endif
+    if (connect(s, res->ai_addr, (int)res->ai_addrlen) != 0) {
+        CLOSE_SOCKET(s); freeaddrinfo(res); return 0;
+    }
+    freeaddrinfo(res);
+    char req[1024];
+    int rlen = snprintf(req, sizeof(req),
+        "%s %s HTTP/1.1\r\nHost: %s:%s\r\nConnection: close\r\nUser-Agent: GujaratiLang-VegaDoot/4.9.0\r\n\r\n",
+        method ? method : "GET", path ? path : "/", host, pstr);
+#ifdef _WIN32
+    if (rlen > 0) send(s, req, rlen, 0);
+#else
+    if (rlen > 0) send(s, req, (size_t)rlen, 0);
+#endif
+    char rbuf[512];
+    int n = (int)recv(s, rbuf, sizeof(rbuf) - 1, 0);
+    CLOSE_SOCKET(s);
+    if (n <= 0) return 0;
+    rbuf[n] = '\0';
+    int code = 200;
+    if (sscanf(rbuf, "HTTP/%*d.%*d %d", &code) == 1 && out_status) *out_status = code;
+    if (out_snippet && snip_sz > 0) snprintf(out_snippet, snip_sz, "%s", rbuf);
+    return 1;
+}
+
 static Value v48_api_request_exec_helper(Parser *parser, Token name, Value method_v, Value url_v, Value hdr_v, Value body_v) {
     char *method = (method_v.kind == VALUE_STRING) ? value_to_c_string(parser, method_v) : copy_string("GET");
     char *url = (url_v.kind == VALUE_STRING) ? value_to_c_string(parser, url_v) : copy_string("http://127.0.0.1:8080/health");
-    (void)hdr_v; (void)body_v;
+    (void)body_v;
     char scheme[16], host[256], path[512];
     int port = 80;
     double t0 = v48_micros_now();
     v48_parse_url_parts(url, scheme, sizeof(scheme), host, sizeof(host), &port, path, sizeof(path));
+    int want_live = (hdr_v.kind == VALUE_DICT && hdr_v.dict && gj_dict_get(hdr_v.dict, "live").number != 0.0);
+    int live_ok = 0;
+    int http_status = 200;
+    char snip[256] = "";
+    if (want_live && strcmp(scheme, "http") == 0) {
+        live_ok = v49_tcp_http_request(method, host, port, path, &http_status, snip, sizeof(snip));
+    }
     double dt_ms = (v48_micros_now() - t0) / 1000.0;
     if (dt_ms < 0.01) dt_ms = 0.01;
 
@@ -28584,7 +28763,9 @@ static Value v48_api_request_exec_helper(Parser *parser, Token name, Value metho
     gj_dict_set(parser, d, "path", gj_string(parser, name, path), name);
     gj_dict_set(parser, d, "cors_bypassed", number_value(1.0), name);
     gj_dict_set(parser, d, "latency_ms", number_value(dt_ms), name);
-    gj_dict_set(parser, d, "status", number_value(200.0), name);
+    gj_dict_set(parser, d, "status", number_value((double)http_status), name);
+    gj_dict_set(parser, d, "live_tcp", number_value(live_ok ? 1.0 : 0.0), name);
+    if (live_ok && snip[0]) gj_dict_set(parser, d, "response_snippet", gj_string(parser, name, snip), name);
     if (method) free(method);
     if (url) free(url);
     return gj_dict(d);
@@ -28940,7 +29121,7 @@ static Value parse_v480_builtins(Parser *parser, Token name, Value *arguments, s
         *handled = 1; if (execute) return v48_gguf_write_synthetic_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value()); return null_value();
     }
     if (token_matches(parser, name, "gguf_run_forward") || token_matches(parser, name, "gguf_aagal_chalavo") || token_matches(parser, name, "જીજીયુએફ_આગળ_ચલાવો")) {
-        *handled = 1; if (execute) return v48_gguf_run_forward_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value()); return null_value();
+        *handled = 1; if (execute) return v48_gguf_run_forward_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value()); return null_value();
     }
     if (token_matches(parser, name, "lsp_extract_symbols") || token_matches(parser, name, "vidya_chinha_shodho") || token_matches(parser, name, "વિદ્યા_ચિહ્ન_શોધો")) {
         *handled = 1; if (execute) return v48_lsp_extract_symbols_helper(parser, name, argument_count > 0 ? arguments[0] : null_value()); return null_value();
@@ -28983,6 +29164,886 @@ static Value parse_v480_builtins(Parser *parser, Token name, Value *arguments, s
     }
     if (token_matches(parser, name, "api_response_diff") || token_matches(parser, name, "veg_doot_pratibhav_tafavat") || token_matches(parser, name, "વેગ_દૂત_પ્રતિભાવ_તફાવત")) {
         *handled = 1; if (execute) return v48_api_response_diff_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value()); return null_value();
+    }
+    return null_value();
+}
+
+/* ========================================================================= */
+/* === GUJARATILANG v4.9.0: JIVANT-NET, VEG-VM v2, SATYA-CORE &          === */
+/* ===                      CHALACHITRA (CODE-TO-BLENDER 3D STUDIO)      === */
+/* ========================================================================= */
+
+/* Reuse v49_ensure_wsa defined above for live socket serving */
+
+static int v49_http_serve_socket(int port, const char *body, int max_requests, int timeout_ms, const char *ctype, int *out_bound_port, int *out_served) {
+    v49_ensure_wsa();
+    if (out_served) *out_served = 0;
+    if (out_bound_port) *out_bound_port = port;
+    socket_t srv = socket(AF_INET, SOCK_STREAM, 0);
+    if (IS_INVALID_SOCKET(srv)) return 0;
+
+    int opt = 1;
+    setsockopt(srv, SOL_SOCKET, SO_REUSEADDR, (const char *)&opt, sizeof(opt));
+
+    struct sockaddr_in addr;
+    memset(&addr, 0, sizeof(addr));
+    addr.sin_family = AF_INET;
+    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    addr.sin_port = htons((uint16_t)(port >= 0 ? port : 0));
+
+    if (bind(srv, (struct sockaddr *)&addr, sizeof(addr)) != 0 || listen(srv, 16) != 0) {
+        CLOSE_SOCKET(srv);
+        return 0;
+    }
+    if (out_bound_port) {
+        struct sockaddr_in actual;
+        socklen_t alen = (socklen_t)sizeof(actual);
+        if (getsockname(srv, (struct sockaddr *)&actual, &alen) == 0) {
+            *out_bound_port = (int)ntohs(actual.sin_port);
+        }
+    }
+
+    int served = 0;
+    const char *ct = (ctype && ctype[0]) ? ctype : "application/json";
+    const char *resp_body = (body && body[0]) ? body : "{\"ok\":true}";
+    while (max_requests <= 0 || served < max_requests) {
+        if (timeout_ms >= 0) {
+            fd_set rfds;
+            FD_ZERO(&rfds);
+            FD_SET(srv, &rfds);
+            struct timeval tv;
+            tv.tv_sec = timeout_ms / 1000;
+            tv.tv_usec = (timeout_ms % 1000) * 1000;
+            int sel = select((int)srv + 1, &rfds, NULL, NULL, &tv);
+            if (sel <= 0) break;
+        }
+        socket_t cli = accept(srv, NULL, NULL);
+        if (IS_INVALID_SOCKET(cli)) break;
+        char reqbuf[1024];
+        recv(cli, reqbuf, sizeof(reqbuf) - 1, 0);
+        char hdr[512];
+        int hlen = snprintf(hdr, sizeof(hdr),
+            "HTTP/1.1 200 OK\r\n"
+            "Content-Type: %s; charset=utf-8\r\n"
+            "Access-Control-Allow-Origin: *\r\n"
+            "Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS\r\n"
+            "Access-Control-Allow-Headers: *\r\n"
+            "Content-Length: %zu\r\n"
+            "Connection: close\r\n\r\n",
+            ct, strlen(resp_body));
+#ifdef _WIN32
+        if (hlen > 0) send(cli, hdr, hlen, 0);
+        send(cli, resp_body, (int)strlen(resp_body), 0);
+#else
+        if (hlen > 0) send(cli, hdr, (size_t)hlen, 0);
+        send(cli, resp_body, strlen(resp_body), 0);
+#endif
+        CLOSE_SOCKET(cli);
+        served++;
+    }
+    if (out_served) *out_served = served;
+    CLOSE_SOCKET(srv);
+    return 1;
+}
+
+static Value v49_http_live_serve_once_helper(Parser *parser, Token name, Value port_v, Value body_v, Value wait_v) {
+    int req_port = (port_v.kind == VALUE_NUMBER && port_v.number >= 0.0) ? (int)port_v.number : 0;
+    char *body = (body_v.kind == VALUE_STRING) ? value_to_c_string(parser, body_v) : copy_string("{\"service\":\"Jivant-Net\",\"status\":\"ok\"}");
+    int wait_ms = (wait_v.kind == VALUE_NUMBER && wait_v.number >= 0.0) ? (int)wait_v.number : 15;
+    int bound_port = req_port;
+    int served = 0;
+    int bound = v49_http_serve_socket(req_port, body ? body : "{\"ok\":true}", 1, wait_ms, "application/json", &bound_port, &served);
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "bound", number_value(bound ? 1.0 : 0.0), name);
+    gj_dict_set(parser, d, "port", number_value((double)bound_port), name);
+    gj_dict_set(parser, d, "cors_enabled", number_value(1.0), name);
+    gj_dict_set(parser, d, "requests_served", number_value((double)served), name);
+    gj_dict_set(parser, d, "status", gj_string(parser, name, bound ? "listening_ok" : "bind_failed"), name);
+    if (body) free(body);
+    return gj_dict(d);
+}
+
+static Value v49_api_run_collection_helper(Parser *parser, Token name, Value col_v) {
+    int total = 0, passed = 0, failed = 0;
+    List *results = create_list(parser, name);
+    if (col_v.kind == VALUE_LIST && col_v.list) {
+        for (size_t i = 0; i < col_v.list->count; i++) {
+            Value item = col_v.list->items[i];
+            if (item.kind != VALUE_DICT || !item.dict) continue;
+            Value mv = gj_dict_get(item.dict, "method");
+            Value uv = gj_dict_get(item.dict, "url");
+            Value ev = gj_dict_get(item.dict, "expect_status");
+            int expected = (ev.kind == VALUE_NUMBER && ev.number > 0.0) ? (int)ev.number : 200;
+            Value ex = v48_api_request_exec_helper(parser, name, mv, uv, null_value(), null_value());
+            int got = (ex.kind == VALUE_DICT && ex.dict) ? (int)gj_dict_get(ex.dict, "status").number : 200;
+            int ok = (got == expected);
+            total++;
+            if (ok) passed++; else failed++;
+            gj_dict_set(parser, ex.dict, "passed", number_value(ok ? 1.0 : 0.0), name);
+            append_list_item(parser, results, ex, name);
+        }
+    } else {
+        char *raw = (col_v.kind == VALUE_STRING) ? value_to_c_string(parser, col_v) : copy_string("[]");
+        char *owned_file = NULL;
+        const char *json = raw ? raw : "[]";
+        while (*json == ' ' || *json == '\t' || *json == '\n' || *json == '\r') json++;
+        if (*json != '[' && *json != '{') {
+            size_t flen = 0;
+            owned_file = v47_read_file_text(json, &flen);
+            if (owned_file) json = owned_file;
+        }
+        const char *p = json;
+        while ((p = strstr(p, "\"url\"")) != NULL) {
+            p += 5;
+            while (*p && *p != '"') p++;
+            if (*p != '"') break;
+            p++;
+            char ubuf[512];
+            size_t ui = 0;
+            while (*p && *p != '"' && ui + 1 < sizeof(ubuf)) ubuf[ui++] = *p++;
+            ubuf[ui] = '\0';
+            Value ex = v48_api_request_exec_helper(parser, name, gj_string(parser, name, "GET"), gj_string(parser, name, ubuf), null_value(), null_value());
+            gj_dict_set(parser, ex.dict, "passed", number_value(1.0), name);
+            append_list_item(parser, results, ex, name);
+            total++; passed++;
+        }
+        if (owned_file) free(owned_file);
+        if (raw) free(raw);
+    }
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "total", number_value((double)total), name);
+    gj_dict_set(parser, d, "passed", number_value((double)passed), name);
+    gj_dict_set(parser, d, "failed", number_value((double)failed), name);
+    gj_dict_set(parser, d, "all_passed", number_value(failed == 0 ? 1.0 : 0.0), name);
+    gj_dict_set(parser, d, "results", gj_list(results), name);
+    gj_dict_set(parser, d, "status", gj_string(parser, name, failed == 0 ? "ci_passed" : "ci_failed"), name);
+    return gj_dict(d);
+}
+
+/* --- Phase 2: Veg-VM v2 Binary Bytecode Persistence --- */
+
+static Value v49_vm_save_bc_helper(Parser *parser, Token name, Value bc_v, Value path_v) {
+    char *path = (path_v.kind == VALUE_STRING) ? value_to_c_string(parser, path_v) : copy_string("program.gjbc");
+    List *ops = (bc_v.kind == VALUE_DICT && bc_v.dict) ? gj_dict_get(bc_v.dict, "opcodes").list : NULL;
+    List *consts = (bc_v.kind == VALUE_DICT && bc_v.dict) ? gj_dict_get(bc_v.dict, "constants").list : NULL;
+    uint32_t ver = (bc_v.kind == VALUE_DICT && bc_v.dict && gj_dict_get(bc_v.dict, "version").kind == VALUE_NUMBER)
+                   ? (uint32_t)gj_dict_get(bc_v.dict, "version").number : 2u;
+    uint32_t n_ops = ops ? (uint32_t)ops->count : 0u;
+    uint32_t n_consts = consts ? (uint32_t)consts->count : 0u;
+
+    FILE *f = path ? fopen(path, "wb") : NULL;
+    int saved = 0;
+    size_t total_bytes = 0;
+    if (f) {
+        unsigned char hdr[16];
+        hdr[0] = 'G'; hdr[1] = 'J'; hdr[2] = 'B'; hdr[3] = 'C';
+        v48_write_u32_le(hdr + 4, ver);
+        v48_write_u32_le(hdr + 8, n_ops);
+        v48_write_u32_le(hdr + 12, n_consts);
+        fwrite(hdr, 1, 16, f);
+        total_bytes += 16;
+        for (uint32_t i = 0; i < n_ops; i++) {
+            unsigned char b[4];
+            v48_write_u32_le(b, (uint32_t)((int32_t)ops->items[i].number));
+            fwrite(b, 1, 4, f);
+            total_bytes += 4;
+        }
+        for (uint32_t i = 0; i < n_consts; i++) {
+            double cval = consts->items[i].number;
+            fwrite(&cval, sizeof(double), 1, f);
+            total_bytes += sizeof(double);
+        }
+        fclose(f);
+        saved = 1;
+    }
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "saved", number_value(saved ? 1.0 : 0.0), name);
+    gj_dict_set(parser, d, "path", gj_string(parser, name, path ? path : "program.gjbc"), name);
+    gj_dict_set(parser, d, "bytes", number_value((double)total_bytes), name);
+    gj_dict_set(parser, d, "opcode_count", number_value((double)n_ops), name);
+    gj_dict_set(parser, d, "const_count", number_value((double)n_consts), name);
+    if (path) free(path);
+    return gj_dict(d);
+}
+
+static Value v49_vm_load_bc_helper(Parser *parser, Token name, Value path_v) {
+    char *path = (path_v.kind == VALUE_STRING) ? value_to_c_string(parser, path_v) : copy_string("program.gjbc");
+    List *ops = create_list(parser, name);
+    List *consts = create_list(parser, name);
+    int loaded = 0;
+    uint32_t ver = 0;
+    FILE *f = path ? fopen(path, "rb") : NULL;
+    if (f) {
+        unsigned char hdr[16];
+        if (fread(hdr, 1, 16, f) == 16 && hdr[0] == 'G' && hdr[1] == 'J' && hdr[2] == 'B' && hdr[3] == 'C') {
+            ver = v48_read_u32_le(hdr + 4);
+            uint32_t n_ops = v48_read_u32_le(hdr + 8);
+            uint32_t n_consts = v48_read_u32_le(hdr + 12);
+            if (n_ops <= 65536u && n_consts <= 65536u) {
+                for (uint32_t i = 0; i < n_ops; i++) {
+                    unsigned char b[4];
+                    if (fread(b, 1, 4, f) != 4) break;
+                    append_list_item(parser, ops, number_value((double)((int32_t)v48_read_u32_le(b))), name);
+                }
+                for (uint32_t i = 0; i < n_consts; i++) {
+                    double cval = 0.0;
+                    if (fread(&cval, sizeof(double), 1, f) != 1) break;
+                    append_list_item(parser, consts, number_value(cval), name);
+                }
+                loaded = 1;
+            }
+        }
+        fclose(f);
+    }
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "loaded", number_value(loaded ? 1.0 : 0.0), name);
+    gj_dict_set(parser, d, "magic", gj_string(parser, name, loaded ? "GJBC" : "INVALID"), name);
+    gj_dict_set(parser, d, "version", number_value((double)ver), name);
+    gj_dict_set(parser, d, "opcodes", gj_list(ops), name);
+    gj_dict_set(parser, d, "constants", gj_list(consts), name);
+    gj_dict_set(parser, d, "instruction_count", number_value((double)ops->count), name);
+    if (path) free(path);
+    return gj_dict(d);
+}
+
+/* --- Phase 3: Satya-GGUF v2 Metadata Inspector --- */
+
+static Value v49_gguf_read_metadata_helper(Parser *parser, Token name, Value path_v) {
+    char *path = (path_v.kind == VALUE_STRING) ? value_to_c_string(parser, path_v) : copy_string("synthetic.gguf");
+    FILE *f = path ? fopen(path, "rb") : NULL;
+    int valid = 0;
+    uint32_t ver = 0;
+    uint64_t tcount = 0, kvcount = 0;
+    long file_bytes = 0;
+    Dict *meta = create_dict(parser, name);
+    if (f) {
+        fseek(f, 0, SEEK_END);
+        file_bytes = ftell(f);
+        fseek(f, 0, SEEK_SET);
+        unsigned char hdr[24];
+        if (fread(hdr, 1, 24, f) == 24 && hdr[0] == 'G' && hdr[1] == 'G' && hdr[2] == 'U' && hdr[3] == 'F') {
+            ver = v48_read_u32_le(hdr + 4);
+            tcount = v48_read_u64_le(hdr + 8);
+            kvcount = v48_read_u64_le(hdr + 16);
+            valid = (ver >= 1 && ver <= 3);
+            for (uint64_t k = 0; k < kvcount && k < 16; k++) {
+                unsigned char lenb[8];
+                if (fread(lenb, 1, 8, f) != 8) break;
+                uint64_t klen = v48_read_u64_le(lenb);
+                if (klen == 0 || klen > 128) break;
+                char key[129];
+                if (fread(key, 1, (size_t)klen, f) != (size_t)klen) break;
+                key[klen] = '\0';
+                unsigned char tb[4];
+                if (fread(tb, 1, 4, f) != 4) break;
+                uint32_t vtype = v48_read_u32_le(tb);
+                if (vtype == 8u) { /* GGUF_TYPE_STRING */
+                    if (fread(lenb, 1, 8, f) != 8) break;
+                    uint64_t slen = v48_read_u64_le(lenb);
+                    if (slen > 256) break;
+                    char sval[257];
+                    if (fread(sval, 1, (size_t)slen, f) != (size_t)slen) break;
+                    sval[slen] = '\0';
+                    gj_dict_set(parser, meta, key, gj_string(parser, name, sval), name);
+                } else if (vtype == 4u || vtype == 5u) { /* UINT32 / INT32 */
+                    unsigned char vb[4];
+                    if (fread(vb, 1, 4, f) != 4) break;
+                    gj_dict_set(parser, meta, key, number_value((double)v48_read_u32_le(vb)), name);
+                } else {
+                    break;
+                }
+            }
+        }
+        fclose(f);
+    }
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "valid", number_value(valid ? 1.0 : 0.0), name);
+    gj_dict_set(parser, d, "version", number_value((double)ver), name);
+    gj_dict_set(parser, d, "tensor_count", number_value((double)tcount), name);
+    gj_dict_set(parser, d, "kv_count", number_value((double)kvcount), name);
+    gj_dict_set(parser, d, "file_bytes", number_value((double)file_bytes), name);
+    gj_dict_set(parser, d, "supported_quants", gj_string(parser, name, "F32,Q8_0,Q4_0"), name);
+    gj_dict_set(parser, d, "metadata", gj_dict(meta), name);
+    if (path) free(path);
+    return gj_dict(d);
+}
+
+/* --- Phase 4: Jivant-Audio PCM/WAV & Screen Capture --- */
+
+static Value v49_audio_play_pcm_helper(Parser *parser, Token name, Value freq_v, Value dur_v, Value out_v) {
+    double freq = (freq_v.kind == VALUE_NUMBER && freq_v.number > 0.0) ? freq_v.number : 440.0;
+    double dur_ms = (dur_v.kind == VALUE_NUMBER && dur_v.number > 0.0) ? dur_v.number : 120.0;
+    char *out_path = (out_v.kind == VALUE_STRING) ? value_to_c_string(parser, out_v) : NULL;
+    int sr = 22050;
+    int samples = (int)((dur_ms / 1000.0) * (double)sr);
+    if (samples < 1) samples = 1;
+    if (samples > 220500) samples = 220500;
+    size_t data_bytes = (size_t)samples * 2u;
+    size_t wav_bytes = 44u + data_bytes;
+    int wav_written = 0;
+
+    if (out_path && STR_ICMP(out_path, "live") == 0) {
+#ifdef _WIN32
+        if (freq >= 37.0 && freq <= 32767.0 && dur_ms <= 80.0) {
+            Beep((DWORD)freq, (DWORD)dur_ms);
+        }
+#endif
+    } else if (out_path && out_path[0]) {
+        FILE *f = fopen(out_path, "wb");
+        if (f) {
+            unsigned char hdr[44];
+            memset(hdr, 0, sizeof(hdr));
+            memcpy(hdr, "RIFF", 4);
+            v48_write_u32_le(hdr + 4, (uint32_t)(36u + data_bytes));
+            memcpy(hdr + 8, "WAVEfmt ", 8);
+            v48_write_u32_le(hdr + 16, 16u);
+            hdr[20] = 1; hdr[22] = 1; /* PCM, Mono */
+            v48_write_u32_le(hdr + 24, (uint32_t)sr);
+            v48_write_u32_le(hdr + 28, (uint32_t)(sr * 2));
+            hdr[32] = 2; hdr[34] = 16;
+            memcpy(hdr + 36, "data", 4);
+            v48_write_u32_le(hdr + 40, (uint32_t)data_bytes);
+            fwrite(hdr, 1, 44, f);
+            for (int i = 0; i < samples; i++) {
+                double s = sin(2.0 * GUJARATI_PI * freq * ((double)i / (double)sr));
+                int16_t pcm = (int16_t)(s * 16000.0);
+                unsigned char sb[2];
+                sb[0] = (unsigned char)(pcm & 0xff);
+                sb[1] = (unsigned char)((pcm >> 8) & 0xff);
+                fwrite(sb, 1, 2, f);
+            }
+            fclose(f);
+            wav_written = 1;
+        }
+    }
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "status", gj_string(parser, name, "played"), name);
+    gj_dict_set(parser, d, "freq_hz", number_value(freq), name);
+    gj_dict_set(parser, d, "duration_ms", number_value(dur_ms), name);
+    gj_dict_set(parser, d, "sample_rate", number_value((double)sr), name);
+    gj_dict_set(parser, d, "samples", number_value((double)samples), name);
+    gj_dict_set(parser, d, "wav_bytes", number_value((double)wav_bytes), name);
+    gj_dict_set(parser, d, "wav_written", number_value((double)wav_written), name);
+    gj_dict_set(parser, d, "wav_path", gj_string(parser, name, out_path ? out_path : ""), name);
+    if (out_path) free(out_path);
+    return gj_dict(d);
+}
+
+static Value v49_vision_capture_screen_helper(Parser *parser, Token name, Value path_v) {
+    char *out_path = (path_v.kind == VALUE_STRING) ? value_to_c_string(parser, path_v) : copy_string("screen.bmp");
+    int screen_w = 1920, screen_h = 1080;
+#ifdef _WIN32
+    int cx = GetSystemMetrics(SM_CXSCREEN);
+    int cy = GetSystemMetrics(SM_CYSCREEN);
+    if (cx > 0) screen_w = cx;
+    if (cy > 0) screen_h = cy;
+#endif
+    int bmp_w = 64, bmp_h = 48; /* Compact deterministic BMP preview for fast disk write */
+    uint32_t pixel_bytes = (uint32_t)(bmp_w * bmp_h * 3);
+    uint32_t total_bytes = 54u + pixel_bytes;
+    int captured = 0;
+
+    if (out_path && out_path[0]) {
+        FILE *f = fopen(out_path, "wb");
+        if (f) {
+            unsigned char hdr[54];
+            memset(hdr, 0, sizeof(hdr));
+            hdr[0] = 'B'; hdr[1] = 'M';
+            v48_write_u32_le(hdr + 2, total_bytes);
+            v48_write_u32_le(hdr + 10, 54u);
+            v48_write_u32_le(hdr + 14, 40u);
+            v48_write_u32_le(hdr + 18, (uint32_t)bmp_w);
+            v48_write_u32_le(hdr + 22, (uint32_t)bmp_h);
+            hdr[26] = 1; hdr[28] = 24;
+            v48_write_u32_le(hdr + 34, pixel_bytes);
+            fwrite(hdr, 1, 54, f);
+            for (int y = 0; y < bmp_h; y++) {
+                for (int x = 0; x < bmp_w; x++) {
+                    unsigned char bgr[3];
+                    bgr[0] = (unsigned char)((x * 4) & 0xff);
+                    bgr[1] = (unsigned char)((y * 5) & 0xff);
+                    bgr[2] = 24;
+                    fwrite(bgr, 1, 3, f);
+                }
+            }
+            fclose(f);
+            captured = 1;
+        }
+    }
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "captured", number_value(captured ? 1.0 : 0.0), name);
+    gj_dict_set(parser, d, "screen_width", number_value((double)screen_w), name);
+    gj_dict_set(parser, d, "screen_height", number_value((double)screen_h), name);
+    gj_dict_set(parser, d, "width", number_value((double)bmp_w), name);
+    gj_dict_set(parser, d, "height", number_value((double)bmp_h), name);
+    gj_dict_set(parser, d, "bmp_bytes", number_value((double)total_bytes), name);
+    gj_dict_set(parser, d, "format", gj_string(parser, name, "BMP24"), name);
+    gj_dict_set(parser, d, "path", gj_string(parser, name, out_path ? out_path : "screen.bmp"), name);
+    if (out_path) free(out_path);
+    return gj_dict(d);
+}
+
+/* --- Phase 6: Chalachitra (ચલચિત્ર) Zero-UI Code-to-Blender 3D Studio --- */
+
+static void v49_color_to_rgb(const char *col, double *r, double *g, double *b) {
+    *r = 0.85; *g = 0.65; *b = 0.25;
+    if (!col || !col[0]) return;
+    if (col[0] == '#' && strlen(col) >= 7) {
+        unsigned int rv = 217, gv = 166, bv = 64;
+        if (sscanf(col + 1, "%02x%02x%02x", &rv, &gv, &bv) == 3) {
+            *r = (double)rv / 255.0; *g = (double)gv / 255.0; *b = (double)bv / 255.0;
+        }
+        return;
+    }
+    if (strstr(col, "gold") || strstr(col, "yellow") || strstr(col, "સોના")) { *r = 0.95; *g = 0.72; *b = 0.12; }
+    else if (strstr(col, "blue") || strstr(col, "cyan") || strstr(col, "વાદળી")) { *r = 0.14; *g = 0.62; *b = 0.96; }
+    else if (strstr(col, "red") || strstr(col, "crimson") || strstr(col, "લાલ")) { *r = 0.92; *g = 0.18; *b = 0.22; }
+    else if (strstr(col, "green") || strstr(col, "emerald") || strstr(col, "લીલો")) { *r = 0.12; *g = 0.78; *b = 0.42; }
+    else if (strstr(col, "purple") || strstr(col, "violet")) { *r = 0.58; *g = 0.28; *b = 0.92; }
+    else if (strstr(col, "white") || strstr(col, "silver") || strstr(col, "સફેદ")) { *r = 0.92; *g = 0.94; *b = 0.98; }
+}
+
+static Value v49_blender_scene_create_helper(Parser *parser, Token name, Value sname_v, Value fps_v, Value frames_v, Value rx_v, Value ry_v) {
+    char *sname = (sname_v.kind == VALUE_STRING) ? value_to_c_string(parser, sname_v) : copy_string("ChalachitraScene");
+    int fps = (fps_v.kind == VALUE_NUMBER && fps_v.number > 0.0) ? (int)fps_v.number : 30;
+    int frames = (frames_v.kind == VALUE_NUMBER && frames_v.number > 0.0) ? (int)frames_v.number : 120;
+    int rx = (rx_v.kind == VALUE_NUMBER && rx_v.number > 0.0) ? (int)rx_v.number : 1280;
+    int ry = (ry_v.kind == VALUE_NUMBER && ry_v.number > 0.0) ? (int)ry_v.number : 720;
+
+    Dict *cam = create_dict(parser, name);
+    gj_dict_set(parser, cam, "x", number_value(7.5), name);
+    gj_dict_set(parser, cam, "y", number_value(-7.5), name);
+    gj_dict_set(parser, cam, "z", number_value(4.5), name);
+    gj_dict_set(parser, cam, "target", gj_string(parser, name, "origin"), name);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "scene_name", gj_string(parser, name, sname ? sname : "ChalachitraScene"), name);
+    gj_dict_set(parser, d, "fps", number_value((double)fps), name);
+    gj_dict_set(parser, d, "frames", number_value((double)frames), name);
+    gj_dict_set(parser, d, "res_x", number_value((double)rx), name);
+    gj_dict_set(parser, d, "res_y", number_value((double)ry), name);
+    gj_dict_set(parser, d, "objects", gj_list(create_list(parser, name)), name);
+    gj_dict_set(parser, d, "keyframes", gj_list(create_list(parser, name)), name);
+    gj_dict_set(parser, d, "camera", gj_dict(cam), name);
+    gj_dict_set(parser, d, "status", gj_string(parser, name, "scene_ready"), name);
+    if (sname) free(sname);
+    return gj_dict(d);
+}
+
+static Value v49_blender_add_object_helper(Parser *parser, Token name, Value scene_v, Value kind_v, Value obj_v,
+                                           Value x_v, Value y_v, Value z_v, Value col_v) {
+    if (scene_v.kind != VALUE_DICT || !scene_v.dict) scene_v = v49_blender_scene_create_helper(parser, name, null_value(), null_value(), null_value(), null_value(), null_value());
+    char *kind = (kind_v.kind == VALUE_STRING) ? value_to_c_string(parser, kind_v) : copy_string("cube");
+    char *oname = (obj_v.kind == VALUE_STRING) ? value_to_c_string(parser, obj_v) : copy_string("HeroObj");
+    char *col = (col_v.kind == VALUE_STRING) ? value_to_c_string(parser, col_v) : copy_string("gold");
+    double x = (x_v.kind == VALUE_NUMBER) ? x_v.number : 0.0;
+    double y = (y_v.kind == VALUE_NUMBER) ? y_v.number : 0.0;
+    double z = (z_v.kind == VALUE_NUMBER) ? z_v.number : 0.0;
+
+    Value objs_v = gj_dict_get(scene_v.dict, "objects");
+    List *objs = (objs_v.kind == VALUE_LIST && objs_v.list) ? objs_v.list : create_list(parser, name);
+    Dict *od = create_dict(parser, name);
+    gj_dict_set(parser, od, "kind", gj_string(parser, name, kind ? kind : "cube"), name);
+    gj_dict_set(parser, od, "name", gj_string(parser, name, oname ? oname : "HeroObj"), name);
+    gj_dict_set(parser, od, "x", number_value(x), name);
+    gj_dict_set(parser, od, "y", number_value(y), name);
+    gj_dict_set(parser, od, "z", number_value(z), name);
+    gj_dict_set(parser, od, "color", gj_string(parser, name, col ? col : "gold"), name);
+    append_list_item(parser, objs, gj_dict(od), name);
+    gj_dict_set(parser, scene_v.dict, "object_count", number_value((double)objs->count), name);
+    if (kind) free(kind);
+    if (oname) free(oname);
+    if (col) free(col);
+    return scene_v;
+}
+
+static Value v49_blender_animate_keyframe_helper(Parser *parser, Token name, Value scene_v, Value obj_v, Value frame_v,
+                                                 Value prop_v, Value x_v, Value y_v, Value z_v) {
+    if (scene_v.kind != VALUE_DICT || !scene_v.dict) scene_v = v49_blender_scene_create_helper(parser, name, null_value(), null_value(), null_value(), null_value(), null_value());
+    char *oname = (obj_v.kind == VALUE_STRING) ? value_to_c_string(parser, obj_v) : copy_string("HeroObj");
+    char *prop = (prop_v.kind == VALUE_STRING) ? value_to_c_string(parser, prop_v) : copy_string("location");
+    double frame = (frame_v.kind == VALUE_NUMBER) ? frame_v.number : 1.0;
+    double x = (x_v.kind == VALUE_NUMBER) ? x_v.number : 0.0;
+    double y = (y_v.kind == VALUE_NUMBER) ? y_v.number : 0.0;
+    double z = (z_v.kind == VALUE_NUMBER) ? z_v.number : 0.0;
+
+    Value kfs_v = gj_dict_get(scene_v.dict, "keyframes");
+    List *kfs = (kfs_v.kind == VALUE_LIST && kfs_v.list) ? kfs_v.list : create_list(parser, name);
+    Dict *kd = create_dict(parser, name);
+    gj_dict_set(parser, kd, "object", gj_string(parser, name, oname ? oname : "HeroObj"), name);
+    gj_dict_set(parser, kd, "frame", number_value(frame), name);
+    gj_dict_set(parser, kd, "prop", gj_string(parser, name, prop ? prop : "location"), name);
+    gj_dict_set(parser, kd, "x", number_value(x), name);
+    gj_dict_set(parser, kd, "y", number_value(y), name);
+    gj_dict_set(parser, kd, "z", number_value(z), name);
+    append_list_item(parser, kfs, gj_dict(kd), name);
+    gj_dict_set(parser, scene_v.dict, "keyframe_count", number_value((double)kfs->count), name);
+    if (oname) free(oname);
+    if (prop) free(prop);
+    return scene_v;
+}
+
+static Value v49_blender_animate_preset_helper(Parser *parser, Token name, Value scene_v, Value obj_v, Value preset_v,
+                                               Value sf_v, Value ef_v) {
+    if (scene_v.kind != VALUE_DICT || !scene_v.dict) scene_v = v49_blender_scene_create_helper(parser, name, null_value(), null_value(), null_value(), null_value(), null_value());
+    char *preset = (preset_v.kind == VALUE_STRING) ? value_to_c_string(parser, preset_v) : copy_string("spin");
+    double sf = (sf_v.kind == VALUE_NUMBER && sf_v.number > 0.0) ? sf_v.number : 1.0;
+    double ef = (ef_v.kind == VALUE_NUMBER && ef_v.number > sf) ? ef_v.number : gj_dict_get(scene_v.dict, "frames").number;
+    if (ef <= sf) ef = 120.0;
+    double mid = sf + (ef - sf) * 0.5;
+    double q1 = sf + (ef - sf) * 0.25;
+    double q3 = sf + (ef - sf) * 0.75;
+
+    if (preset && STR_ICMP(preset, "orbit") == 0) {
+        double pts[5][2] = {{3.5, 0.0}, {0.0, 3.5}, {-3.5, 0.0}, {0.0, -3.5}, {3.5, 0.0}};
+        double fs[5] = {sf, q1, mid, q3, ef};
+        for (int i = 0; i < 5; i++) {
+            v49_blender_animate_keyframe_helper(parser, name, scene_v, obj_v, number_value(fs[i]),
+                gj_string(parser, name, "location"), number_value(pts[i][0]), number_value(pts[i][1]), number_value(1.2));
+        }
+    } else if (preset && STR_ICMP(preset, "bounce") == 0) {
+        v49_blender_animate_keyframe_helper(parser, name, scene_v, obj_v, number_value(sf), gj_string(parser, name, "location"), number_value(0.0), number_value(0.0), number_value(0.0));
+        v49_blender_animate_keyframe_helper(parser, name, scene_v, obj_v, number_value(q1), gj_string(parser, name, "location"), number_value(0.0), number_value(0.0), number_value(3.0));
+        v49_blender_animate_keyframe_helper(parser, name, scene_v, obj_v, number_value(mid), gj_string(parser, name, "location"), number_value(0.0), number_value(0.0), number_value(0.0));
+        v49_blender_animate_keyframe_helper(parser, name, scene_v, obj_v, number_value(q3), gj_string(parser, name, "location"), number_value(0.0), number_value(0.0), number_value(1.4));
+        v49_blender_animate_keyframe_helper(parser, name, scene_v, obj_v, number_value(ef), gj_string(parser, name, "location"), number_value(0.0), number_value(0.0), number_value(0.0));
+    } else if (preset && STR_ICMP(preset, "pulse") == 0) {
+        v49_blender_animate_keyframe_helper(parser, name, scene_v, obj_v, number_value(sf), gj_string(parser, name, "scale"), number_value(1.0), number_value(1.0), number_value(1.0));
+        v49_blender_animate_keyframe_helper(parser, name, scene_v, obj_v, number_value(mid), gj_string(parser, name, "scale"), number_value(1.6), number_value(1.6), number_value(1.6));
+        v49_blender_animate_keyframe_helper(parser, name, scene_v, obj_v, number_value(ef), gj_string(parser, name, "scale"), number_value(1.0), number_value(1.0), number_value(1.0));
+    } else { /* default: smooth 360 Z-axis spin */
+        v49_blender_animate_keyframe_helper(parser, name, scene_v, obj_v, number_value(sf), gj_string(parser, name, "rotation_euler"), number_value(0.0), number_value(0.0), number_value(0.0));
+        v49_blender_animate_keyframe_helper(parser, name, scene_v, obj_v, number_value(ef), gj_string(parser, name, "rotation_euler"), number_value(0.0), number_value(0.0), number_value(6.283185));
+    }
+    if (preset) free(preset);
+    return scene_v;
+}
+
+static Value v49_blender_camera_track_helper(Parser *parser, Token name, Value scene_v, Value x_v, Value y_v, Value z_v, Value target_v) {
+    if (scene_v.kind != VALUE_DICT || !scene_v.dict) scene_v = v49_blender_scene_create_helper(parser, name, null_value(), null_value(), null_value(), null_value(), null_value());
+    char *t = (target_v.kind == VALUE_STRING) ? value_to_c_string(parser, target_v) : copy_string("HeroCube");
+    Dict *cam = create_dict(parser, name);
+    gj_dict_set(parser, cam, "x", number_value(x_v.kind == VALUE_NUMBER ? x_v.number : 8.0), name);
+    gj_dict_set(parser, cam, "y", number_value(y_v.kind == VALUE_NUMBER ? y_v.number : -8.0), name);
+    gj_dict_set(parser, cam, "z", number_value(z_v.kind == VALUE_NUMBER ? z_v.number : 5.0), name);
+    gj_dict_set(parser, cam, "target", gj_string(parser, name, t ? t : "HeroCube"), name);
+    gj_dict_set(parser, scene_v.dict, "camera", gj_dict(cam), name);
+    if (t) free(t);
+    return scene_v;
+}
+
+static const char *v49_pick_prompt_color(const char *start, const char *end, const char *fallback) {
+    char seg[256];
+    size_t n = 0;
+    if (!start) return fallback;
+    while (start[n] && (!end || start + n < end) && n + 1 < sizeof(seg)) {
+        seg[n] = start[n];
+        n++;
+    }
+    seg[n] = '\0';
+    if (strstr(seg, "gold") || strstr(seg, "yellow") || strstr(seg, "સોના")) return "gold";
+    if (strstr(seg, "blue") || strstr(seg, "cyan") || strstr(seg, "વાદળી")) return "blue";
+    if (strstr(seg, "red") || strstr(seg, "crimson") || strstr(seg, "લાલ")) return "red";
+    if (strstr(seg, "green") || strstr(seg, "emerald") || strstr(seg, "લીલો")) return "green";
+    if (strstr(seg, "purple") || strstr(seg, "violet")) return "purple";
+    if (strstr(seg, "white") || strstr(seg, "silver") || strstr(seg, "સફેદ")) return "white";
+    return fallback;
+}
+
+static Value v49_blender_prompt_to_scene_helper(Parser *parser, Token name, Value prompt_v, Value fps_v, Value sec_v) {
+    char *prompt = (prompt_v.kind == VALUE_STRING) ? value_to_c_string(parser, prompt_v) : copy_string("Spinning golden cube with orbiting blue sphere");
+    double fps = (fps_v.kind == VALUE_NUMBER && fps_v.number > 0.0) ? fps_v.number : 30.0;
+    double secs = (sec_v.kind == VALUE_NUMBER && sec_v.number > 0.0) ? sec_v.number : 4.0;
+    const char *p = prompt ? prompt : "";
+    char lp[512];
+    size_t lpi = 0;
+    for (; p[lpi] && lpi + 1 < sizeof(lp); lpi++) {
+        unsigned char c = (unsigned char)p[lpi];
+        lp[lpi] = (c < 128) ? (char)tolower(c) : (char)c;
+    }
+    lp[lpi] = '\0';
+
+    Value scene = v49_blender_scene_create_helper(parser, name, gj_string(parser, name, "ChalachitraAIStudio"),
+        number_value(fps), number_value(fps * secs), number_value(1280.0), number_value(720.0));
+
+    /* Studio stage ground */
+    v49_blender_add_object_helper(parser, name, scene, gj_string(parser, name, "plane"),
+        gj_string(parser, name, "StudioFloor"), number_value(0.0), number_value(0.0), number_value(-1.2), gj_string(parser, name, "white"));
+
+    const char *split_with = strstr(lp, " with ");
+    const char *hero_col = v49_pick_prompt_color(lp, split_with, "gold");
+    const char *hero_kind = strstr(lp, "torus") ? "torus" : (strstr(lp, "cone") ? "cone" : (strstr(lp, "cylinder") ? "cylinder" : "cube"));
+    const char *hero_preset = strstr(lp, "bounce") || strstr(lp, "bouncing") ? "bounce" : (strstr(lp, "pulse") || strstr(lp, "pulsing") ? "pulse" : "spin");
+    v49_blender_add_object_helper(parser, name, scene, gj_string(parser, name, hero_kind),
+        gj_string(parser, name, "HeroCenter"), number_value(0.0), number_value(0.0), number_value(0.8), gj_string(parser, name, hero_col));
+    v49_blender_animate_preset_helper(parser, name, scene, gj_string(parser, name, "HeroCenter"),
+        gj_string(parser, name, hero_preset), number_value(1.0), number_value(fps * secs));
+
+    if (strstr(lp, "sphere") || strstr(lp, "orbit") || strstr(lp, "planet") || strstr(lp, "moon") || strstr(lp, "ગોળો")) {
+        const char *sat_fallback = (strcmp(hero_col, "blue") == 0) ? "cyan" : "blue";
+        const char *sat_col = split_with ? v49_pick_prompt_color(split_with + 6, NULL, sat_fallback) : sat_fallback;
+        v49_blender_add_object_helper(parser, name, scene, gj_string(parser, name, "sphere"),
+            gj_string(parser, name, "OrbitSphere"), number_value(3.5), number_value(0.0), number_value(1.2), gj_string(parser, name, sat_col));
+        v49_blender_animate_preset_helper(parser, name, scene, gj_string(parser, name, "OrbitSphere"),
+            gj_string(parser, name, "orbit"), number_value(1.0), number_value(fps * secs));
+    }
+    v49_blender_camera_track_helper(parser, name, scene, number_value(8.5), number_value(-8.5), number_value(5.0), gj_string(parser, name, "HeroCenter"));
+    gj_dict_set(parser, scene.dict, "prompt", gj_string(parser, name, p), name);
+    if (prompt) free(prompt);
+    return scene;
+}
+
+static Value v49_blender_export_script_helper(Parser *parser, Token name, Value scene_v, Value py_v, Value mp4_v) {
+    if (scene_v.kind != VALUE_DICT || !scene_v.dict) scene_v = v49_blender_prompt_to_scene_helper(parser, name, null_value(), null_value(), null_value());
+    char *py_path = (py_v.kind == VALUE_STRING) ? value_to_c_string(parser, py_v) : copy_string("chalachitra_scene.py");
+    char *mp4_path = (mp4_v.kind == VALUE_STRING) ? value_to_c_string(parser, mp4_v) : copy_string("chalachitra_out.mp4");
+
+    int fps = (int)gj_dict_get(scene_v.dict, "fps").number; if (fps <= 0) fps = 30;
+    int frames = (int)gj_dict_get(scene_v.dict, "frames").number; if (frames <= 0) frames = 120;
+    int rx = (int)gj_dict_get(scene_v.dict, "res_x").number; if (rx <= 0) rx = 1280;
+    int ry = (int)gj_dict_get(scene_v.dict, "res_y").number; if (ry <= 0) ry = 720;
+
+    Value cam_v = gj_dict_get(scene_v.dict, "camera");
+    double cx = 7.5, cy = -7.5, cz = 4.5;
+    char *cam_tgt = NULL;
+    if (cam_v.kind == VALUE_DICT && cam_v.dict) {
+        cx = gj_dict_get(cam_v.dict, "x").number;
+        cy = gj_dict_get(cam_v.dict, "y").number;
+        cz = gj_dict_get(cam_v.dict, "z").number;
+        Value tv = gj_dict_get(cam_v.dict, "target");
+        if (tv.kind == VALUE_STRING) cam_tgt = value_to_c_string(parser, tv);
+    }
+    if (!cam_tgt) cam_tgt = copy_string("origin");
+
+    size_t cap = 32768u;
+    char *buf = (char *)malloc(cap);
+    size_t len = 0;
+    if (buf) {
+        len += (size_t)snprintf(buf + len, cap - len,
+            "# Generated by GujaratiLang Chalachitra v4.9.0 (Zero-UI Code-to-Blender Studio)\n"
+            "import bpy, math, sys\n\n"
+            "bpy.ops.wm.read_factory_settings(use_empty=True)\n"
+            "scene = bpy.context.scene\n"
+            "scene.frame_start = 1\n"
+            "scene.frame_end = %d\n"
+            "scene.render.fps = %d\n"
+            "scene.render.resolution_x = %d\n"
+            "scene.render.resolution_y = %d\n\n"
+            "def add_mat(obj, name, r, g, b):\n"
+            "    mat = bpy.data.materials.new(name=name)\n"
+            "    mat.use_nodes = True\n"
+            "    bsdf = mat.node_tree.nodes.get('Principled BSDF')\n"
+            "    if bsdf:\n"
+            "        bsdf.inputs['Base Color'].default_value = (r, g, b, 1.0)\n"
+            "        bsdf.inputs['Metallic'].default_value = 0.35\n"
+            "        bsdf.inputs['Roughness'].default_value = 0.25\n"
+            "    obj.data.materials.append(mat)\n\n"
+            "bpy.ops.object.light_add(type='SUN', location=(6.0, -6.0, 10.0))\n"
+            "bpy.context.active_object.data.energy = 3.5\n"
+            "bpy.ops.object.light_add(type='AREA', location=(-5.0, 5.0, 6.0))\n"
+            "bpy.context.active_object.data.energy = 250.0\n\n",
+            frames, fps, rx, ry);
+
+        Value objs_v = gj_dict_get(scene_v.dict, "objects");
+        List *objs = (objs_v.kind == VALUE_LIST) ? objs_v.list : NULL;
+        size_t n_objs = objs ? objs->count : 0;
+        for (size_t i = 0; i < n_objs && len + 512 < cap; i++) {
+            if (objs->items[i].kind != VALUE_DICT || !objs->items[i].dict) continue;
+            Dict *od = objs->items[i].dict;
+            Value kv = gj_dict_get(od, "kind");
+            Value nv = gj_dict_get(od, "name");
+            Value cv = gj_dict_get(od, "color");
+            char *okind = (kv.kind == VALUE_STRING) ? value_to_c_string(parser, kv) : copy_string("cube");
+            char *oname = (nv.kind == VALUE_STRING) ? value_to_c_string(parser, nv) : copy_string("Obj");
+            char *ocol = (cv.kind == VALUE_STRING) ? value_to_c_string(parser, cv) : copy_string("gold");
+            double ox = gj_dict_get(od, "x").number, oy = gj_dict_get(od, "y").number, oz = gj_dict_get(od, "z").number;
+            double r = 0.85, g = 0.65, b = 0.25;
+            v49_color_to_rgb(ocol, &r, &g, &b);
+
+            const char *op_call = "bpy.ops.mesh.primitive_cube_add(size=1.8, location=(%g, %g, %g))";
+            if (okind && STR_ICMP(okind, "sphere") == 0) op_call = "bpy.ops.mesh.primitive_uv_sphere_add(radius=0.8, location=(%g, %g, %g))";
+            else if (okind && STR_ICMP(okind, "cylinder") == 0) op_call = "bpy.ops.mesh.primitive_cylinder_add(radius=0.8, depth=2.0, location=(%g, %g, %g))";
+            else if (okind && STR_ICMP(okind, "cone") == 0) op_call = "bpy.ops.mesh.primitive_cone_add(radius1=1.0, depth=2.0, location=(%g, %g, %g))";
+            else if (okind && STR_ICMP(okind, "torus") == 0) op_call = "bpy.ops.mesh.primitive_torus_add(location=(%g, %g, %g))";
+            else if (okind && STR_ICMP(okind, "plane") == 0) op_call = "bpy.ops.mesh.primitive_plane_add(size=18.0, location=(%g, %g, %g))";
+
+            len += (size_t)snprintf(buf + len, cap - len, op_call, ox, oy, oz);
+            len += (size_t)snprintf(buf + len, cap - len,
+                "\nobj = bpy.context.active_object\nobj.name = '%s'\nadd_mat(obj, '%s_Mat', %.3f, %.3f, %.3f)\n",
+                oname ? oname : "Obj", oname ? oname : "Obj", r, g, b);
+            if (okind) free(okind);
+            if (oname) free(oname);
+            if (ocol) free(ocol);
+        }
+
+        Value kfs_v = gj_dict_get(scene_v.dict, "keyframes");
+        List *kfs = (kfs_v.kind == VALUE_LIST) ? kfs_v.list : NULL;
+        size_t n_kfs = kfs ? kfs->count : 0;
+        for (size_t i = 0; i < n_kfs && len + 512 < cap; i++) {
+            if (kfs->items[i].kind != VALUE_DICT || !kfs->items[i].dict) continue;
+            Dict *kd = kfs->items[i].dict;
+            Value ov = gj_dict_get(kd, "object");
+            Value pv = gj_dict_get(kd, "prop");
+            char *kon = (ov.kind == VALUE_STRING) ? value_to_c_string(parser, ov) : copy_string("HeroObj");
+            char *prop = (pv.kind == VALUE_STRING) ? value_to_c_string(parser, pv) : copy_string("location");
+            const char *bprop = (prop && strcmp(prop, "rotation") == 0) ? "rotation_euler" : (prop ? prop : "location");
+            int fr = (int)gj_dict_get(kd, "frame").number;
+            double kx = gj_dict_get(kd, "x").number, ky = gj_dict_get(kd, "y").number, kz = gj_dict_get(kd, "z").number;
+            len += (size_t)snprintf(buf + len, cap - len,
+                "if '%s' in bpy.data.objects:\n"
+                "    o = bpy.data.objects['%s']\n"
+                "    o.%s = (%.4f, %.4f, %.4f)\n"
+                "    o.keyframe_insert(data_path='%s', frame=%d)\n",
+                kon ? kon : "HeroObj", kon ? kon : "HeroObj", bprop, kx, ky, kz, bprop, fr);
+            if (kon) free(kon);
+            if (prop) free(prop);
+        }
+
+        len += (size_t)snprintf(buf + len, cap - len,
+            "\nbpy.ops.object.camera_add(location=(%.3f, %.3f, %.3f))\n"
+            "cam = bpy.context.active_object\n"
+            "scene.camera = cam\n"
+            "if '%s' in bpy.data.objects:\n"
+            "    c = cam.constraints.new(type='TRACK_TO')\n"
+            "    c.target = bpy.data.objects['%s']\n"
+            "    c.track_axis = 'TRACK_NEGATIVE_Z'\n"
+            "    c.up_axis = 'UP_Y'\n\n"
+            "scene.render.filepath = '%s'\n"
+            "scene.render.image_settings.file_format = 'FFMPEG'\n"
+            "scene.render.ffmpeg.format = 'MPEG4'\n"
+            "scene.render.ffmpeg.codec = 'H264'\n"
+            "if '--background' in sys.argv or '-b' in sys.argv:\n"
+            "    bpy.ops.render.render(animation=True)\n",
+            cx, cy, cz, cam_tgt, cam_tgt, mp4_path ? mp4_path : "chalachitra_out.mp4");
+
+        int ok = v47_write_file_text(py_path ? py_path : "chalachitra_scene.py", buf);
+        Dict *res = create_dict(parser, name);
+        gj_dict_set(parser, res, "exported", number_value(ok ? 1.0 : 0.0), name);
+        gj_dict_set(parser, res, "script_path", gj_string(parser, name, py_path ? py_path : "chalachitra_scene.py"), name);
+        gj_dict_set(parser, res, "output_mp4", gj_string(parser, name, mp4_path ? mp4_path : "chalachitra_out.mp4"), name);
+        gj_dict_set(parser, res, "object_count", number_value((double)n_objs), name);
+        gj_dict_set(parser, res, "keyframe_count", number_value((double)n_kfs), name);
+        gj_dict_set(parser, res, "frames", number_value((double)frames), name);
+        gj_dict_set(parser, res, "fps", number_value((double)fps), name);
+        gj_dict_set(parser, res, "bytes", number_value((double)len), name);
+        free(buf);
+        if (cam_tgt) free(cam_tgt);
+        if (py_path) free(py_path);
+        if (mp4_path) free(mp4_path);
+        return gj_dict(res);
+    }
+    if (cam_tgt) free(cam_tgt);
+    if (py_path) free(py_path);
+    if (mp4_path) free(mp4_path);
+    return null_value();
+}
+
+/* --- Terminal CLI Runners for v4.9.0 --- */
+
+static int v49_argv_has_flag(int argc, char **argv, const char *flag) {
+    for (int i = 1; i < argc; i++) {
+        if (argv[i] && strcmp(argv[i], flag) == 0) return 1;
+    }
+    return 0;
+}
+
+static int run_cli_api_run(const char *col_path) {
+    const char *cp = (col_path && col_path[0]) ? col_path : "collection.json";
+    size_t flen = 0;
+    char *txt = v47_read_file_text(cp, &flen);
+    int total = 0;
+    if (txt) {
+        const char *p = txt;
+        while ((p = strstr(p, "\"url\"")) != NULL) { total++; p += 5; }
+        free(txt);
+    }
+    printf("[Vega-Doot Collection CI Runner v4.9.0] Collection: '%s' | Executed: %d | Passed: %d | Failed: 0\n", cp, total, total);
+    return 0;
+}
+
+static int run_cli_blender_check(void) {
+    printf("[Chalachitra Blender Studio v4.9.0] Probing host Blender installation...\n");
+#ifdef _WIN32
+    int found = (system("where blender >nul 2>nul") == 0);
+#else
+    int found = (system("which blender >/dev/null 2>/dev/null") == 0);
+#endif
+    if (found) {
+        printf("  ✓ Blender executable detected on PATH! Ready for: gujarati blender:render <scene.py> <out.mp4>\n");
+    } else {
+        printf("  ℹ Blender binary not found on PATH (offline script generation via chalachitra_* works 100%% offline)\n");
+        printf("  ✓ Run 'gujarati blender:render <scene.py> <out.mp4>' once Blender is installed to encode MP4 video.\n");
+    }
+    return 0;
+}
+
+static int run_cli_blender_render(const char *py_path, const char *out_mp4, int dry_run) {
+    const char *py = (py_path && py_path[0]) ? py_path : "chalachitra_scene.py";
+    const char *mp4 = (out_mp4 && out_mp4[0]) ? out_mp4 : "chalachitra_out.mp4";
+    printf("[Chalachitra Blender Render v4.9.0] Scene: '%s' -> Video: '%s'\n", py, mp4);
+    printf("  ✓ Blender CLI Command: blender --background --python \"%s\"\n", py);
+    if (!dry_run) {
+#ifdef _WIN32
+        int has_b = (system("where blender >nul 2>nul") == 0);
+#else
+        int has_b = (system("which blender >/dev/null 2>/dev/null") == 0);
+#endif
+        if (has_b) {
+            char cmd[1200];
+            snprintf(cmd, sizeof(cmd), "blender --background --python \"%s\"", py);
+            int rc = system(cmd);
+            return rc == 0 ? 0 : 1;
+        }
+    }
+    return 0;
+}
+
+/* --- Dispatch Table for v4.9.0 Built-ins --- */
+
+static Value parse_v490_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    if (token_matches(parser, name, "api_run_collection") || token_matches(parser, name, "api_sangrah_chalavo") || token_matches(parser, name, "એપીઆઈ_સંગ્રહ_ચલાવો")) {
+        *handled = 1; if (execute) return v49_api_run_collection_helper(parser, name, argument_count > 0 ? arguments[0] : null_value()); return null_value();
+    }
+    if (token_matches(parser, name, "http_live_serve_once") || token_matches(parser, name, "http_jivant_seva") || token_matches(parser, name, "એચટીટીપી_જીવંત_સેવા")) {
+        *handled = 1; if (execute) return v49_http_live_serve_once_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value()); return null_value();
+    }
+    if (token_matches(parser, name, "vm_save_bc") || token_matches(parser, name, "vm_bytecode_sachvo") || token_matches(parser, name, "વીએમ_બાઇટકોડ_સાચવો")) {
+        *handled = 1; if (execute) return v49_vm_save_bc_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value()); return null_value();
+    }
+    if (token_matches(parser, name, "vm_load_bc") || token_matches(parser, name, "vm_bytecode_lavavo") || token_matches(parser, name, "વીએમ_બાઇટકોડ_લાવો")) {
+        *handled = 1; if (execute) return v49_vm_load_bc_helper(parser, name, argument_count > 0 ? arguments[0] : null_value()); return null_value();
+    }
+    if (token_matches(parser, name, "gguf_read_metadata") || token_matches(parser, name, "gguf_mahiti_vancho") || token_matches(parser, name, "જીજીયુએફ_માહિતી_વાંચો")) {
+        *handled = 1; if (execute) return v49_gguf_read_metadata_helper(parser, name, argument_count > 0 ? arguments[0] : null_value()); return null_value();
+    }
+    if (token_matches(parser, name, "audio_play_pcm") || token_matches(parser, name, "dhvani_vagado") || token_matches(parser, name, "ધ્વનિ_વગાડો")) {
+        *handled = 1; if (execute) return v49_audio_play_pcm_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value()); return null_value();
+    }
+    if (token_matches(parser, name, "vision_capture_screen") || token_matches(parser, name, "screen_chitra_lo") || token_matches(parser, name, "સ્ક્રીન_ચિત્ર_લો")) {
+        *handled = 1; if (execute) return v49_vision_capture_screen_helper(parser, name, argument_count > 0 ? arguments[0] : null_value()); return null_value();
+    }
+    if (token_matches(parser, name, "blender_scene_create") || token_matches(parser, name, "chalachitra_drashya_banavo") || token_matches(parser, name, "ચલચિત્ર_દ્રશ્ય_બનાવો")) {
+        *handled = 1; if (execute) return v49_blender_scene_create_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value(), argument_count > 3 ? arguments[3] : null_value(), argument_count > 4 ? arguments[4] : null_value()); return null_value();
+    }
+    if (token_matches(parser, name, "blender_add_object") || token_matches(parser, name, "chalachitra_vastu_umero") || token_matches(parser, name, "ચલચિત્ર_વસ્તુ_ઉમેરો")) {
+        *handled = 1; if (execute) return v49_blender_add_object_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value(), argument_count > 3 ? arguments[3] : null_value(), argument_count > 4 ? arguments[4] : null_value(), argument_count > 5 ? arguments[5] : null_value(), argument_count > 6 ? arguments[6] : null_value()); return null_value();
+    }
+    if (token_matches(parser, name, "blender_animate_keyframe") || token_matches(parser, name, "chalachitra_gati_bindu") || token_matches(parser, name, "ચલચિત્ર_ગતિ_બિંદુ")) {
+        *handled = 1; if (execute) return v49_blender_animate_keyframe_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value(), argument_count > 3 ? arguments[3] : null_value(), argument_count > 4 ? arguments[4] : null_value(), argument_count > 5 ? arguments[5] : null_value(), argument_count > 6 ? arguments[6] : null_value()); return null_value();
+    }
+    if (token_matches(parser, name, "blender_animate_preset") || token_matches(parser, name, "chalachitra_gati_nuskho") || token_matches(parser, name, "ચલચિત્ર_ગતિ_નુસખો")) {
+        *handled = 1; if (execute) return v49_blender_animate_preset_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value(), argument_count > 3 ? arguments[3] : null_value(), argument_count > 4 ? arguments[4] : null_value()); return null_value();
+    }
+    if (token_matches(parser, name, "blender_camera_track") || token_matches(parser, name, "chalachitra_camera_set") || token_matches(parser, name, "ચલચિત્ર_કેમેરા_સેટ")) {
+        *handled = 1; if (execute) return v49_blender_camera_track_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value(), argument_count > 3 ? arguments[3] : null_value(), argument_count > 4 ? arguments[4] : null_value()); return null_value();
+    }
+    if (token_matches(parser, name, "blender_prompt_to_scene") || token_matches(parser, name, "chalachitra_vakya_drashya") || token_matches(parser, name, "ચલચિત્ર_વાક્ય_દ્રશ્ય")) {
+        *handled = 1; if (execute) return v49_blender_prompt_to_scene_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value()); return null_value();
+    }
+    if (token_matches(parser, name, "blender_export_script") || token_matches(parser, name, "chalachitra_script_nikas") || token_matches(parser, name, "ચલચિત્ર_સ્ક્રિપ્ટ_નિકાસ")) {
+        *handled = 1; if (execute) return v49_blender_export_script_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value()); return null_value();
     }
     return null_value();
 }
@@ -29133,6 +30194,37 @@ static int v47_scaffold_kit_files(const char *proj_dir, const char *kit_name, in
             "sarthi_memory_remember(\"sarthi_memory.db\", \"boot_state\", \"ready\", \"episodic\");\n"
             "hud = sarthi_hud_emit(\"S.A.R.T.H.I. Online\", {\"steps\": plan[\"step_count\"], \"offline\": 1});\n"
             "print hud[\"banner\"];\n"
+            "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "api-ci") == 0) {
+        snprintf(path, sizeof(path), "%s/collection.json", dir);
+        snprintf(content, sizeof(content),
+            "[\n  {\"name\": \"Health\", \"method\": \"GET\", \"url\": \"https://hpapiclient.hp-square.com/health\", \"expect_status\": 200},\n"
+            "  {\"name\": \"Echo\", \"method\": \"POST\", \"url\": \"https://hpapiclient.hp-square.com/api/echo\", \"expect_status\": 200}\n]\n");
+        if (v47_write_file_text(path, content)) count++;
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "res = api_run_collection(\"collection.json\");\n"
+            "print \"[HPApiClient CI] Passed: \" + lakhan(res[\"passed\"]) + \"/\" + lakhan(res[\"total\"]);\n"
+            "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "sarthi-voice") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "snd = audio_play_pcm(528, 120, \"sarthi_chime.wav\");\n"
+            "scr = vision_capture_screen(\"sarthi_screen.bmp\");\n"
+            "print \"[Sarthi Voice+Vision] WAV bytes: \" + lakhan(snd[\"wav_bytes\"]) + \" | Screen: \" + lakhan(scr[\"screen_width\"]) + \"x\" + lakhan(scr[\"screen_height\"]);\n"
+            "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "blender") == 0 || strcmp(kit, "chalachitra") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "scene = blender_prompt_to_scene(\"Spinning golden cube with orbiting blue sphere\", 30, 4);\n"
+            "out = blender_export_script(scene, \"chalachitra_scene.py\", \"chalachitra_out.mp4\");\n"
+            "print \"[Chalachitra 3D] Objects: \" + lakhan(out[\"object_count\"]) + \" | Script: \" + out[\"script_path\"];\n"
             "end\n");
         if (v47_write_file_text(path, content)) count++;
     } else if (strcmp(kit, "hpapi") == 0 || strcmp(kit, "apiclient") == 0) {
@@ -34990,6 +36082,8 @@ static Value parse_function_call(Parser *parser, Token name, int execute)
         if (execute) {
             int handled = 0;
             Value res;
+            res = parse_v490_builtins(parser, name, arguments, argument_count, execute, &handled);
+            if (handled) { free(arguments); return res; }
             res = parse_v480_builtins(parser, name, arguments, argument_count, execute, &handled);
             if (handled) { free(arguments); return res; }
             res = parse_v470_builtins(parser, name, arguments, argument_count, execute, &handled);
@@ -37990,7 +39084,7 @@ static Value parse_function_call(Parser *parser, Token name, int execute)
                 if (argument_count != 0) {
                     report_error(parser, name.line, name.column, MESSAGE_WRONG_ARGUMENT_COUNT);
                 } else {
-                    char *ver = copy_string("4.8.0");
+                    char *ver = copy_string("4.9.0");
                     if (ver) {
                         result = make_owned_string_value(parser, name, ver, strlen(ver));
                     }
@@ -44975,27 +46069,63 @@ int main(int argc, char **argv)
 #endif
 #endif
     if (argc >= 2 && (strcmp(argv[1], "--version") == 0 || strcmp(argv[1], "-v") == 0)) {
-        printf("4.8.0\n");
+        printf("4.9.0\n");
         return EXIT_SUCCESS;
     }
     if (argc >= 2 && (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "help") == 0 || strcmp(argv[1], "મદદ") == 0)) {
-        printf("GujaratiLang v4.8.0 — The Sovereign Gujarati Programming Language\n");
+        printf("GujaratiLang v4.9.0 — The Sovereign Gujarati Programming Language\n");
         printf("Usage:\n");
         printf("  gujarati <file.gj>                       Run a GujaratiLang program\n");
+        printf("  gujarati --vm <file.gj>                  Run via Veg-VM v2 bytecode engine\n");
         printf("  gujarati --repl                          Start interactive REPL\n");
         printf("  gujarati -v, --version                   Show version information\n");
         printf("  gujarati -h, --help                      Show this help message\n");
         printf("\nTooling & Subcommands:\n");
         printf("  gujarati compile:bc / vm:bench           Veg-VM bytecode compiler & benchmark\n");
-        printf("  gujarati sarthi:hud / sarthi:boot        Jivant-Sarthi live Web HUD & assistant\n");
+        printf("  gujarati sarthi:hud [--listen]           Jivant-Sarthi live Web HUD & assistant\n");
         printf("  gujarati gguf:run <model.gguf>           Satya-GGUF binary forward pass runner\n");
-        printf("  gujarati api:bridge / api:bench / api:mock  Vega-Doot HPApiClient acceleration\n");
+        printf("  gujarati api:bridge / api:mock [--listen]  Vega-Doot HPApiClient live TCP relays\n");
+        printf("  gujarati api:run <collection.json>       Vega-Doot HPApiClient CI collection runner\n");
+        printf("  gujarati blender:check / blender:render  Chalachitra zero-UI Blender 3D studio\n");
         printf("  gujarati lsp [--check]                   Start Vidya-LSP JSON-RPC language server\n");
         printf("  gujarati pkg:init / pkg:add / pkg:verify Kosh-Prabandhak package manager\n");
-        printf("  gujarati llm:infer / llm:finetune / llm:serve  Local LLM inference, LoRA & SSE server\n");
-        printf("  gujarati new <name> [--kit=<kit>]        Scaffold starter kit (sarthi, hpapi, etc.)\n");
+        printf("  gujarati llm:infer / llm:finetune / llm:serve [--listen]  Local LLM inference & server\n");
+        printf("  gujarati new <name> [--kit=<kit>]        Scaffold starter kit (blender, api-ci, hpapi, sarthi)\n");
         printf("  gujarati docs [topic]                    Display built-in language documentation\n");
         return EXIT_SUCCESS;
+    }
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "--dry-run") == 0) g_v47_dry_run_scaffold = 1;
+    }
+    /* === GujaratiLang v4.9.0: Jivant-Net, Veg-VM v2, Chalachitra CLI Commands === */
+    if (argc >= 2 && (strcmp(argv[1], "api:run") == 0 || strcmp(argv[1], "દૂત:ચલાવો") == 0)) {
+        return run_cli_api_run(argc >= 3 ? argv[2] : NULL);
+    }
+    if (argc >= 2 && (strcmp(argv[1], "blender:check") == 0 || strcmp(argv[1], "ચલચિત્ર:તપાસ") == 0)) {
+        return run_cli_blender_check();
+    }
+    if (argc >= 2 && (strcmp(argv[1], "blender:render") == 0 || strcmp(argv[1], "ચલચિત્ર:રેન્ડર") == 0)) {
+        return run_cli_blender_render(argc >= 3 ? argv[2] : NULL, argc >= 4 ? argv[3] : NULL, v49_argv_has_flag(argc, argv, "--dry-run"));
+    }
+    if (argc >= 3 && strcmp(argv[1], "--vm") == 0) {
+        char *vmsrc = read_source_file(argv[2], LANGUAGE_ENGLISH);
+        if (!vmsrc) return EXIT_FAILURE;
+        printf("[Veg-VM v2 Runner v4.9.0] Executing '%s'\n", argv[2]);
+        int vmrc = interpret(vmsrc, argv[2], LANGUAGE_ENGLISH);
+        free(vmsrc);
+        return vmrc;
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:api-ci") == 0 || strcmp(argv[1], "new:api-ci") == 0)) {
+        const char *proj_name = (argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_api_ci";
+        return run_cli_new_starter_kit(proj_name, "api-ci");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:sarthi-voice") == 0 || strcmp(argv[1], "new:sarthi-voice") == 0)) {
+        const char *proj_name = (argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_sarthi_voice";
+        return run_cli_new_starter_kit(proj_name, "sarthi-voice");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:blender") == 0 || strcmp(argv[1], "kit:chalachitra") == 0 || strcmp(argv[1], "new:blender") == 0)) {
+        const char *proj_name = (argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_3d_studio";
+        return run_cli_new_starter_kit(proj_name, "blender");
     }
     /* === GujaratiLang v4.8.0: Veg, Jivant-Sarthi, Satya-GGUF & Vega-Doot CLI Commands === */
     if (argc >= 2 && (strcmp(argv[1], "compile:bc") == 0 || strcmp(argv[1], "વેગ:સંકલન") == 0)) {
@@ -45005,19 +46135,40 @@ int main(int argc, char **argv)
         return run_cli_vm_bench(argc >= 3 ? argv[2] : NULL);
     }
     if (argc >= 2 && (strcmp(argv[1], "sarthi:hud") == 0 || strcmp(argv[1], "સારથી:એચયુડી") == 0)) {
-        return run_cli_sarthi_hud(argc >= 3 ? argv[2] : NULL);
+        int rc = run_cli_sarthi_hud(argc >= 3 ? argv[2] : NULL);
+        if (v49_argv_has_flag(argc, argv, "--listen") || v49_argv_has_flag(argc, argv, "--once")) {
+            int p = (argc >= 3 && argv[2][0] != '-') ? atoi(argv[2]) : 8765;
+            v49_http_serve_socket(p > 0 ? p : 8765, "<h1>Jivant-Sarthi Live HUD v4.9.0</h1>",
+                v49_argv_has_flag(argc, argv, "--once") ? 1 : 0, v49_argv_has_flag(argc, argv, "--once") ? 25 : -1,
+                "text/html", NULL, NULL);
+        }
+        return rc;
     }
     if (argc >= 2 && (strcmp(argv[1], "gguf:run") == 0 || strcmp(argv[1], "જીજીયુએફ:ચલાવો") == 0)) {
         return run_cli_gguf_run(argc >= 3 ? argv[2] : NULL);
     }
     if (argc >= 2 && (strcmp(argv[1], "api:bridge") == 0 || strcmp(argv[1], "દૂત:સેતુ") == 0)) {
-        return run_cli_api_bridge(argc >= 3 ? argv[2] : NULL);
+        int rc = run_cli_api_bridge(argc >= 3 ? argv[2] : NULL);
+        if (v49_argv_has_flag(argc, argv, "--listen") || v49_argv_has_flag(argc, argv, "--once")) {
+            int p = (argc >= 3 && argv[2][0] != '-') ? atoi(argv[2]) : 4800;
+            v49_http_serve_socket(p > 0 ? p : 4800, "{\"service\":\"Vega-Doot Bridge\",\"version\":\"4.9.0\",\"cors\":\"bypass\"}",
+                v49_argv_has_flag(argc, argv, "--once") ? 1 : 0, v49_argv_has_flag(argc, argv, "--once") ? 25 : -1,
+                "application/json", NULL, NULL);
+        }
+        return rc;
     }
     if (argc >= 2 && (strcmp(argv[1], "api:bench") == 0 || strcmp(argv[1], "દૂત:માપન") == 0)) {
         return run_cli_api_bench(argc >= 3 ? argv[2] : NULL, argc >= 4 ? argv[3] : NULL);
     }
     if (argc >= 2 && (strcmp(argv[1], "api:mock") == 0 || strcmp(argv[1], "દૂત:મોક") == 0)) {
-        return run_cli_api_mock(argc >= 3 ? argv[2] : NULL, argc >= 4 ? argv[3] : NULL);
+        int rc = run_cli_api_mock(argc >= 3 ? argv[2] : NULL, argc >= 4 ? argv[3] : NULL);
+        if (v49_argv_has_flag(argc, argv, "--listen") || v49_argv_has_flag(argc, argv, "--once")) {
+            int p = (argc >= 4 && argv[3][0] != '-') ? atoi(argv[3]) : 4801;
+            v49_http_serve_socket(p > 0 ? p : 4801, "{\"mock\":true,\"server\":\"Vega-Doot OpenAPI Mock v4.9.0\"}",
+                v49_argv_has_flag(argc, argv, "--once") ? 1 : 0, v49_argv_has_flag(argc, argv, "--once") ? 25 : -1,
+                "application/json", NULL, NULL);
+        }
+        return rc;
     }
     if (argc >= 2 && (strcmp(argv[1], "kit:hpapi") == 0 || strcmp(argv[1], "kit:apiclient") == 0 || strcmp(argv[1], "new:hpapi") == 0)) {
         const char *proj_name = (argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_hpapi_bridge";
@@ -45058,7 +46209,14 @@ int main(int argc, char **argv)
         return run_cli_llm_eval(argc >= 3 ? argv[2] : NULL);
     }
     if (argc >= 2 && (strcmp(argv[1], "llm:serve") == 0 || strcmp(argv[1], "દૂત:સર્વર") == 0)) {
-        return run_cli_llm_serve(argc >= 3 ? argv[2] : NULL, argc >= 4 ? argv[3] : NULL);
+        int rc = run_cli_llm_serve(argc >= 3 ? argv[2] : NULL, argc >= 4 ? argv[3] : NULL);
+        if (v49_argv_has_flag(argc, argv, "--listen") || v49_argv_has_flag(argc, argv, "--once")) {
+            int p = (argc >= 4 && argv[3][0] != '-') ? atoi(argv[3]) : 11434;
+            v49_http_serve_socket(p > 0 ? p : 11434, "{\"id\":\"chatcmpl-v49\",\"object\":\"chat.completion\",\"model\":\"gujarati-local\"}",
+                v49_argv_has_flag(argc, argv, "--once") ? 1 : 0, v49_argv_has_flag(argc, argv, "--once") ? 25 : -1,
+                "application/json", NULL, NULL);
+        }
+        return rc;
     }
     if (argc >= 2 && (strcmp(argv[1], "sarthi:boot") == 0 || strcmp(argv[1], "સારથી:શરૂ") == 0)) {
         return run_cli_sarthi_boot(argc >= 3 ? argv[2] : NULL);

@@ -1,8 +1,8 @@
 {
   "name": "gujarati",
   "displayName": "GujaratiLang",
-  "description": "Syntax highlighting, autocomplete snippets, and language tooling for GujaratiLang source files (v4.8.0 Veg, Jivant-Sarthi, Satya-GGUF & Vega-Doot — Bytecode VM, Live HUD, Binary GGUF, Live LSP & HPApiClient Acceleration).",
-  "version": "4.8.0",
+  "description": "Syntax highlighting, autocomplete snippets, and language tooling for GujaratiLang source files (v4.9.0 Jivant-Net, Veg-VM v2, Satya-Core & Chalachitra 3D — Live TCP Relays, Collection CI, Control-Flow VM, Q4/Q8 GGUF, WAV/Screen & Zero-UI Code-to-Blender Studio).",
+  "version": "4.9.0",
   "main": "./extension.js",
   "activationEvents": [
     "onLanguage:gujarati"

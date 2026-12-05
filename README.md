@@ -20,6 +20,17 @@ Whether you are writing applications in GujaratiLang or contributing to the C99 
 
 ## Current features
 
+### What's New in v4.9.0: Jivant-Net, Veg-VM v2, Satya-Core & Chalachitra — Live TCP Relays, Control-Flow Bytecode, Q4/Q8 GGUF, WAV/Screen & Zero-UI Code-to-Blender 3D Studio (1,292 Automated Tests Milestone)
+
+GujaratiLang v4.9.0 delivers a **65-Point Mega-Milestone** across 6 phases reaching **1,292 Automated Tests (100% Pass Rate)** with zero external dependencies:
+
+- **Jivant-Net (HPApiClient Live Relays & CI Runner)**: Real `--listen` / `--once` Winsock/POSIX TCP relays for `api:bridge`, `api:mock`, `sarthi:hud`, and `llm:serve`; outbound TCP HTTP probing inside `api_request_exec`; and automated CI collection runner (`api_run_collection`, `gujarati api:run <collection.json>`).
+- **Veg-VM v2**: `while`/`if`/`else` jump compilation (`VEG_OP_JMP`, `VEG_OP_JMP_IF_FALSE`), `.gjbc` binary save/load (`vm_save_bc`, `vm_load_bc`), and `gujarati --vm <file.gj>`.
+- **Satya-GGUF v2**: Header + KV metadata inspector (`gguf_read_metadata`) and quantized `Q4_0`/`Q8_0` dequantized forward execution inside `gguf_run_forward`.
+- **Jivant-Audio & Screen**: Real 16-bit RIFF/WAVE `.wav` audio synthesis + Windows live playback (`audio_play_pcm`) and desktop BMP24 screen capture (`vision_capture_screen`).
+- **Chalachitra (Zero-UI Code-to-Blender 3D Studio)**: Generate standalone Blender `bpy` Python animation scripts & 1-command H.264 `.mp4` videos without touching Blender UI (`blender_scene_create`, `blender_add_object`, `blender_animate_keyframe`, `blender_animate_preset`, `blender_camera_track`, `blender_prompt_to_scene`, `blender_export_script`, CLI `blender:check` & `blender:render`). See [docs/CHALACHITRA_BLENDER.md](docs/CHALACHITRA_BLENDER.md).
+- **New Starter Kits 29–31**: `--kit=api-ci`, `--kit=sarthi-voice`, and `--kit=blender` (`--kit=chalachitra`).
+
 ### What's New in v4.8.0: Veg, Jivant-Sarthi, Satya-GGUF & Vega-Doot — Bytecode VM, Live HUD Telemetry, Binary GGUF Inference, Live LSP & HPApiClient Acceleration (1,220 Automated Tests Milestone)
 
 GujaratiLang v4.8.0 delivers a **65-Point Mega-Milestone** across 6 phases reaching **1,220 Automated Tests (100% Pass Rate)** with zero external dependencies:

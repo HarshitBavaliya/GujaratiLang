@@ -1,13 +1,14 @@
 # GujaratiLang Visual Studio Code Extension
 
-Official syntax highlighting, rich autocomplete snippets, and language tooling for GujaratiLang source files (`.gj`, `.gjc`) in Visual Studio Code, updated for **GujaratiLang v4.8.0: Veg, Jivant-Sarthi, Satya-GGUF & Vega-Doot**
+Official syntax highlighting, rich autocomplete snippets, and language tooling for GujaratiLang source files (`.gj`, `.gjc`) in Visual Studio Code, updated for **GujaratiLang v4.9.0: Jivant-Net, Veg-VM v2, Satya-Core & Chalachitra 3D**
 
-Highlights Gujarati Unicode keywords, lowercase Romanized Gujarati keywords, and English keywords, comments, strings, numbers, operators, and 2,300+ standard library functions. Includes 250+ starter snippets covering foundational control flow, object-oriented classes, data structures, and all advanced computational domains.
+Highlights Gujarati Unicode keywords, lowercase Romanized Gujarati keywords, and English keywords, comments, strings, numbers, operators, and 2,400+ standard library functions. Includes 250+ starter snippets covering foundational control flow, object-oriented classes, data structures, and all advanced computational domains.
 
 ## Features
 
 - 🌈 **Complete Trilingual Parity**: Highlights all language constructs in native Gujarati (`જો`, `નહિતર`, `છાપો`, `કાર્ય`), Romanized Gujarati (`jo`, `nahi_to`, `chhapo`, `kary`), and English (`if`, `else`, `print`, `fn`).
-- ⚡ **2,670+ Standard Library Built-ins**: Full syntax recognition for:
+- ⚡ **2,710+ Standard Library Built-ins**: Full syntax recognition for:
+  - **Jivant-Net, Veg-VM v2, Satya-Core & Chalachitra 3D (v4.9.0)**: Live TCP relays & Collection CI runner (`api_run_collection`, `http_live_serve_once`), Veg-VM control flow & `.gjbc` persistence (`vm_save_bc`, `vm_load_bc`), GGUF metadata & Q4_0/Q8_0 inference (`gguf_read_metadata`), WAV audio + BMP24 screen hooks (`audio_play_pcm`, `vision_capture_screen`), and Zero-UI Code-to-Blender 3D animation studio (`blender_prompt_to_scene`, `blender_export_script`).
   - **Veg, Jivant-Sarthi, Satya-GGUF & Vega-Doot (v4.8.0)**: `Veg-VM` bytecode engine, `Jivant-Sarthi` live host telemetry/audio/Web HUD, `Satya-GGUF` binary `.gguf` forward pass, `Vidya-IDE` live extension host (`extension.js`), and `Vega-Doot` acceleration/benchmark/mock engine for `hpapiclient.hp-square.com`.
   - **Kosh, Doot, Vidya & S.A.R.T.H.I. (v4.7.0)**: Vidya-LSP diagnostics/hover/completion, Kosh SemVer & SHA-256 package manager, Sukshma-Talim on-device LoRA & Q8 KV-cache, Doot-Setu SSE streaming & tool-calling agents, and S.A.R.T.H.I. sovereign J.A.R.V.I.S.-class personal OS assistant.
   - **Bhasha & Smriti (v4.6.0)**: Local LLM transformer decoder (RMSNorm, RoPE, causal attention, SwiGLU), GGUF v3 Q4_0/Q8_0 inference, BPE tokenizer, and HNSW vector RAG.
@@ -38,7 +39,7 @@ To try the extension locally, package it from this directory with:
 
 ```powershell
 npx @vscode/vsce package --no-git-tag-version
-code --install-extension .\gujarati-4.8.0.vsix
+code --install-extension .\gujarati-4.9.0.vsix
 ```
 
 ## Extension Release Workflow

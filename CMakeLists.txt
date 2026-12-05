@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 if(POLICY CMP0091)
     cmake_policy(SET CMP0091 NEW)
 endif()
-project(gujaratilang VERSION 4.8.0 LANGUAGES C)
+project(gujaratilang VERSION 4.9.0 LANGUAGES C)
 
 include(CTest)
 
@@ -1232,7 +1232,79 @@ if(BUILD_TESTING)
             v480_cli_api_bridge
             v480_cli_api_bench
             v480_cli_api_mock
-            v480_trilingual_vega_doot_gujarati)
+            v480_trilingual_vega_doot_gujarati
+            v490_http_live_serve_once_bind
+            v490_http_live_serve_once_custom_port
+            v490_api_run_collection_list_pass
+            v490_api_run_collection_expect_mismatch
+            v490_api_run_collection_json_file
+            v490_api_run_collection_inline_json
+            v490_api_request_exec_live_flag_fallback
+            v490_api_request_exec_offline_default
+            v490_cli_api_run_file
+            v490_cli_api_bridge_once
+            v490_cli_api_mock_once
+            v490_cli_sarthi_hud_once
+            v490_cli_llm_serve_once
+            v490_api_collection_plus_analyze
+            v490_api_collection_plus_diff
+            v490_cli_kit_api_ci
+            v490_trilingual_jivant_net_roman
+            v490_trilingual_jivant_net_gujarati
+            v490_vm_v2_while_loop_sum
+            v490_vm_v2_while_loop_factorial
+            v490_vm_v2_if_true_branch
+            v490_vm_v2_if_else_branch
+            v490_vm_v2_if_equality
+            v490_vm_save_and_load_bc
+            v490_vm_load_missing_bc
+            v490_vm_save_load_loop_bc
+            v490_cli_vm_flag_run
+            v490_vm_benchmark_v2_loop
+            v490_vm_v2_sub_countdown
+            v490_vm_v2_nested_assign
+            v490_trilingual_vm_persistence_roman
+            v490_trilingual_vm_persistence_gujarati
+            v490_gguf_read_metadata_synthetic
+            v490_gguf_read_metadata_missing
+            v490_gguf_read_metadata_kv_fields
+            v490_gguf_forward_q4_0
+            v490_gguf_forward_q8_0
+            v490_gguf_forward_f32_default
+            v490_gguf_top_token_deterministic
+            v490_cli_help_v490
+            v490_trilingual_gguf_meta_roman
+            v490_trilingual_gguf_meta_gujarati
+            v490_audio_play_pcm_synth
+            v490_audio_play_pcm_wav_file
+            v490_audio_play_pcm_custom_freq
+            v490_vision_capture_screen_bmp
+            v490_vision_capture_screen_dimensions
+            v490_sarthi_screen_to_vision_context
+            v490_cli_kit_sarthi_voice
+            v490_cli_kit_sarthi_voice_alias
+            v490_trilingual_audio_screen_roman
+            v490_trilingual_audio_screen_gujarati
+            v490_blender_scene_create_defaults
+            v490_blender_scene_create_custom
+            v490_blender_add_object_cube_sphere
+            v490_blender_add_object_all_primitives
+            v490_blender_animate_keyframe_manual
+            v490_blender_animate_preset_spin
+            v490_blender_animate_preset_orbit
+            v490_blender_animate_preset_bounce
+            v490_blender_animate_preset_pulse
+            v490_blender_camera_track_setup
+            v490_blender_prompt_to_scene_cube_sphere
+            v490_blender_prompt_to_scene_torus_bounce
+            v490_blender_export_script_file
+            v490_blender_export_script_hex_color
+            v490_cli_blender_check
+            v490_cli_blender_render_dry
+            v490_cli_kit_blender
+            v490_cli_kit_chalachitra_alias
+            v490_trilingual_chalachitra_roman
+            v490_trilingual_chalachitra_gujarati)
         add_test(
             NAME ${test_case}
             COMMAND "${CMAKE_COMMAND}"

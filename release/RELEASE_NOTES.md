@@ -1,3 +1,32 @@
+# GujaratiLang v4.9.0: Jivant-Net, Veg-VM v2, Satya-Core & Chalachitra — Live TCP Relays, Control-Flow Bytecode, Q4/Q8 GGUF, WAV/Screen & Zero-UI Code-to-Blender 3D Studio (જીવંત-નેટ, વેગ-વીએમ ૨, સત્ય-કોર અને ચલચિત્ર)
+
+GujaratiLang **v4.9.0** is officially released! This **65-Point Mega-Milestone** ships live Winsock/POSIX TCP relays, automated HPApiClient CI collection execution, `while`/`if`/`else` bytecode compilation with `.gjbc` disk persistence, GGUF metadata + Q4_0/Q8_0 dequantized forward execution, real WAV/BMP24 audio & screen hooks, and **Chalachitra** — a zero-UI code-to-Blender 3D animation & MP4 video generator built for beginners, reaching **1,292 Automated Tests (100% Pass Rate)**:
+
+### 1. Jivant-Net (જીવંત-નેટ) Live Relays & Collection CI Runner (HPApiClient)
+- Real `--listen` / `--once` live TCP servers with full CORS bypass headers for `api:bridge`, `api:mock`, `sarthi:hud`, and `llm:serve`.
+- `http_live_serve_once` built-in, outbound TCP HTTP probe inside `api_request_exec(..., {"live": 1}, ...)`, and `api_run_collection` + `gujarati api:run <collection.json>` CI runner.
+
+### 2. Veg-VM v2 (વેગ-વીએમ ૨) Control-Flow & Binary `.gjbc` Persistence
+- Upgraded stack bytecode compiler with `while` loops and `if`/`else` branch jumps (`VEG_OP_JMP`, `VEG_OP_JMP_IF_FALSE`).
+- Binary `.gjbc` serialization (`vm_save_bc`, `vm_load_bc`) and CLI `gujarati --vm <file.gj>`.
+
+### 3. Satya-GGUF v2 (સત્ય-જીજીયુએફ ૨) Metadata & Q4_0 / Q8_0 Execution
+- `gguf_read_metadata` header/KV inspector + quantized `Q4_0` and `Q8_0` dequant dot-product paths inside `gguf_run_forward`.
+
+### 4. Jivant-Audio & Screen (જીવંત-ધ્વનિ અને સ્ક્રીન)
+- `audio_play_pcm` (RIFF/WAVE 16-bit PCM `.wav` writer + optional Windows `Beep` live playback) and `vision_capture_screen` (desktop dimensions + BMP24 disk capture).
+
+### 5. Chalachitra (ચલચિત્ર) — Zero-UI Code-to-Blender 3D Animation & Video Studio
+- Prompt-to-3D & scene scripting (`blender_scene_create`, `blender_add_object`, `blender_animate_keyframe`, `blender_animate_preset`, `blender_camera_track`, `blender_prompt_to_scene`, `blender_export_script`).
+- Exports self-contained Blender `bpy` scripts with Principled BSDF materials, 3-point lighting, tracked cameras, and H.264 MP4 output, plus CLI `gujarati blender:check` and `gujarati blender:render`. See [docs/CHALACHITRA_BLENDER.md](../docs/CHALACHITRA_BLENDER.md).
+
+### 6. Production Starter Kits 29–31
+- 🎁 **Starter Kit 29 (`--kit=api-ci`)**: Vega-Doot HPApiClient CI Runner.
+- 🎁 **Starter Kit 30 (`--kit=sarthi-voice`)**: Jivant-Sarthi Voice + Screen Assistant.
+- 🎁 **Starter Kit 31 (`--kit=blender` / `--kit=chalachitra`)**: Chalachitra Zero-UI Blender 3D Studio.
+
+---
+
 # GujaratiLang v4.8.0: Veg, Jivant-Sarthi, Satya-GGUF & Vega-Doot — Bytecode VM, Live HUD Telemetry, Binary GGUF Inference, Live LSP & HPApiClient Acceleration (વેગ, જીવંત-સારથી, સત્ય-જીજીયુએફ અને વેગ-દૂત)
 
 GujaratiLang **v4.8.0** is officially released! This **65-Point Mega-Milestone** ships a pure C99 stack bytecode VM, live host hardware telemetry and Web HUD for `S.A.R.T.H.I.`, real binary GGUF v3 file execution, a zero-dependency VS Code extension host, and **Vega-Doot** — a high-speed acceleration and protocol engine built for [HPApiClient (`hpapiclient.hp-square.com`)](https://hpapiclient.hp-square.com), reaching **1,220 Automated Tests (100% Pass Rate)**:
