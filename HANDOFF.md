@@ -1,7 +1,7 @@
 # GujaratiLang project handoff
 
 Use this file to resume work on GujaratiLang in a later session or with another
-coding assistant. It summarizes the project state as of **2026-12-05 (v4.7.0 local milestone)**.
+coding assistant. It summarizes the project state as of **2026-12-05 (v4.8.0 built & verified locally)**.
 Recheck `git status`, `CMakeLists.txt`, and Marketplace status before acting
 because versions and workflow status can change.
 
@@ -15,12 +15,13 @@ because versions and workflow status can change.
 
 ---
 
-## Current state (v4.7.0 implemented locally; latest published tag v4.6.0)
+## Current state (v4.8.0 built locally; latest published tag v4.7.0)
 
-- **Local workspace version:** `4.7.0` (*Kosh, Doot, Vidya & S.A.R.T.H.I.*) in [CMakeLists.txt](file:///D:/gujaratilang/CMakeLists.txt#L5) and [src/main.c](file:///D:/gujaratilang/src/main.c), passing **1,150 / 1,150 CTest cases (100% pass rate)**.
-- **Latest published GitHub tag:** `v4.6.0` (*Bhasha & Smriti*). Tag `v4.7.0` when ready to trigger [.github/workflows/release.yml](file:///D:/gujaratilang/.github/workflows/release.yml).
-- **VS Code extension:** Updated to `v4.7.0` in [editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), [syntaxes/gujarati.tmLanguage.json](file:///D:/gujaratilang/editors/vscode/syntaxes/gujarati.tmLanguage.json), [snippets/gujarati.code-snippets](file:///D:/gujaratilang/editors/vscode/snippets/gujarati.code-snippets), and [CHANGELOG.md](file:///D:/gujaratilang/editors/vscode/CHANGELOG.md).
-- **Automated tests:** **1,150 CTest cases** (`1,138` feature/unit suites in [tests/run_test.cmake](file:///D:/gujaratilang/tests/run_test.cmake) + `12` production examples in [examples/](file:///D:/gujaratilang/examples)), run across Ubuntu, Windows, macOS Intel, and macOS ARM64 via [.github/workflows/ci.yml](file:///D:/gujaratilang/.github/workflows/ci.yml) and [.github/workflows/release.yml](file:///D:/gujaratilang/.github/workflows/release.yml).
+- **Local workspace version:** `4.8.0` (*Veg, Jivant-Sarthi, Satya-GGUF & Vega-Doot*) in [CMakeLists.txt](file:///D:/gujaratilang/CMakeLists.txt#L5) and [src/main.c](file:///D:/gujaratilang/src/main.c), passing **1,220 / 1,220 CTest cases (100% pass rate)**.
+- **Latest published release:** `v4.7.0` (*Kosh, Doot, Vidya & S.A.R.T.H.I.*), commit `dfcb9e7`, tag `v4.7.0`, with [Cross-platform release](file:///D:/gujaratilang/.github/workflows/release.yml) run `47519149681` completed (`success`).
+- **VS Code extension:** Updated to `v4.8.0` with zero-dependency [editors/vscode/extension.js](file:///D:/gujaratilang/editors/vscode/extension.js), [editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), [syntaxes/gujarati.tmLanguage.json](file:///D:/gujaratilang/editors/vscode/syntaxes/gujarati.tmLanguage.json), [snippets/gujarati.code-snippets](file:///D:/gujaratilang/editors/vscode/snippets/gujarati.code-snippets), [README.md](file:///D:/gujaratilang/editors/vscode/README.md), and [CHANGELOG.md](file:///D:/gujaratilang/editors/vscode/CHANGELOG.md).
+- **Automated tests:** **1,220 CTest cases** (`1,208` feature/unit suites in [tests/run_test.cmake](file:///D:/gujaratilang/tests/run_test.cmake) + `12` production examples in [examples/](file:///D:/gujaratilang/examples)).
+- **Website:** Updated [website/index.html](file:///D:/gujaratilang/website/index.html), [website/history.html](file:///D:/gujaratilang/website/history.html), and [website/docs.html](file:///D:/gujaratilang/website/docs.html) for `v4.8.0` (remember `/website/` is gitignored and hosted locally/separately).
   ```powershell
   code --install-extension HarshitBavaliya.gujarati
   ```
@@ -70,72 +71,67 @@ All **23 starter templates** currently available in `src/main.c` (`breeze` defau
 
 ---
 
-## Planned next release: v4.7.0
+## Completed in v4.7.0 (Archived Plan Summary)
 
-**Proposed Theme:** *Kosh, Doot, Vidya & S.A.R.T.H.I.* — Developer Experience (LSP & Package Manager), On-Device LoRA Fine-Tuning, Tool-Calling Agents, Streaming LLM Serving & Sovereign J.A.R.V.I.S.-Class Personal Intelligence  
-**Target Specification:** 50-Point Grand Milestone (Phases 1–4: 30 pts + Phase 6: 20 pts) | **Target Test Count:** 1,150+ Automated Tests (100% Pass Rate)
+- **Phase 1 (`Vidya-LSP`):** `lsp_parse_diagnostics`, `lsp_hover_symbol`, `lsp_complete_prefix`, `project_scaffold_write`, `project_manifest_read`, `gujarati vidya:lsp`, real disk scaffolding in `run_cli_new_starter_kit`.
+- **Phase 2 (`Kosh-Prabandhak`):** `pkg_manifest_parse`, `pkg_semver_satisfies`, `pkg_lockfile_generate`, `pkg_checksum_verify`, `pkg_resolve_graph`, `pkg:init`/`pkg:add`/`pkg:install`/`pkg:verify`, `gujarati_modules/` import resolution.
+- **Phase 3 (`Sukshma-Talim`):** `lora_adapter_create`, `lora_forward_merge`, `lora_train_step`, `kv_cache_quantize_q8`, `transformer_grammar_mask`, `llm_eval_perplexity`, `llm:finetune`, `llm:eval`.
+- **Phase 4 (`Doot-Setu`):** `llm_sse_stream_chunk`, `agent_tool_bind`, `agent_tool_dispatch`, `agent_memory_compact`, `vector_store_save`, `vector_store_load`, `llm:serve`.
+- **Phase 5 (`Kits & Tests`):** `--kit=mcp-agent`, `--kit=pkg-lib`, `--kit=sarthi`/`--kit=jarvis`, 50 `v470_*` CTest suites (1,150 total), VS Code `4.7.0`, and [docs/SARTHI_JARVIS.md](file:///D:/gujaratilang/docs/SARTHI_JARVIS.md).
+- **Phase 6 (`S.A.R.T.H.I.`):** 14 trilingual built-ins (`sarthi_goal_plan` through `sarthi_device_command`) + `sarthi:boot` / `sarthi:status` for zero-external-AI personal OS intelligence.
 
-### Phase 1: Vidya-LSP (Language Server) & Real Disk Scaffolding (8 Points)
-- **Why:** Currently `gujarati new <name> --kit=<kit>` prints scaffold summaries to stdout rather than writing files, and editor tooling relies solely on static TextMate grammars/snippets.
+---
+
+## Planned next release: v4.8.0
+
+**Proposed Theme:** *Veg, Jivant-Sarthi, Satya-GGUF & Vega-Doot* — Bytecode VM Engine, Live OS/Audio/HUD S.A.R.T.H.I. Runtime, Real Binary GGUF Inference, Live VS Code LSP Host & HPApiClient Acceleration Engine  
+**Target Specification:** 65-Point Mega-Milestone (Phases 1–5: 50 pts + Phase 6: 15 pts) | **Target Test Count:** 1,220+ Automated Tests (100% Pass Rate)
+
+### Phase 1: Veg-VM (વેગ-વીએમ) Bytecode Compiler & Virtual Machine (12 Points)
+- **Why:** Replace AST tree-walking bottlenecks on compute-heavy loops (neural nets, LoRA, S.A.R.T.H.I. reasoning) with a pure C99 stack/register bytecode VM while keeping 100% language parity.
 - **Deliverables:**
-  1. **LSP Server (`gujarati lsp`):** Pure C99 JSON-RPC 2.0 stdio server providing live syntax/semantic diagnostics, hover documentation across all 3 keyword styles, symbol completion, and go-to-definition.
-  2. **VS Code LSP Client Integration:** Wire [editors/vscode/](file:///D:/gujaratilang/editors/vscode) to launch `gujarati lsp` when available, with graceful fallback to static highlighting.
-  3. **Real Disk Scaffolding:** Upgrade `run_cli_new_starter_kit` in [src/main.c](file:///D:/gujaratilang/src/main.c#L18188) to create directories and write runnable `.gj` / `.json` starter files on disk (retaining `--dry-run` for preview mode).
-  4. **Built-ins:** `lsp_parse_diagnostics`, `lsp_hover_symbol`, `lsp_complete_prefix`, `project_scaffold_write`, `project_manifest_read` (with trilingual aliases).
+  1. Bytecode emitter & constant pool (`OP_CONST`, `OP_LOAD`, `OP_STORE`, `OP_ADD`, `OP_CALL`, `OP_JMP`, `OP_JMP_IF_FALSE`, `OP_RET`).
+  2. CLI `--vm` / `gujarati compile:bc <file.gj> [out.gjbc]` and `vm_compile` / `vm_exec` built-ins.
 
-### Phase 2: Kosh-Prabandhak (Pure C99 Package Manager) (7 Points)
-- **Why:** Projects need reproducible dependency manifests (`gujarati.json` / `gujarati.lock`), version resolution, and checksum verification for reusable `.gj` libraries.
+### Phase 2: Jivant-Sarthi (જીવંત-સારથી) Live Audio, Real Host Telemetry & Web HUD Server (14 Points)
+- **Why:** Upgrade `S.A.R.T.H.I.` from snapshot helpers to a continuously running, live J.A.R.V.I.S. daemon with real OS metrics, audio I/O, and browser/terminal HUD.
 - **Deliverables:**
-  1. **CLI Commands:** `gujarati pkg:init`, `gujarati pkg:add <name> [version]`, `gujarati pkg:install`, `gujarati pkg:verify`.
-  2. **Built-ins:** `pkg_manifest_parse`, `pkg_semver_satisfies`, `pkg_lockfile_generate`, `pkg_checksum_verify`, `pkg_resolve_graph`.
-  3. **Module Resolution:** Integrate `gujarati_modules/` lookup into the interpreter's module loader.
+  1. **Live Host Telemetry:** Real CPU/RAM/disk/battery readers (`GetSystemTimes`/`GlobalMemoryStatusEx` on Windows, `/proc/stat`/`/proc/meminfo` on Linux, `sysctl` on macOS) via `sys_live_telemetry()`.
+  2. **Live Audio/Voice I/O:** Pure OS-native PCM audio playback/capture hooks (`winmm` on Windows, `ALSA`/WAV pipe on Linux/macOS) for offline wake-word & speech playback.
+  3. **Live HTTP + SSE HUD Server:** Real non-blocking Winsock/POSIX socket loop in `gujarati sarthi:hud [port]` and `gujarati llm:serve [model.gguf] [port]` serving an interactive J.A.R.V.I.S. web HUD + `/v1/chat/completions` SSE stream.
 
-### Phase 3: Sukshma-Talim (On-Device LoRA Fine-Tuning & Quantized KV-Cache) (8 Points)
-- **Why:** Extends `v4.6.0`'s `Smriti-Sutra` and `GGUF-Kosh` from read-only inference to memory-efficient adaptation, constrained decoding, and benchmarking.
+### Phase 3: Satya-GGUF (સત્ય-જીજીયુએફ) Real Binary GGUF v3 Execution Engine (12 Points)
+- **Why:** Upgrade `GGUF-Kosh` and `Smriti-Sutra` to parse real `.gguf` binary tensor tables on disk (`mmap`/`CreateFileMapping` + `fread` fallback) and run real multi-layer quantized inference (`Q4_0`/`Q8_0`/`F32` GEMV -> RMSNorm -> RoPE -> GQA -> SwiGLU -> logits).
 - **Deliverables:**
-  1. **LoRA Adapters:** `lora_adapter_create(rank, alpha)`, `lora_forward_merge`, `lora_train_step` (building on `Brahmand` autodiff).
-  2. **Memory & Decoding:** `kv_cache_quantize_q8` (8-bit quantized KV-cache compression), `transformer_grammar_mask` (JSON-schema constrained token masking), and `llm_eval_perplexity`.
-  3. **CLI Commands:** `gujarati llm:finetune <dataset.jsonl>` and `gujarati llm:eval <model.gguf>`.
+  1. Real GGUF v3 binary header, KV metadata, and tensor offset table parser in pure C99.
+  2. End-to-end forward pass runner (`gguf_run_forward`) tested against synthetic binary `.gguf` fixtures in CTest.
 
-### Phase 4: Doot-Setu (Tool-Calling Agents & SSE Streaming Server) (7 Points)
-- **Why:** Connects `Smriti-Sutra` + `Smriti-Jaal` to live HTTP/SSE clients, deterministic tool execution, and persistent disk-backed vector indexes.
+### Phase 4: Vidya-IDE Live VS Code LSP Client & `gujarati test` Runner (6 Points)
+- **Why:** Connect VS Code directly to `gujarati vidya:lsp --stdio` and provide a built-in `.gj` test runner for user projects.
 - **Deliverables:**
-  1. **Streaming HTTP/SSE LLM Server:** `gujarati llm:serve [model.gguf] [port]` serving `/v1/chat/completions` with chunked SSE token streaming (`llm_sse_stream_chunk`).
-  2. **Structured Tool Calling:** `agent_tool_bind`, `agent_tool_dispatch`, `agent_memory_compact` with JSON argument validation.
-  3. **Persistent Vector Store:** `vector_store_save(idx, path)` and `vector_store_load(path)` so `Smriti-Jaal` HNSW indexes persist across runs.
+  1. Expand `run_cli_vidya_lsp` with `textDocument/didChange`, `textDocument/definition`, `textDocument/documentSymbol`, and real `v47_lsp_parse_diagnostics_helper` diagnostics push.
+  2. Zero-dependency VS Code LSP client wiring in [editors/vscode/](file:///D:/gujaratilang/editors/vscode) + `gujarati test [dir]` CLI runner.
 
-### Phase 5: Starter Kits 23–25, Tests & Release Packaging
-- **New Starter Kits:**
-  - Kit 23 (`--kit=mcp-agent`): Local Tool-Calling AI Agent with persistent vector memory.
-  - Kit 24 (`--kit=pkg-lib`): Reusable Trilingual GujaratiLang Package & Test Library.
-  - Kit 25 (`--kit=sarthi` / `--kit=jarvis`): Full S.A.R.T.H.I. Sovereign Personal Assistant (see Phase 6).
-- **Verification & Release Checklist:**
-  1. Add `v470_*` regression tests in [tests/run_test.cmake](file:///D:/gujaratilang/tests/run_test.cmake) and [CMakeLists.txt](file:///D:/gujaratilang/CMakeLists.txt) (target **1,150+ tests, 100% pass rate**).
-  2. Update `project(gujaratilang VERSION 4.7.0 ...)` in [CMakeLists.txt](file:///D:/gujaratilang/CMakeLists.txt#L5) and CLI version banner in [src/main.c](file:///D:/gujaratilang/src/main.c).
-  3. Update [editors/vscode/](file:///D:/gujaratilang/editors/vscode) grammar, snippets, `package.json` (`4.7.0`), and package `.vsix`.
-  4. Update [README.md](file:///D:/gujaratilang/README.md), [release/RELEASE_NOTES.md](file:///D:/gujaratilang/release/RELEASE_NOTES.md), and `docs/`, then tag `v4.7.0` to trigger [.github/workflows/release.yml](file:///D:/gujaratilang/.github/workflows/release.yml).
-
-### Phase 6: S.A.R.T.H.I. (સારથી) — Sovereign J.A.R.V.I.S.-Class Autonomous Personal Intelligence (20 Points)
-**Name:** **S.A.R.T.H.I.** (*Sovereign Autonomous Reasoning, Telemetry & Holistic Intelligence*) — named after the classical Gujarati/Sanskrit word for an intelligent guide and charioteer (*સારથી*).
-- **Core Principle (Zero External AI):** 100% offline, self-intelligent runtime in pure ANSI C99. Never calls OpenAI, Anthropic, Google, or any cloud AI API. Intelligence emerges by fusing GujaratiLang's local `Smriti-Sutra` neural decoder + `Anuman-Nyay` symbolic planner/SAT prover + `Gyaan-Jaal` personal knowledge graph + `Smriti-Jaal` HNSW vector memory + deterministic OS/hardware control.
+### Phase 5: Starter Kits 26–28, 1,220+ Tests Milestone & Release Packaging (6 Points)
 - **Deliverables:**
-  1. **Hybrid Neuro-Symbolic Cognitive Engine (Self-Reasoning & Planning):**
-     - Autonomous goal decomposition into executable task DAGs, self-verification of outputs, and automatic retry/re-planning on failure (`sarthi_goal_plan`, `sarthi_reflect_verify`, `sarthi_reason_hybrid`).
-     - Combines local GGUF inference with symbolic constraint checking (`Anuman-Nyay`) so plans are logically sound and hallucination-resistant.
-  2. **Multi-Tier Sovereign Personal Memory (Encrypted & Persistent):**
-     - Episodic memory (past conversations/events in `Smriti-Jaal`), semantic memory (user facts, preferences, and project relationships in `Gyaan-Jaal` RDF triples), and procedural memory (learned multi-step routines/macros) — encrypted at rest via `Suraksha`/`Kavach`.
-     - Built-ins: `sarthi_memory_remember`, `sarthi_memory_recall`, `sarthi_habit_learn`.
-  3. **Proactive OS, Telemetry & Workshop Automation:**
-     - Real-time background daemon using `Samaya` timers and `Rakshak` system/directory watchers to proactively detect anomalies (high CPU/memory, build failures, file changes, network events) and trigger autonomous or approval-gated actions.
-     - Contract-enforced safety guardrails (`Praman` + `Suraksha` RBAC) before destructive OS/shell/file operations.
-     - Built-ins: `sarthi_os_dispatch`, `sarthi_proactive_watch`, `sarthi_policy_guard`, `sarthi_hud_emit`.
-  4. **Offline Multimodal Voice, Vision & Smart-Environment Bridge:**
-     - Hands-free local wake-word & voice command pipeline via `Bhasha-Dhvani` (MFCC/DTW) and local audio response via `Dhwani`, plus screen/camera OCR context via `Chitra` and IoT/device mesh orchestration via `Bhuvan`/`Yantram`.
-     - Built-ins: `sarthi_voice_listen`, `sarthi_vision_context`, `sarthi_speak_local`, `sarthi_device_command`.
-  5. **CLI & Starter Kit 25 (`--kit=sarthi` / `--kit=jarvis`):**
-     - CLI: `gujarati sarthi:boot [profile.json]` (launches the sovereign personal assistant daemon & interactive terminal/WebSocket HUD) and `gujarati sarthi:status`.
-     - Starter Kit 25 (`gujarati new my_jarvis --kit=sarthi` or `--kit=jarvis`): Scaffolds a runnable J.A.R.V.I.S.-style personal OS assistant with cognitive planner, encrypted long-term memory, proactive system monitor, offline voice/vision hooks, and local HUD dashboard.
-     - Regression tests: `v470_sarthi_*` CTest suites covering neuro-symbolic planning, encrypted memory recall, proactive watcher triggers, and policy guardrails.
+  1. Starter Kit 26 (`--kit=sarthi-hud` live J.A.R.V.I.S. Voice + Web HUD), Starter Kit 27 (`--kit=vm-bench`), and Starter Kit 28 (`--kit=hpapi` / `--kit=apiclient` HPApiClient companion bridge & benchmark suite).
+  2. 70+ new `v480_*` CTest tests reaching **1,220+ Automated Tests (100% Pass Rate)**, docs, VS Code `4.8.0`, and `v4.8.0` release tag.
+
+### Phase 6: Vega-Doot (વેગ-દૂત) — HPApiClient (`hpapiclient.hp-square.com`) Acceleration & Protocol Engine (15 Points)
+- **Why:** Make [HPApiClient](https://hpapiclient.hp-square.com) dramatically faster, CORS-free for local/private APIs, more feature-rich across protocols, and capable of offline AI response analysis with zero cloud dependencies.
+- **Deliverables:**
+  1. **CORS-Free High-Speed Local Companion Bridge & Connection Pool (`gujarati api:bridge [port]`):**
+     - Multithreaded pure C99 Winsock/POSIX keep-alive HTTP/HTTPS-relay bridge (`api_pool_create`, `api_request_exec`) enabling `hpapiclient.hp-square.com` to hit `localhost`, private LAN endpoints, and custom headers/certs at native C speed without browser CORS/preflight overhead.
+  2. **Parallel Load & Latency Benchmarking (`gujarati api:bench <spec.json>`):**
+     - Concurrent worker-pool load generator (`api_load_bench`) with monotonic microsecond timing (`timer_monotonic_micros`) returning exact `p50`/`p95`/`p99` latency percentiles, RPS throughput, and status-code histograms.
+  3. **Instant cURL / OpenAPI 3.0 / Postman Parser & Code-Generator:**
+     - Zero-latency pure C99 parsers & exporters (`api_import_curl`, `api_import_openapi`, `api_import_postman`, `api_codegen`) converting specs directly into executable GujaratiLang, fetch, or cURL scripts.
+  4. **Protocol Probes & Instant OpenAPI Mock Server (`gujarati api:mock <openapi.json> [port]`):**
+     - `api_ws_probe` (WebSocket frame RTT & echo probe), `api_sse_tap` (SSE event stream validator), `api_graphql_introspect`, and `api_mock_serve` to spin up live mock endpoints locally from any OpenAPI/Postman collection.
+  5. **Zero-External-AI Response Analyzer & Env Diff (`api_response_analyze`, `api_response_diff`):**
+     - Uses local `Smriti-Sutra` + `Kavach`/`Suraksha` + `Praman` to infer JSON schemas, flag leaked secrets/PII in headers/bodies, detect latency anomalies, auto-generate contract assertions, and structurally diff `staging` vs `prod` responses.
+  6. **Starter Kit 28 (`--kit=hpapi` / `--kit=apiclient`):**
+     - Scaffolds a ready-to-run `HPApiClient` companion bridge, OpenAPI mock server, environment diff checks, and parallel load-benchmark suite.
 
 ---
 
@@ -152,7 +148,7 @@ ctest --test-dir build --build-config Release --output-on-failure
 ```
 
 On Linux/macOS, run the built interpreter as `./build/gujarati ./examples/string_utils.gj`.
-The current `v4.7.0` test suite has **1,150 test cases** (`1,138` unit/feature + `12` example tests).
+The current `v4.8.0` test suite has **1,220 test cases** (`1,208` unit/feature + `12` example tests).
 
 ---
 

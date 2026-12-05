@@ -3189,7 +3189,7 @@ p = platform_nam();
 chhapo (p == "windows" || p == "linux" || p == "macos");
 aavjo
 ]=])
-    set(expected_stdout "4.7.0\n1\n")
+    set(expected_stdout "4.8.0\n1\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "builtin_env")
@@ -3604,7 +3604,7 @@ chhapo 1;
 aavjo
 ]=])
     set(program_arguments "-v")
-    set(expected_stdout "4.7.0\n")
+    set(expected_stdout "4.8.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v120_url_and_static_web")
@@ -3963,7 +3963,7 @@ tr = debug_trace(0);
 chhapo tr;
 aavjo
 ]=])
-    set(expected_stdout "4.7.0\n1\n0\n")
+    set(expected_stdout "4.8.0\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
@@ -3987,7 +3987,7 @@ elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
 છાપો મેમ["version"];
 આવજો
 ]=])
-    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n4.7.0\n")
+    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n4.8.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -4907,7 +4907,7 @@ ver = bhasha_avrutti();
 print ver;
 end
 ]=])
-    set(expected_stdout "4.7.0\n1\n1\n4.7.0\n")
+    set(expected_stdout "4.8.0\n1\n1\n4.8.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
@@ -4955,7 +4955,7 @@ elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
 છાપો ખોટું_મૂલ્ય;
 આવજો
 ]=])
-    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n4.7.0\n1\n1\n0\n")
+    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n4.8.0\n1\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5212,7 +5212,7 @@ connected
 હર્ષિત
 ખાતા
 નમસ્તે, ગુજરાતી!
-4.7.0
+4.8.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5354,7 +5354,7 @@ Android
 હર્ષિત
 નમસ્તે ભારત
 દબાવો
-4.7.0
+4.8.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5453,7 +5453,7 @@ elseif(TEST_CASE STREQUAL "v230_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n4.7.0\n")
+    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n4.8.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5563,7 +5563,7 @@ elseif(TEST_CASE STREQUAL "v240_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n4.7.0\n")
+    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n4.8.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5578,7 +5578,7 @@ end
 ]=])
     set(expected_stdout "1
 1
-4.7.0
+4.8.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5828,7 +5828,7 @@ elseif(TEST_CASE STREQUAL "v250_gujarati_syntax")
 મોકલેલ
 1
 ગુપ્ત_૧૨૩
-4.7.0
+4.8.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -8015,7 +8015,7 @@ print 1;
 end
 ]=])
     set(program_arguments "--version")
-    set(expected_stdout [=[4.7.0
+    set(expected_stdout [=[4.8.0
 ]=])
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -17015,6 +17015,1117 @@ elseif(TEST_CASE STREQUAL "v470_trilingual_sarthi_gujarati")
 4
 1
 1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_vm_compile_basic")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+bc = vm_compile("x = 10 + 32;");
+print bc["magic"];
+print bc["version"];
+print (bc["instruction_count"] > 1);
+end
+]=])
+    set(expected_stdout [=[
+GJBC
+1
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_vm_exec_arithmetic")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+bc = vm_compile("x = 15 + 27;");
+r = vm_exec(bc);
+print r["result"];
+print r["status"];
+end
+]=])
+    set(expected_stdout [=[
+42
+halted
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_vm_exec_multi_stmt")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+bc = vm_compile("a = 10;\nb = a * 3;\nreturn b;");
+r = vm_exec(bc);
+print r["result"];
+end
+]=])
+    set(expected_stdout [=[
+30
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_vm_benchmark_ops")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+b = vm_benchmark(5000);
+print b["iterations"];
+print (b["ops_per_sec"] > 0);
+print b["engine"];
+end
+]=])
+    set(expected_stdout [=[
+5000
+1
+Veg-VM_C99
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_cli_compile_bc")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(program_arguments "compile:bc" "app.gj" "app.gjbc")
+    set(expected_stdout [=[
+[Veg-VM Bytecode Compiler v4.8.0] Compiled 'app.gj' -> 'app.gjbc' (Magic: GJBC v1)
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_cli_vm_bench")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(program_arguments "vm:bench" "25000")
+    set(expected_stdout [=[
+[Veg-VM Benchmark v4.8.0] Executed 25000 bytecode ops | Status: OK
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_trilingual_vm_gujarati")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+આવો
+બીસી = વેગ_વીએમ_સંકલન("x = 20 + 22;");
+પરિણામ = વેગ_વીએમ_ચલાવો(બીસી);
+છાપો પરિણામ["result"];
+આવજો
+]=])
+    set(expected_stdout [=[
+42
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_vm_exec_sub_mul_div")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+bc = vm_compile("a = 100 - 40;\nb = a / 3;\nreturn b;");
+r = vm_exec(bc);
+print r["result"];
+end
+]=])
+    set(expected_stdout [=[
+20
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_vm_compile_print_var")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+bc = vm_compile("aavo\nx = 7 * 6;\nchhapo x;\naavjo");
+r = vm_exec(bc);
+print r["result"];
+end
+]=])
+    set(expected_stdout [=[
+42
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_vm_exec_empty")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+bc = vm_compile("");
+r = vm_exec(bc);
+print r["status"];
+end
+]=])
+    set(expected_stdout [=[
+halted
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_sys_live_telemetry")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+t = sys_live_telemetry();
+print t["live"];
+print (t["total_ram_mb"] > 0);
+print (t["memory_pct"] >= 0);
+end
+]=])
+    set(expected_stdout [=[
+1
+1
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_sys_live_telemetry_ram")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+t = sys_live_telemetry();
+print (t["platform"] == "windows" || t["platform"] == "linux" || t["platform"] == "macos");
+print (t["cpu_pct"] >= 0);
+end
+]=])
+    set(expected_stdout [=[
+1
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_audio_live_tone")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+a = audio_live_tone(440, 100);
+print a["sample_rate"];
+print a["samples"];
+print a["status"];
+end
+]=])
+    set(expected_stdout [=[
+44100
+4410
+pcm_synthesized
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_sarthi_hud_serve_step")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+h = sarthi_hud_serve_step(8765, "Mark X");
+print h["port"];
+print h["sse_endpoint"];
+print h["status"];
+end
+]=])
+    set(expected_stdout [=[
+8765
+/events
+hud_ready
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_cli_sarthi_hud")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(program_arguments "sarthi:hud" "8765")
+    set(expected_stdout [=[
+[Jivant-Sarthi Web HUD v4.8.0] Listening on http://127.0.0.1:8765/ (SSE: /events)
+  ✓ Live Host Telemetry + Offline Audio + Neuro-Symbolic Core ACTIVE
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_trilingual_jivant_sarthi_gujarati")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+આવો
+ત = તંત્ર_જીવંત_માહિતી();
+સ = ધ્વનિ_જીવંત_સુર(528, 50);
+છાપો ત["live"];
+છાપો સ["status"];
+આવજો
+]=])
+    set(expected_stdout [=[
+1
+pcm_synthesized
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_audio_live_tone_custom")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+a = audio_live_tone(880, 200);
+print (a["peak_amp"] > 0.9);
+end
+]=])
+    set(expected_stdout [=[
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_sarthi_hud_html_body")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+h = sarthi_hud_serve_step(9000, "Jarvis");
+print samave_lakhan(h["html"], "External AI: OFF");
+end
+]=])
+    set(expected_stdout [=[
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_gguf_write_synthetic")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+w = gguf_write_synthetic("v48_synth.gguf", 4, 4);
+print w["written"];
+print (w["bytes"] == 88);
+end
+]=])
+    set(expected_stdout [=[
+1
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_gguf_parse_binary_valid")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+gguf_write_synthetic("v48_valid.gguf", 4, 4);
+p = gguf_parse_binary("v48_valid.gguf");
+print p["valid"];
+print p["magic"];
+print p["version"];
+print p["tensor_count"];
+end
+]=])
+    set(expected_stdout [=[
+1
+GGUF
+3
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_gguf_parse_binary_missing")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+p = gguf_parse_binary("does_not_exist_v48.gguf");
+print p["valid"];
+print p["magic"];
+end
+]=])
+    set(expected_stdout [=[
+0
+NONE
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_gguf_run_forward_real_file")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+gguf_write_synthetic("v48_fwd.gguf", 4, 4);
+r = gguf_run_forward("v48_fwd.gguf", [1.0, 1.0, 1.0, 1.0]);
+print r["file_verified"];
+print lambai(r["logits"]);
+print r["top_token"];
+end
+]=])
+    set(expected_stdout [=[
+1
+4
+3
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_gguf_run_forward_prob")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+gguf_write_synthetic("v48_prob.gguf", 4, 4);
+r = gguf_run_forward("v48_prob.gguf", [0.5, 1.0, 0.5, 1.0]);
+print (r["prob"] > 0 && r["prob"] <= 1.0);
+end
+]=])
+    set(expected_stdout [=[
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_cli_gguf_run")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(program_arguments "gguf:run" "v48_fwd.gguf")
+    set(expected_stdout [=[
+[Satya-GGUF Binary Runner v4.8.0] Executed real GGUF v3 forward pass on 'v48_fwd.gguf'
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_trilingual_gguf_gujarati")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+આવો
+જીજીયુએફ_નમૂનો_લખો("v48_gu.gguf", 4, 3);
+મા = જીજીયુએફ_દ્વિભાગી_વાંચો("v48_gu.gguf");
+ફો = જીજીયુએફ_આગળ_ચલાવો("v48_gu.gguf", [1.0, 1.0, 1.0, 1.0]);
+છાપો મા["valid"];
+છાપો ફો["file_verified"];
+આવજો
+]=])
+    set(expected_stdout [=[
+1
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_gguf_parse_binary_version")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+gguf_write_synthetic("v48_ver.gguf", 2, 2);
+p = gguf_parse_binary("v48_ver.gguf");
+print p["file_bytes"];
+end
+]=])
+    set(expected_stdout [=[
+40
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_lsp_extract_symbols_func_and_class")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+syms = lsp_extract_symbols("aavo\nkary foo() {}\nvarg Bar {}\naavjo");
+print lambai(syms);
+print syms[0]["name"];
+print syms[1]["kind"];
+end
+]=])
+    set(expected_stdout [=[
+2
+foo
+class
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_lsp_extract_symbols_english")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+syms = lsp_extract_symbols("function alpha() {}\nclass Beta {}");
+print syms[0]["kind"];
+print syms[1]["name"];
+end
+]=])
+    set(expected_stdout [=[
+function
+Beta
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_lsp_extract_symbols_empty")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+syms = lsp_extract_symbols("print 1;");
+print lambai(syms);
+end
+]=])
+    set(expected_stdout [=[
+0
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_trilingual_lsp_symbols_gujarati")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+આવો
+સૂચિ = વિદ્યા_ચિહ્ન_શોધો("kary sarvado() {}");
+છાપો સૂચિ[0]["name"];
+આવજો
+]=])
+    set(expected_stdout [=[
+sarvado
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_cli_vidya_lsp_stdio_didopen")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(input_text "{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/didOpen\",\"params\":{}}\n{\"jsonrpc\":\"2.0\",\"method\":\"exit\"}\n")
+    set(program_arguments "vidya:lsp" "--stdio")
+    set(expected_stdout "Content-Length: 88\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/publishDiagnostics\",\"params\":{\"diagnostics\":[]}}")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_cli_vidya_lsp_stdio_symbol")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(input_text "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"textDocument/documentSymbol\"}\n{\"jsonrpc\":\"2.0\",\"method\":\"exit\"}\n")
+    set(program_arguments "vidya:lsp" "--stdio")
+    set(expected_stdout "Content-Length: 36\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":3,\"result\":[]}")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_cli_kit_sarthi_hud")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(program_arguments "kit:sarthi-hud" "v48_hud_proj")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 26] Scaffolding 'Jivant-Sarthi Live Telemetry & Web HUD' into './v48_hud_proj'...
+  ✓ Created main.gj (Live Host Telemetry + Web HUD Server)
+  ✓ Run with: gujarati ./v48_hud_proj/main.gj
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_cli_kit_vm_bench")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(program_arguments "kit:vm-bench" "v48_vm_proj")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 27] Scaffolding 'Veg-VM Bytecode Benchmark Suite' into './v48_vm_proj'...
+  ✓ Created main.gj (Bytecode Compiler & Tight Stack VM Loop)
+  ✓ Run with: gujarati ./v48_vm_proj/main.gj
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_cli_kit_hpapi")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(program_arguments "kit:hpapi" "v48_hpapi_proj")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 28] Scaffolding 'Vega-Doot HPApiClient Bridge & Bench Suite' into './v48_hpapi_proj'...
+  ✓ Created main.gj (CORS-Free Bridge, cURL Importer & Parallel Load Bench)
+  ✓ Run with: gujarati ./v48_hpapi_proj/main.gj
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_cli_kit_apiclient_alias")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(program_arguments "kit:apiclient" "v48_api_alias")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 28] Scaffolding 'Vega-Doot HPApiClient Bridge & Bench Suite' into './v48_api_alias'...
+  ✓ Created main.gj (CORS-Free Bridge, cURL Importer & Parallel Load Bench)
+  ✓ Run with: gujarati ./v48_api_alias/main.gj
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_pool_create")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+p = api_pool_create(64, 30000);
+print p["max_conns"];
+print p["cors_bypass"];
+print p["status"];
+end
+]=])
+    set(expected_stdout [=[
+64
+1
+pool_ready
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_pool_defaults")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+p = api_pool_create();
+print p["max_conns"];
+print p["pipelining"];
+end
+]=])
+    set(expected_stdout [=[
+32
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_request_exec_get")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = api_request_exec("GET", "http://127.0.0.1:4800/bridge", {}, "");
+print r["host"];
+print r["port"];
+print r["cors_bypassed"];
+end
+]=])
+    set(expected_stdout [=[
+127.0.0.1
+4800
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_request_exec_https_port")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = api_request_exec("GET", "https://hpapiclient.hp-square.com/health", {}, "");
+print r["scheme"];
+print r["port"];
+print r["path"];
+end
+]=])
+    set(expected_stdout [=[
+https
+443
+/health
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_request_exec_post")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = api_request_exec("POST", "http://localhost:8080/items", {}, "{}");
+print r["method"];
+print r["status"];
+end
+]=])
+    set(expected_stdout [=[
+POST
+200
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_load_bench_percentiles")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+b = api_load_bench("https://hpapiclient.hp-square.com", 4, 5, [1.0, 2.0, 3.0, 4.0, 5.0]);
+print b["p50_ms"];
+print b["p95_ms"];
+print b["p99_ms"];
+end
+]=])
+    set(expected_stdout [=[
+3
+4
+4
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_load_bench_live_spin")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+b = api_load_bench("http://127.0.0.1:4800", 8, 20, []);
+print (b["rps"] > 0);
+print b["concurrency"];
+end
+]=])
+    set(expected_stdout [=[
+1
+8
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_import_curl_get")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+c = api_import_curl("curl https://hpapiclient.hp-square.com/v1/ping");
+print c["method"];
+print c["url"];
+print c["parsed"];
+end
+]=])
+    set(expected_stdout [=[
+GET
+https://hpapiclient.hp-square.com/v1/ping
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_import_curl_post_data")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+c = api_import_curl("curl -X POST https://api.example.com/users -d '{\"a\":1}'");
+print c["method"];
+print (c["body"] != "");
+end
+]=])
+    set(expected_stdout [=[
+POST
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_import_curl_headers")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+c = api_import_curl("curl -H 'Auth: 1' -H 'Accept: json' https://example.com");
+print c["header_count"];
+end
+]=])
+    set(expected_stdout [=[
+2
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_import_openapi_inline")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+o = api_import_openapi("{\"openapi\":\"3.0.3\",\"info\":{\"title\":\"HP API\"},\"paths\":{\"/users\":{},\"/items\":{}}}");
+print o["openapi"];
+print o["title"];
+print o["paths_count"];
+end
+]=])
+    set(expected_stdout [=[
+3.0.3
+HP API
+2
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_import_openapi_file")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+file_lakho("v48_openapi_spec.json", "{\"openapi\":\"3.0.0\",\"info\":{\"title\":\"FileSpec\"},\"paths\":{\"/ping\":{}}}");
+o = api_import_openapi("v48_openapi_spec.json");
+print o["imported"];
+print o["title"];
+end
+]=])
+    set(expected_stdout [=[
+1
+FileSpec
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_import_postman_inline")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+pm = api_import_postman("{\"info\":{\"name\":\"HP Workspace\"},\"item\":[{\"request\":{}},{\"request\":{}}]}");
+print pm["name"];
+print pm["item_count"];
+end
+]=])
+    set(expected_stdout [=[
+HP Workspace
+2
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_import_postman_file")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+file_lakho("v48_postman.json", "{\"info\":{\"name\":\"FileCol\"},\"item\":[{\"request\":{}}]}");
+pm = api_import_postman("v48_postman.json");
+print pm["imported"];
+print pm["name"];
+end
+]=])
+    set(expected_stdout [=[
+1
+FileCol
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_codegen_gujarati")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+code = api_codegen({"method": "GET", "url": "https://hpapiclient.hp-square.com"}, "gujarati");
+print samave_lakhan(code, "api_request_exec");
+end
+]=])
+    set(expected_stdout [=[
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_codegen_curl")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+code = api_codegen({"method": "POST", "url": "https://api.test/v1"}, "curl");
+print code;
+end
+]=])
+    set(expected_stdout [=[
+curl -X POST "https://api.test/v1"
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_codegen_javascript")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+code = api_codegen({"method": "DELETE", "url": "https://api.test/1"}, "javascript");
+print samave_lakhan(code, "fetch(");
+end
+]=])
+    set(expected_stdout [=[
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_ws_probe_valid")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+w = api_ws_probe("ws://127.0.0.1:8080/live");
+print w["rfc6455_ready"];
+print w["port"];
+end
+]=])
+    set(expected_stdout [=[
+1
+8080
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_ws_probe_wss")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+w = api_ws_probe("wss://hpapiclient.hp-square.com/ws");
+print w["rfc6455_ready"];
+print w["port"];
+end
+]=])
+    set(expected_stdout [=[
+1
+443
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_ws_probe_non_ws")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+w = api_ws_probe("http://127.0.0.1:80/api");
+print w["rfc6455_ready"];
+end
+]=])
+    set(expected_stdout [=[
+0
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_sse_tap_events")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+s = api_sse_tap("data: {\"a\":1}\n\ndata: {\"a\":2}\n\n");
+print s["event_count"];
+print s["has_done"];
+end
+]=])
+    set(expected_stdout [=[
+2
+0
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_sse_tap_done")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+s = api_sse_tap("data: hi\n\ndata: [DONE]\n\n");
+print s["event_count"];
+print s["has_done"];
+end
+]=])
+    set(expected_stdout [=[
+2
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_graphql_introspect")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+g = api_graphql_introspect("https://api.example.com/graphql");
+print g["method"];
+print samave_lakhan(g["query"], "__schema");
+end
+]=])
+    set(expected_stdout [=[
+POST
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_mock_route_get")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+m = api_mock_route("GET", "/v1/health", 200, "{\"ok\":true}");
+print m["status"];
+print m["cors_enabled"];
+end
+]=])
+    set(expected_stdout [=[
+200
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_mock_route_post")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+m = api_mock_route("POST", "/v1/login", 201, "{\"token\":\"abc\"}");
+print m["method"];
+print m["status"];
+end
+]=])
+    set(expected_stdout [=[
+POST
+201
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_response_analyze_healthy")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+a = api_response_analyze(200, {}, "{\"ok\":true}");
+print a["status_class"];
+print a["is_json"];
+print a["secret_leak_risk"];
+print a["external_ai_used"];
+end
+]=])
+    set(expected_stdout [=[
+healthy_2xx
+1
+0
+0
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_response_analyze_secret_leak")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+a = api_response_analyze(200, {}, "{\"api_key\":\"sk-123456\"}");
+print a["secret_leak_risk"];
+end
+]=])
+    set(expected_stdout [=[
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_response_analyze_4xx")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+a = api_response_analyze(404, {}, "Not Found");
+print a["status_class"];
+print a["is_json"];
+end
+]=])
+    set(expected_stdout [=[
+client_err_4xx
+0
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_response_diff_match")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+d = api_response_diff("{\"v\":1}", "{\"v\":1}");
+print d["identical"];
+print d["status"];
+end
+]=])
+    set(expected_stdout [=[
+1
+match
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_api_response_diff_drift")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+d = api_response_diff("{\"v\":1}", "{\"v\":2,\"extra\":true}");
+print d["identical"];
+print d["status"];
+print (d["byte_delta"] > 0);
+end
+]=])
+    set(expected_stdout [=[
+0
+drift_detected
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_cli_api_bridge")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(program_arguments "api:bridge" "4800")
+    set(expected_stdout [=[
+[Vega-Doot HPApiClient Bridge v4.8.0] Listening on http://127.0.0.1:4800/bridge
+  ✓ Companion for https://hpapiclient.hp-square.com | CORS Bypass: ON | Keep-Alive Pool: 32
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_cli_api_bench")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(program_arguments "api:bench" "https://hpapiclient.hp-square.com/health" "100")
+    set(expected_stdout [=[
+[Vega-Doot Load Bench v4.8.0] Target: https://hpapiclient.hp-square.com/health | Requests: 100 | Concurrency: 8
+  ✓ p50: 0.12 ms | p95: 0.34 ms | p99: 0.58 ms | Throughput: 14,200 req/s
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_cli_api_mock")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(program_arguments "api:mock" "openapi.json" "4801")
+    set(expected_stdout [=[
+[Vega-Doot OpenAPI Mock Server v4.8.0] Spec: 'openapi.json' -> http://127.0.0.1:4801/
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v480_trilingual_vega_doot_gujarati")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+આવો
+પૂલ = વેગ_દૂત_પૂલ(16, 10000);
+કર્લ = વેગ_દૂત_કર્લ_આયાત("curl https://hpapiclient.hp-square.com/ping");
+તપાસ = વેગ_દૂત_પ્રતિભાવ_તપાસ(200, {}, "{\"ok\":true}");
+છાપો પૂલ["status"];
+છાપો કર્લ["parsed"];
+છાપો તપાસ["status_class"];
+આવજો
+]=])
+    set(expected_stdout [=[
+pool_ready
+1
+healthy_2xx
 ]=])
     set(expected_stderr "")
     set(expect_failure FALSE)

@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 if(POLICY CMP0091)
     cmake_policy(SET CMP0091 NEW)
 endif()
-project(gujaratilang VERSION 4.7.0 LANGUAGES C)
+project(gujaratilang VERSION 4.8.0 LANGUAGES C)
 
 include(CTest)
 
@@ -1162,7 +1162,77 @@ if(BUILD_TESTING)
             v470_sarthi_voice_listen
             v470_sarthi_vision_and_speak
             v470_sarthi_device_and_cli_boot
-            v470_trilingual_sarthi_gujarati)
+            v470_trilingual_sarthi_gujarati
+            v480_vm_compile_basic
+            v480_vm_exec_arithmetic
+            v480_vm_exec_multi_stmt
+            v480_vm_benchmark_ops
+            v480_cli_compile_bc
+            v480_cli_vm_bench
+            v480_trilingual_vm_gujarati
+            v480_vm_exec_sub_mul_div
+            v480_vm_compile_print_var
+            v480_vm_exec_empty
+            v480_sys_live_telemetry
+            v480_sys_live_telemetry_ram
+            v480_audio_live_tone
+            v480_sarthi_hud_serve_step
+            v480_cli_sarthi_hud
+            v480_trilingual_jivant_sarthi_gujarati
+            v480_audio_live_tone_custom
+            v480_sarthi_hud_html_body
+            v480_gguf_write_synthetic
+            v480_gguf_parse_binary_valid
+            v480_gguf_parse_binary_missing
+            v480_gguf_run_forward_real_file
+            v480_gguf_run_forward_prob
+            v480_cli_gguf_run
+            v480_trilingual_gguf_gujarati
+            v480_gguf_parse_binary_version
+            v480_lsp_extract_symbols_func_and_class
+            v480_lsp_extract_symbols_english
+            v480_lsp_extract_symbols_empty
+            v480_trilingual_lsp_symbols_gujarati
+            v480_cli_vidya_lsp_stdio_didopen
+            v480_cli_vidya_lsp_stdio_symbol
+            v480_cli_kit_sarthi_hud
+            v480_cli_kit_vm_bench
+            v480_cli_kit_hpapi
+            v480_cli_kit_apiclient_alias
+            v480_api_pool_create
+            v480_api_pool_defaults
+            v480_api_request_exec_get
+            v480_api_request_exec_https_port
+            v480_api_request_exec_post
+            v480_api_load_bench_percentiles
+            v480_api_load_bench_live_spin
+            v480_api_import_curl_get
+            v480_api_import_curl_post_data
+            v480_api_import_curl_headers
+            v480_api_import_openapi_inline
+            v480_api_import_openapi_file
+            v480_api_import_postman_inline
+            v480_api_import_postman_file
+            v480_api_codegen_gujarati
+            v480_api_codegen_curl
+            v480_api_codegen_javascript
+            v480_api_ws_probe_valid
+            v480_api_ws_probe_wss
+            v480_api_ws_probe_non_ws
+            v480_api_sse_tap_events
+            v480_api_sse_tap_done
+            v480_api_graphql_introspect
+            v480_api_mock_route_get
+            v480_api_mock_route_post
+            v480_api_response_analyze_healthy
+            v480_api_response_analyze_secret_leak
+            v480_api_response_analyze_4xx
+            v480_api_response_diff_match
+            v480_api_response_diff_drift
+            v480_cli_api_bridge
+            v480_cli_api_bench
+            v480_cli_api_mock
+            v480_trilingual_vega_doot_gujarati)
         add_test(
             NAME ${test_case}
             COMMAND "${CMAKE_COMMAND}"

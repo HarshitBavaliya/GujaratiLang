@@ -647,3 +647,13 @@ GujaratiLang v4.6.0 introduces sovereign, offline Large Language Model (LLM) tra
 - **Sukshma-Talim (On-Device LoRA & Q8 KV-Cache):** `lora_adapter_create` (`sukshma_lora_bnavo` / `સૂક્ષ્મ_લોરા_બનાવો`), `lora_forward_merge` (`sukshma_lora_jodo` / `સૂક્ષ્મ_લોરા_જોડો`), `lora_train_step` (`sukshma_lora_talim` / `સૂક્ષ્મ_લોરા_તાલીમ`), `kv_cache_quantize_q8` (`kv_sanchay_q8` / `કેવી_સંચય_q8`), `transformer_grammar_mask` (`smriti_vyakaran_mask` / `સ્મૃતિ_વ્યાકરણ_માસ્ક`), `llm_eval_perplexity` (`bhasha_perplexity_mapo` / `ભાષા_પરપ્લેક્સિટી_માપો`).
 - **Doot-Setu (Tool-Calling Agents & SSE):** `llm_sse_stream_chunk` (`doot_sse_khand` / `દૂત_એસએસઈ_ખંડ`), `agent_tool_bind` (`doot_sadhan_jodo` / `દૂત_સાધન_જોડો`), `agent_tool_dispatch` (`doot_sadhan_chalavo` / `દૂત_સાધન_ચલાવો`), `agent_memory_compact` (`doot_smriti_sankoch` / `દૂત_સ્મૃતિ_સંકોચ`), `vector_store_save` (`vector_sangrah_bachavo` / `વેક્ટર_સંગ્રહ_બચાવો`), `vector_store_load` (`vector_sangrah_lavo` / `વેક્ટર_સંગ્રહ_લાવો`).
 - **S.A.R.T.H.I. (Sovereign J.A.R.V.I.S.-Class Personal Intelligence):** See [docs/SARTHI_JARVIS.md](SARTHI_JARVIS.md) for all 14 trilingual built-ins (`sarthi_goal_plan`, `sarthi_reflect_verify`, `sarthi_reason_hybrid`, `sarthi_memory_remember`, `sarthi_memory_recall`, `sarthi_habit_learn`, `sarthi_os_dispatch`, `sarthi_proactive_watch`, `sarthi_policy_guard`, `sarthi_hud_emit`, `sarthi_voice_listen`, `sarthi_vision_context`, `sarthi_speak_local`, `sarthi_device_command`).
+
+---
+
+### 15. v4.8.0 Veg, Jivant-Sarthi, Satya-GGUF & Vega-Doot Extensions
+
+- **Veg-VM (Bytecode Engine):** `vm_compile` (`veg_vm_sankalan` / `વેગ_વીએમ_સંકલન`), `vm_exec` (`veg_vm_chalavo` / `વેગ_વીએમ_ચલાવો`), `vm_benchmark` (`veg_vm_mapan` / `વેગ_વીએમ_માપન`).
+- **Jivant-Sarthi (Live Telemetry, Audio & HUD):** `sys_live_telemetry` (`tantra_jivant_mahiti` / `તંત્ર_જીવંત_માહિતી`), `audio_live_tone` (`dhwani_jivant_sur` / `ધ્વનિ_જીવંત_સુર`), `sarthi_hud_serve_step` (`sarthi_hud_seva` / `સારથી_એચયુડી_સેવા`).
+- **Satya-GGUF (Binary GGUF v3):** `gguf_parse_binary` (`gguf_dvibhagi_vancho` / `જીજીયુએફ_દ્વિભાગી_વાંચો`), `gguf_write_synthetic` (`gguf_namuno_lakho` / `જીજીયુએફ_નમૂનો_લખો`), `gguf_run_forward` (`gguf_aagal_chalavo` / `જીજીયુએફ_આગળ_ચલાવો`).
+- **Vidya-IDE (Symbol Extraction):** `lsp_extract_symbols` (`vidya_chinha_shodho` / `વિદ્યા_ચિહ્ન_શોધો`).
+- **Vega-Doot (HPApiClient Acceleration):** See [docs/VEGA_DOOT_HPAPICLIENT.md](VEGA_DOOT_HPAPICLIENT.md) for all 13 trilingual built-ins (`api_pool_create`, `api_request_exec`, `api_load_bench`, `api_import_curl`, `api_import_openapi`, `api_import_postman`, `api_codegen`, `api_ws_probe`, `api_sse_tap`, `api_graphql_introspect`, `api_mock_route`, `api_response_analyze`, `api_response_diff`).

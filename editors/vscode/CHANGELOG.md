@@ -1,3 +1,15 @@
+## [4.8.0] - 2026-12-05
+
+### Major Release — Synchronized with GujaratiLang v4.8.0 (Veg, Jivant-Sarthi, Satya-GGUF & Vega-Doot)
+This 65-point mega-milestone adds live diagnostics/document symbols via `extension.js` and updates syntax/snippets across all **6 phases** (1,220 tests):
+
+- **Veg-VM**: `vm_compile`, `vm_exec`, `vm_benchmark` (+ trilingual aliases).
+- **Jivant-Sarthi**: `sys_live_telemetry`, `audio_live_tone`, `sarthi_hud_serve_step`.
+- **Satya-GGUF**: `gguf_parse_binary`, `gguf_write_synthetic`, `gguf_run_forward`.
+- **Vidya-IDE**: `lsp_extract_symbols` + zero-dependency `extension.js` host.
+- **Vega-Doot (HPApiClient)**: `api_pool_create`, `api_request_exec`, `api_load_bench`, `api_import_curl`, `api_import_openapi`, `api_import_postman`, `api_codegen`, `api_ws_probe`, `api_sse_tap`, `api_graphql_introspect`, `api_mock_route`, `api_response_analyze`, `api_response_diff`.
+- **Starter Kits 26–28**: `--kit=sarthi-hud`, `--kit=vm-bench`, `--kit=hpapi` (`--kit=apiclient`).
+
 ## [4.7.0] - 2026-12-05
 
 ### Major Release — Synchronized with GujaratiLang v4.7.0 (Kosh, Doot, Vidya & S.A.R.T.H.I.)

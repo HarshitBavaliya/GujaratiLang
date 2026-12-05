@@ -20,6 +20,17 @@ Whether you are writing applications in GujaratiLang or contributing to the C99 
 
 ## Current features
 
+### What's New in v4.8.0: Veg, Jivant-Sarthi, Satya-GGUF & Vega-Doot — Bytecode VM, Live HUD Telemetry, Binary GGUF Inference, Live LSP & HPApiClient Acceleration (1,220 Automated Tests Milestone)
+
+GujaratiLang v4.8.0 delivers a **65-Point Mega-Milestone** across 6 phases reaching **1,220 Automated Tests (100% Pass Rate)** with zero external dependencies:
+
+- **Veg-VM (વેગ-વીએમ)**: Pure C99 stack bytecode compiler & VM (`vm_compile`, `vm_exec`, `vm_benchmark`) and CLI `compile:bc` / `vm:bench`.
+- **Jivant-Sarthi (જીવંત-સારથી)**: Live OS host telemetry (`sys_live_telemetry` reading real CPU/RAM/battery), offline PCM tone synthesizer (`audio_live_tone`), HTML5 Web HUD (`sarthi_hud_serve_step`), and CLI `sarthi:hud`.
+- **Satya-GGUF (સત્ય-જીજીયુએફ)**: Real little-endian GGUF v3 binary file parser/writer (`gguf_parse_binary`, `gguf_write_synthetic`), real RMSNorm+linear+softmax forward runner (`gguf_run_forward`), and CLI `gguf:run`.
+- **Vidya-IDE (વિદ્યા-આઈડીઈ)**: Expanded JSON-RPC `vidya:lsp` (`didOpen`, `didChange`, `documentSymbol`, `definition`), `lsp_extract_symbols`, and zero-dependency VS Code host [editors/vscode/extension.js](editors/vscode/extension.js).
+- **Vega-Doot (વેગ-દૂત — HPApiClient Engine)**: Pure C99 companion accelerator for [hpapiclient.hp-square.com](https://hpapiclient.hp-square.com) with CORS-free connection pools (`api_pool_create`, `api_request_exec`), parallel `p50`/`p95`/`p99` & RPS load benchmarking (`api_load_bench`), cURL/OpenAPI/Postman importers & code-gen (`api_import_curl`, `api_import_openapi`, `api_import_postman`, `api_codegen`), WS/SSE/GraphQL/Mock probes (`api_ws_probe`, `api_sse_tap`, `api_graphql_introspect`, `api_mock_route`), offline secret/schema analyzer & env diff (`api_response_analyze`, `api_response_diff`), and CLI `api:bridge` / `api:bench` / `api:mock`. See [docs/VEGA_DOOT_HPAPICLIENT.md](docs/VEGA_DOOT_HPAPICLIENT.md).
+- **New Starter Kits 26–28**: `--kit=sarthi-hud`, `--kit=vm-bench`, and `--kit=hpapi` (`--kit=apiclient`).
+
 ### What's New in v4.7.0: Kosh, Doot, Vidya & S.A.R.T.H.I. — LSP, Package Manager, On-Device LoRA, SSE Agents & Sovereign J.A.R.V.I.S. Assistant (1,150 Automated Tests Milestone)
 
 GujaratiLang v4.7.0 delivers a **50-Point Grand Milestone** across 6 phases reaching **1,150 Automated Tests (100% Pass Rate)** with zero external dependencies:

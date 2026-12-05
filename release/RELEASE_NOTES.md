@@ -1,3 +1,33 @@
+# GujaratiLang v4.8.0: Veg, Jivant-Sarthi, Satya-GGUF & Vega-Doot — Bytecode VM, Live HUD Telemetry, Binary GGUF Inference, Live LSP & HPApiClient Acceleration (વેગ, જીવંત-સારથી, સત્ય-જીજીયુએફ અને વેગ-દૂત)
+
+GujaratiLang **v4.8.0** is officially released! This **65-Point Mega-Milestone** ships a pure C99 stack bytecode VM, live host hardware telemetry and Web HUD for `S.A.R.T.H.I.`, real binary GGUF v3 file execution, a zero-dependency VS Code extension host, and **Vega-Doot** — a high-speed acceleration and protocol engine built for [HPApiClient (`hpapiclient.hp-square.com`)](https://hpapiclient.hp-square.com), reaching **1,220 Automated Tests (100% Pass Rate)**:
+
+### 1. Veg-VM (વેગ-વીએમ) Bytecode Compiler & Virtual Machine
+- `vm_compile`, `vm_exec`, `vm_benchmark` + CLI `gujarati compile:bc` and `gujarati vm:bench`.
+
+### 2. Jivant-Sarthi (જીવંત-સારથી) Live Telemetry, Audio & Web HUD
+- `sys_live_telemetry` (real host CPU/RAM/battery), `audio_live_tone` (44.1 kHz PCM synthesis), `sarthi_hud_serve_step` + CLI `gujarati sarthi:hud`.
+
+### 3. Satya-GGUF (સત્ય-જીજીયુએફ) Real Binary GGUF v3 Execution Engine
+- `gguf_write_synthetic`, `gguf_parse_binary`, `gguf_run_forward` + CLI `gujarati gguf:run`.
+
+### 4. Vidya-IDE (વિદ્યા-આઈડીઈ) Live VS Code Extension Host
+- `lsp_extract_symbols`, expanded JSON-RPC `vidya:lsp` (`didOpen`, `didChange`, `documentSymbol`, `definition`), and zero-dependency `editors/vscode/extension.js`.
+
+### 5. Vega-Doot (વેગ-દૂત) — HPApiClient (`hpapiclient.hp-square.com`) Acceleration & Protocol Engine
+- Connection pooling & CORS-free relay: `api_pool_create`, `api_request_exec`, CLI `gujarati api:bridge`.
+- Parallel load & percentile benchmarking: `api_load_bench` (`p50`/`p95`/`p99` & RPS), CLI `gujarati api:bench`.
+- Instant cURL / OpenAPI 3.0 / Postman v2.1 import & code-gen: `api_import_curl`, `api_import_openapi`, `api_import_postman`, `api_codegen`.
+- WebSocket, SSE, GraphQL & Mock server: `api_ws_probe`, `api_sse_tap`, `api_graphql_introspect`, `api_mock_route`, CLI `gujarati api:mock`.
+- Zero-external-AI response analyzer & env diff: `api_response_analyze`, `api_response_diff`.
+
+### 6. Production Starter Kits 26–28
+- 🎁 **Starter Kit 26 (`--kit=sarthi-hud`)**: Jivant-Sarthi Live Telemetry & Web HUD.
+- 🎁 **Starter Kit 27 (`--kit=vm-bench`)**: Veg-VM Bytecode Benchmark Suite.
+- 🎁 **Starter Kit 28 (`--kit=hpapi` / `--kit=apiclient`)**: Vega-Doot HPApiClient Bridge & Bench Suite.
+
+---
+
 # GujaratiLang v4.7.0: Kosh, Doot, Vidya & S.A.R.T.H.I. — LSP, Package Manager, On-Device LoRA, SSE Agents & Sovereign J.A.R.V.I.S.-Class Personal Intelligence (કોષ, દૂત, વિદ્યા અને સારથી)
 
 GujaratiLang **v4.7.0** is officially released! This **50-Point Grand Milestone** advances developer tooling, sovereign model fine-tuning, tool-calling SSE serving, and introduces **S.A.R.T.H.I.** — an offline, self-intelligent J.A.R.V.I.S.-class personal OS assistant architecture in pure ANSI C99 with zero external AI dependencies, reaching **1,150 Automated Tests (100% Pass Rate)**:

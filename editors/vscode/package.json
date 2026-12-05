@@ -1,8 +1,12 @@
 {
   "name": "gujarati",
   "displayName": "GujaratiLang",
-  "description": "Syntax highlighting, autocomplete snippets, and language tooling for GujaratiLang source files (v4.7.0 Kosh, Doot, Vidya & S.A.R.T.H.I. — LSP, Package Manager, LoRA, SSE Agents & Sovereign J.A.R.V.I.S. Assistant).",
-  "version": "4.7.0",
+  "description": "Syntax highlighting, autocomplete snippets, and language tooling for GujaratiLang source files (v4.8.0 Veg, Jivant-Sarthi, Satya-GGUF & Vega-Doot — Bytecode VM, Live HUD, Binary GGUF, Live LSP & HPApiClient Acceleration).",
+  "version": "4.8.0",
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:gujarati"
+  ],
   "publisher": "harshitbavaliya",
   "icon": "images/icon.png",
   "engines": {

@@ -3108,5 +3108,33 @@
       "print(\"SemVer OK: \" + lakhan(ok_ver) + \" | Diagnostics OK: \" + lakhan(diag[\"ok\"]));"
     ],
     "description": "Check Kosh SemVer constraints and run Vidya-LSP syntax diagnostics."
+  },
+  "Vega-Doot HPApiClient Bridge & Load Bench (v4.8.0)": {
+    "prefix": [
+      "vega_doot_api",
+      "hpapi_bench"
+    ],
+    "body": [
+      "// High-speed CORS-free HPApiClient companion benchmark & response analyzer",
+      "pool = api_pool_create(${1:32}, 60000);",
+      "req = api_import_curl(\"${2:curl https://hpapiclient.hp-square.com/health}\");",
+      "bench = api_load_bench(req[\"url\"], 8, 100, []);",
+      "analysis = api_response_analyze(200, {}, \"{\\\"ok\\\":true}\");",
+      "print(\"RPS: \" + lakhan(bench[\"rps\"]) + \" | Status: \" + analysis[\"status_class\"]);"
+    ],
+    "description": "Scaffold a Vega-Doot parallel API load benchmark and offline response analyzer for HPApiClient."
+  },
+  "Veg-VM Bytecode Compile & Execute (v4.8.0)": {
+    "prefix": [
+      "veg_vm",
+      "vm_exec"
+    ],
+    "body": [
+      "// Compile and run arithmetic kernels on the pure C99 Veg-VM stack machine",
+      "bc = vm_compile(\"${1:x = 15 + 27;}\");",
+      "res = vm_exec(bc);",
+      "print(\"Result: \" + lakhan(res[\"result\"]) + \" | Status: \" + res[\"status\"]);"
+    ],
+    "description": "Compile source to GJBC bytecode and execute on Veg-VM."
   }
 }
