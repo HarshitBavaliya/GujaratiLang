@@ -1,8 +1,8 @@
 {
   "name": "gujarati",
   "displayName": "GujaratiLang",
-  "description": "Syntax highlighting, autocomplete snippets, and language tooling for GujaratiLang source files (v4.6.0 Bhasha & Smriti — Local LLM Transformer Engine, Quantized GGUF/GGML & Pure C99 Vector RAG).",
-  "version": "4.6.0",
+  "description": "Syntax highlighting, autocomplete snippets, and language tooling for GujaratiLang source files (v4.7.0 Kosh, Doot, Vidya & S.A.R.T.H.I. — LSP, Package Manager, LoRA, SSE Agents & Sovereign J.A.R.V.I.S. Assistant).",
+  "version": "4.7.0",
   "publisher": "harshitbavaliya",
   "icon": "images/icon.png",
   "engines": {

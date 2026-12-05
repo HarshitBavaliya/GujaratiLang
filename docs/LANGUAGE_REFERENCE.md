@@ -637,3 +637,13 @@ GujaratiLang v4.6.0 introduces sovereign, offline Large Language Model (LLM) tra
 - `vector_knn_search(idx, query_vec, k)` / `vector_shodh_karo` / `વેક્ટર_કેએનએન_શોધ`: Top-K nearest neighbors search.
 - `vector_hnsw_index(idx, m, ef)` / `vector_hnsw_bnavo` / `વેક્ટર_એચએનએસડબલ્યુ`: Build Hierarchical Navigable Small World graph.
 - `rag_synthesize_prompt(query, chunks, max_tokens)` / `rag_prompt_bnavo` / `રેગ_પ્રોમ્પ્ટ_સિન્થેસિસ`: Synthesize grounded context prompt.
+
+---
+
+### 14. v4.7.0 Kosh, Doot, Vidya & S.A.R.T.H.I. Extensions
+
+- **Vidya-LSP & Scaffolding:** `lsp_parse_diagnostics` (`vidya_tahas_tapas` / `વિદ્યા_તપાસ`), `lsp_hover_symbol` (`vidya_mahiti_darshao` / `વિદ્યા_માહિતી`), `lsp_complete_prefix` (`vidya_poorak_sujav` / `વિદ્યા_પૂરક_સૂચન`), `project_scaffold_write` (`yojana_rachna_lakho` / `યોજના_રચના_લખો`), `project_manifest_read` (`yojana_manifest_vancho` / `યોજના_મેનિફેસ્ટ_વાંચો`).
+- **Kosh-Prabandhak (Package Manager):** `pkg_manifest_parse` (`kosh_manifest_vancho` / `કોષ_મેનિફેસ્ટ_વાંચો`), `pkg_semver_satisfies` (`kosh_semver_tapas` / `કોષ_સેમવર_તપાસ`), `pkg_lockfile_generate` (`kosh_lock_bnavo` / `કોષ_લોક_બનાવો`), `pkg_checksum_verify` (`kosh_hash_tapas` / `કોષ_હેશ_તપાસ`), `pkg_resolve_graph` (`kosh_aashray_ukel` / `કોષ_આશ્રય_ઉકેલ`).
+- **Sukshma-Talim (On-Device LoRA & Q8 KV-Cache):** `lora_adapter_create` (`sukshma_lora_bnavo` / `સૂક્ષ્મ_લોરા_બનાવો`), `lora_forward_merge` (`sukshma_lora_jodo` / `સૂક્ષ્મ_લોરા_જોડો`), `lora_train_step` (`sukshma_lora_talim` / `સૂક્ષ્મ_લોરા_તાલીમ`), `kv_cache_quantize_q8` (`kv_sanchay_q8` / `કેવી_સંચય_q8`), `transformer_grammar_mask` (`smriti_vyakaran_mask` / `સ્મૃતિ_વ્યાકરણ_માસ્ક`), `llm_eval_perplexity` (`bhasha_perplexity_mapo` / `ભાષા_પરપ્લેક્સિટી_માપો`).
+- **Doot-Setu (Tool-Calling Agents & SSE):** `llm_sse_stream_chunk` (`doot_sse_khand` / `દૂત_એસએસઈ_ખંડ`), `agent_tool_bind` (`doot_sadhan_jodo` / `દૂત_સાધન_જોડો`), `agent_tool_dispatch` (`doot_sadhan_chalavo` / `દૂત_સાધન_ચલાવો`), `agent_memory_compact` (`doot_smriti_sankoch` / `દૂત_સ્મૃતિ_સંકોચ`), `vector_store_save` (`vector_sangrah_bachavo` / `વેક્ટર_સંગ્રહ_બચાવો`), `vector_store_load` (`vector_sangrah_lavo` / `વેક્ટર_સંગ્રહ_લાવો`).
+- **S.A.R.T.H.I. (Sovereign J.A.R.V.I.S.-Class Personal Intelligence):** See [docs/SARTHI_JARVIS.md](SARTHI_JARVIS.md) for all 14 trilingual built-ins (`sarthi_goal_plan`, `sarthi_reflect_verify`, `sarthi_reason_hybrid`, `sarthi_memory_remember`, `sarthi_memory_recall`, `sarthi_habit_learn`, `sarthi_os_dispatch`, `sarthi_proactive_watch`, `sarthi_policy_guard`, `sarthi_hud_emit`, `sarthi_voice_listen`, `sarthi_vision_context`, `sarthi_speak_local`, `sarthi_device_command`).

@@ -3065,5 +3065,48 @@
       "print(prompt);"
     ],
     "description": "Scaffold an embedded Vector Index with HNSW search and offline RAG prompt synthesis."
+  },
+  "S.A.R.T.H.I. Sovereign Personal Assistant (v4.7.0)": {
+    "prefix": [
+      "sarthi_assistant",
+      "jarvis_loop"
+    ],
+    "body": [
+      "// S.A.R.T.H.I. — Sovereign J.A.R.V.I.S.-Class Autonomous Assistant (Zero External AI)",
+      "plan = sarthi_goal_plan(\"${1:Audit workspace & prepare daily brief}\", {\"role\": \"owner\"});",
+      "reason = sarthi_reason_hybrid(\"${2:Check system health}\", [\"cpu_ok\", \"mem_ok\"], 0.94);",
+      "guard = sarthi_policy_guard(\"${3:workspace_audit}\", \"low\", \"owner\");",
+      "sarthi_memory_remember(\"sarthi_memory.db\", \"last_goal\", plan[\"goal\"], \"episodic\");",
+      "hud = sarthi_hud_emit(\"S.A.R.T.H.I.\", {\"decision\": reason[\"decision\"], \"allowed\": guard[\"allowed\"]});",
+      "print(hud[\"banner\"]);"
+    ],
+    "description": "Scaffold a 100% offline neuro-symbolic S.A.R.T.H.I. personal assistant workflow."
+  },
+  "Sukshma-Talim On-Device LoRA Fine-Tuning (v4.7.0)": {
+    "prefix": [
+      "lora_finetune",
+      "sukshma_lora"
+    ],
+    "body": [
+      "// On-device Low-Rank Adaptation (LoRA) & Q8_0 KV-cache compression",
+      "adapter = lora_adapter_create(${1:4}, ${2:16}, 4, 4);",
+      "step_res = lora_train_step(adapter, [1.0, 0.5, 0.25, 0.125], [1.0, 1.0, 0.5, 0.5], 0.05);",
+      "kv_q8 = kv_cache_quantize_q8([0.5, -1.25, 0.75, 0.1]);",
+      "print(\"LoRA Loss: \" + lakhan(step_res[\"loss\"]) + \" | KV Ratio: \" + lakhan(kv_q8[\"compression_ratio\"]));"
+    ],
+    "description": "Create and train a local LoRA adapter and quantize KV-cache to Q8_0."
+  },
+  "Kosh Package Manager & Vidya LSP Diagnostics (v4.7.0)": {
+    "prefix": [
+      "kosh_pkg",
+      "vidya_lsp"
+    ],
+    "body": [
+      "// Validate SemVer & run Vidya-LSP diagnostics in pure C99",
+      "ok_ver = pkg_semver_satisfies(\"${1:4.7.0}\", \"^4.6.0\");",
+      "diag = lsp_parse_diagnostics(\"aavo\\nchhapo 1;\\naavjo\");",
+      "print(\"SemVer OK: \" + lakhan(ok_ver) + \" | Diagnostics OK: \" + lakhan(diag[\"ok\"]));"
+    ],
+    "description": "Check Kosh SemVer constraints and run Vidya-LSP syntax diagnostics."
   }
 }

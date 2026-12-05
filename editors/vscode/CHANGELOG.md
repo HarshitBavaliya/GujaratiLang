@@ -1,3 +1,21 @@
+## [4.7.0] - 2026-12-05
+
+### Major Release — Synchronized with GujaratiLang v4.7.0 (Kosh, Doot, Vidya & S.A.R.T.H.I.)
+This 50-point milestone synchronizes the VS Code extension directly with GujaratiLang **v4.7.0**, expanding syntax highlighting and snippets across all **6 phases**:
+
+- **Phase 1 — Vidya-LSP & Disk Scaffolding**:
+  - `lsp_parse_diagnostics`, `lsp_hover_symbol`, `lsp_complete_prefix`, `project_scaffold_write`, `project_manifest_read` (+ trilingual aliases).
+- **Phase 2 — Kosh-Prabandhak Package Manager**:
+  - `pkg_manifest_parse`, `pkg_semver_satisfies`, `pkg_lockfile_generate`, `pkg_checksum_verify`, `pkg_resolve_graph` (+ `gujarati_modules/` resolution).
+- **Phase 3 — Sukshma-Talim On-Device LoRA & Q8 KV-Cache**:
+  - `lora_adapter_create`, `lora_forward_merge`, `lora_train_step`, `kv_cache_quantize_q8`, `transformer_grammar_mask`, `llm_eval_perplexity`.
+- **Phase 4 — Doot-Setu Tool-Calling Agents & SSE Streaming Server**:
+  - `llm_sse_stream_chunk`, `agent_tool_bind`, `agent_tool_dispatch`, `agent_memory_compact`, `vector_store_save`, `vector_store_load`.
+- **Phase 6 — S.A.R.T.H.I. Sovereign J.A.R.V.I.S.-Class Personal Intelligence**:
+  - `sarthi_goal_plan`, `sarthi_reflect_verify`, `sarthi_reason_hybrid`, `sarthi_memory_remember`, `sarthi_memory_recall`, `sarthi_habit_learn`, `sarthi_os_dispatch`, `sarthi_proactive_watch`, `sarthi_policy_guard`, `sarthi_hud_emit`, `sarthi_voice_listen`, `sarthi_vision_context`, `sarthi_speak_local`, `sarthi_device_command`.
+- **Starter Kits 23–25**:
+  - `--kit=mcp-agent`, `--kit=pkg-lib`, and `--kit=sarthi` / `--kit=jarvis`.
+
 ## [4.6.0] - 2026-11-16
 
 ### Major Release — Synchronized with GujaratiLang v4.6.0 (Bhasha & Smriti)

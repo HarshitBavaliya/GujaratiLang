@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 if(POLICY CMP0091)
     cmake_policy(SET CMP0091 NEW)
 endif()
-project(gujaratilang VERSION 4.6.0 LANGUAGES C)
+project(gujaratilang VERSION 4.7.0 LANGUAGES C)
 
 include(CTest)
 
@@ -1112,7 +1112,57 @@ if(BUILD_TESTING)
             v460_vector_knn_search
             v460_vector_hnsw_index
             v460_rag_synthesize_prompt
-            v460_cli_rag_query)
+            v460_cli_rag_query
+            v470_lsp_parse_diagnostics_ok
+            v470_lsp_parse_diagnostics_error
+            v470_lsp_hover_symbol
+            v470_lsp_complete_prefix
+            v470_project_scaffold_write
+            v470_project_manifest_read
+            v470_cli_vidya_lsp_check
+            v470_trilingual_lsp_gujarati
+            v470_pkg_manifest_parse
+            v470_pkg_semver_exact_and_caret
+            v470_pkg_semver_tilde_and_range
+            v470_pkg_lockfile_generate
+            v470_pkg_checksum_verify
+            v470_pkg_resolve_graph
+            v470_cli_pkg_init_and_verify
+            v470_module_import_from_gujarati_modules
+            v470_lora_adapter_create
+            v470_lora_forward_merge
+            v470_lora_train_step_decreases_loss
+            v470_kv_cache_quantize_q8
+            v470_transformer_grammar_mask
+            v470_llm_eval_perplexity
+            v470_cli_llm_finetune
+            v470_cli_llm_eval
+            v470_trilingual_lora_gujarati
+            v470_llm_sse_stream_chunk
+            v470_llm_sse_stream_done
+            v470_agent_tool_bind
+            v470_agent_tool_dispatch_valid
+            v470_agent_tool_dispatch_invalid
+            v470_agent_memory_compact
+            v470_vector_store_save_and_load
+            v470_cli_llm_serve
+            v470_cli_kit_mcp_agent
+            v470_cli_kit_pkg_lib
+            v470_cli_kit_sarthi
+            v470_cli_kit_jarvis_alias
+            v470_sarthi_goal_plan
+            v470_sarthi_reflect_verify
+            v470_sarthi_reason_hybrid
+            v470_sarthi_memory_remember_recall
+            v470_sarthi_habit_learn
+            v470_sarthi_os_dispatch
+            v470_sarthi_proactive_watch_nominal_and_alert
+            v470_sarthi_policy_guard
+            v470_sarthi_hud_emit
+            v470_sarthi_voice_listen
+            v470_sarthi_vision_and_speak
+            v470_sarthi_device_and_cli_boot
+            v470_trilingual_sarthi_gujarati)
         add_test(
             NAME ${test_case}
             COMMAND "${CMAKE_COMMAND}"

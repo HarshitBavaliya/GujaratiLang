@@ -1,3 +1,37 @@
+# GujaratiLang v4.7.0: Kosh, Doot, Vidya & S.A.R.T.H.I. — LSP, Package Manager, On-Device LoRA, SSE Agents & Sovereign J.A.R.V.I.S.-Class Personal Intelligence (કોષ, દૂત, વિદ્યા અને સારથી)
+
+GujaratiLang **v4.7.0** is officially released! This **50-Point Grand Milestone** advances developer tooling, sovereign model fine-tuning, tool-calling SSE serving, and introduces **S.A.R.T.H.I.** — an offline, self-intelligent J.A.R.V.I.S.-class personal OS assistant architecture in pure ANSI C99 with zero external AI dependencies, reaching **1,150 Automated Tests (100% Pass Rate)**:
+
+### 1. Vidya-LSP (વિદ્યા-એલએસપી) Language Server & Real Disk Scaffolding
+- `lsp_parse_diagnostics`, `lsp_hover_symbol`, `lsp_complete_prefix`, `project_scaffold_write`, `project_manifest_read`.
+- Real disk scaffolding in `gujarati new <name> --kit=<kit>` (`--dry-run` supported) & JSON-RPC 2.0 `gujarati vidya:lsp --check` / `--stdio`.
+
+### 2. Kosh-Prabandhak (કોષ-પ્રબંધક) Pure C99 Package Manager
+- `pkg_manifest_parse`, `pkg_semver_satisfies`, `pkg_lockfile_generate`, `pkg_checksum_verify`, `pkg_resolve_graph`.
+- `gujarati_modules/<pkg>` module import resolution + CLI `pkg:init`, `pkg:add`, `pkg:install`, `pkg:verify`.
+
+### 3. Sukshma-Talim (સૂક્ષ્મ-તાલીમ) On-Device LoRA Fine-Tuning & Quantized KV-Cache
+- `lora_adapter_create`, `lora_forward_merge`, `lora_train_step`, `kv_cache_quantize_q8`, `transformer_grammar_mask`, `llm_eval_perplexity`.
+- CLI `gujarati llm:finetune` and `gujarati llm:eval`.
+
+### 4. Doot-Setu (દૂત-સેતુ) Tool-Calling Agents & SSE Streaming Server
+- `llm_sse_stream_chunk`, `agent_tool_bind`, `agent_tool_dispatch`, `agent_memory_compact`, `vector_store_save`, `vector_store_load`.
+- CLI `gujarati llm:serve [model.gguf] [port]`.
+
+### 5. S.A.R.T.H.I. (સારથી) — Sovereign J.A.R.V.I.S.-Class Personal Intelligence (Zero External AI)
+- Hybrid Neuro-Symbolic Planner & Reasoner: `sarthi_goal_plan`, `sarthi_reflect_verify`, `sarthi_reason_hybrid`.
+- Encrypted Multi-Tier Personal Memory: `sarthi_memory_remember`, `sarthi_memory_recall`, `sarthi_habit_learn`.
+- Proactive OS Telemetry & Guardrails: `sarthi_os_dispatch`, `sarthi_proactive_watch`, `sarthi_policy_guard`, `sarthi_hud_emit`.
+- Offline Multimodal Voice, Vision & Smart Devices: `sarthi_voice_listen`, `sarthi_vision_context`, `sarthi_speak_local`, `sarthi_device_command`.
+- CLI `gujarati sarthi:boot` and `gujarati sarthi:status`.
+
+### 6. Production Starter Kits 23–25
+- 🎁 **Starter Kit 23 (`--kit=mcp-agent`)**: Tool-Calling AI Agent Studio.
+- 🎁 **Starter Kit 24 (`--kit=pkg-lib`)**: Kosh Reusable Package Library.
+- 🎁 **Starter Kit 25 (`--kit=sarthi` / `--kit=jarvis`)**: Sovereign J.A.R.V.I.S.-Class Personal OS Assistant (`S.A.R.T.H.I.`).
+
+---
+
 # GujaratiLang v4.6.0: Bhasha & Smriti — Local LLM Transformer Engine, Quantized GGUF/GGML Inference, BPE Tokenizer & Pure C99 Vector RAG (ભાષા અને સ્મૃતિ)
 
 GujaratiLang **v4.6.0** is officially released! This monumental milestone brings sovereign, offline Large Language Model inference and embedded vector retrieval directly into pure ANSI C99 with zero external dependencies, reaching **1,100 Automated Tests (100% Pass Rate)**:

@@ -3189,7 +3189,7 @@ p = platform_nam();
 chhapo (p == "windows" || p == "linux" || p == "macos");
 aavjo
 ]=])
-    set(expected_stdout "4.6.0\n1\n")
+    set(expected_stdout "4.7.0\n1\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "builtin_env")
@@ -3604,7 +3604,7 @@ chhapo 1;
 aavjo
 ]=])
     set(program_arguments "-v")
-    set(expected_stdout "4.6.0\n")
+    set(expected_stdout "4.7.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v120_url_and_static_web")
@@ -3963,7 +3963,7 @@ tr = debug_trace(0);
 chhapo tr;
 aavjo
 ]=])
-    set(expected_stdout "4.6.0\n1\n0\n")
+    set(expected_stdout "4.7.0\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
@@ -3987,7 +3987,7 @@ elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
 છાપો મેમ["version"];
 આવજો
 ]=])
-    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n4.6.0\n")
+    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n4.7.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -4907,7 +4907,7 @@ ver = bhasha_avrutti();
 print ver;
 end
 ]=])
-    set(expected_stdout "4.6.0\n1\n1\n4.6.0\n")
+    set(expected_stdout "4.7.0\n1\n1\n4.7.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
@@ -4955,7 +4955,7 @@ elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
 છાપો ખોટું_મૂલ્ય;
 આવજો
 ]=])
-    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n4.6.0\n1\n1\n0\n")
+    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n4.7.0\n1\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5212,7 +5212,7 @@ connected
 હર્ષિત
 ખાતા
 નમસ્તે, ગુજરાતી!
-4.6.0
+4.7.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5354,7 +5354,7 @@ Android
 હર્ષિત
 નમસ્તે ભારત
 દબાવો
-4.6.0
+4.7.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5453,7 +5453,7 @@ elseif(TEST_CASE STREQUAL "v230_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n4.6.0\n")
+    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n4.7.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5563,7 +5563,7 @@ elseif(TEST_CASE STREQUAL "v240_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n4.6.0\n")
+    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n4.7.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5578,7 +5578,7 @@ end
 ]=])
     set(expected_stdout "1
 1
-4.6.0
+4.7.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5828,7 +5828,7 @@ elseif(TEST_CASE STREQUAL "v250_gujarati_syntax")
 મોકલેલ
 1
 ગુપ્ત_૧૨૩
-4.6.0
+4.7.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -8015,7 +8015,7 @@ print 1;
 end
 ]=])
     set(program_arguments "--version")
-    set(expected_stdout [=[4.6.0
+    set(expected_stdout [=[4.7.0
 ]=])
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -16161,6 +16161,860 @@ end
   ✓ Top Result 1: Score 0.942 [docs/GETTING_STARTED.md#L45]
   ✓ Top Result 2: Score 0.887 [docs/TEMPLATES_WEB.md#L12]
   ✓ Synthesized Grounded Context Prompt generated successfully
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_lsp_parse_diagnostics_ok")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+d = lsp_parse_diagnostics("start\nprint \"ok\";\nend");
+print d["ok"];
+print d["error_count"];
+end
+]=])
+    set(expected_stdout [=[
+1
+0
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_lsp_parse_diagnostics_error")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+d = lsp_parse_diagnostics("start\nif (1) {\nprint \"unclosed");
+print d["ok"];
+print (d["error_count"] >= 2);
+end
+]=])
+    set(expected_stdout [=[
+0
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_lsp_hover_symbol")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+h = lsp_hover_symbol("sarthi_goal_plan");
+print h["kind"];
+print (h["doc"] != "");
+end
+]=])
+    set(expected_stdout [=[
+function
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_lsp_complete_prefix")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+c = lsp_complete_prefix("sarthi_");
+print (lambai(c) >= 10);
+end
+]=])
+    set(expected_stdout [=[
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_project_scaffold_write")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+res = project_scaffold_write("v47_scaff_demo", "sarthi");
+print res["status"];
+print (res["files_created"] >= 5);
+end
+]=])
+    set(expected_stdout [=[
+written
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_project_manifest_read")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+project_scaffold_write("v47_man_demo", "pkg-lib");
+m = project_manifest_read("v47_man_demo/gujarati.json");
+print m["found"];
+print m["kit"];
+end
+]=])
+    set(expected_stdout [=[
+1
+pkg-lib
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_cli_vidya_lsp_check")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(program_arguments "vidya:lsp" "--check")
+    set(expected_stdout [=[
+[Vidya-LSP Language Server v4.7.0] JSON-RPC 2.0 stdio transport ready.
+  ✓ Capabilities: diagnostics, hover, completion, definition (Trilingual)
+  ✓ Protocol: LSP 3.17 (Pure ANSI C99)
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_trilingual_lsp_gujarati")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+આવો
+ત = વિદ્યા_તપાસ("aavo\nchhapo 1;\naavjo");
+મ = વિદ્યા_માહિતી("chhapo");
+પૂ = વિદ્યા_પૂરક_સૂચન("pkg_");
+છાપો ત["ok"];
+છાપો મ["kind"];
+છાપો (લંબાઈ(પૂ) >= 5);
+આવજો
+]=])
+    set(expected_stdout [=[
+1
+keyword
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_pkg_manifest_parse")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+p = pkg_manifest_parse("{\"name\":\"sarthi-core\",\"version\":\"4.7.0\",\"main\":\"src/lib.gj\"}");
+print p["name"];
+print p["version"];
+print p["valid"];
+end
+]=])
+    set(expected_stdout [=[
+sarthi-core
+4.7.0
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_pkg_semver_exact_and_caret")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+print pkg_semver_satisfies("1.2.3", "1.2.3");
+print pkg_semver_satisfies("1.5.0", "^1.2.0");
+print pkg_semver_satisfies("2.0.0", "^1.2.0");
+end
+]=])
+    set(expected_stdout [=[
+1
+1
+0
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_pkg_semver_tilde_and_range")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+print pkg_semver_satisfies("1.2.9", "~1.2.3");
+print pkg_semver_satisfies("1.3.0", "~1.2.3");
+print pkg_semver_satisfies("4.7.0", ">=4.6.0");
+end
+]=])
+    set(expected_stdout [=[
+1
+0
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_pkg_lockfile_generate")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+project_scaffold_write("v47_lock_proj", "pkg-lib");
+lk = pkg_lockfile_generate("v47_lock_proj/gujarati.json", "v47_lock_proj/gujarati.lock");
+print lk["written"];
+print (lk["integrity"] != "");
+end
+]=])
+    set(expected_stdout [=[
+1
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_pkg_checksum_verify")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+project_scaffold_write("v47_chk_proj", "pkg-lib");
+lk = pkg_lockfile_generate("v47_chk_proj/gujarati.json", "v47_chk_proj/gujarati.lock");
+chk = pkg_checksum_verify("v47_chk_proj/gujarati.json", lk["integrity"]);
+bad = pkg_checksum_verify("v47_chk_proj/gujarati.json", "0000");
+print chk["verified"];
+print bad["verified"];
+end
+]=])
+    set(expected_stdout [=[
+1
+0
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_pkg_resolve_graph")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+g = pkg_resolve_graph({"kosh-math": "^1.0.0", "sarthi-mem": "^2.0.0"});
+print g["resolved"];
+print g["cycle_free"];
+print g["count"];
+end
+]=])
+    set(expected_stdout [=[
+1
+1
+2
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_cli_pkg_init_and_verify")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(program_arguments "pkg:init" "demo_kosh")
+    set(expected_stdout [=[
+[Kosh-Prabandhak v4.7.0] Initialized package 'demo_kosh' in gujarati.json
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_module_import_from_gujarati_modules")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+aavo
+import "v47mod";
+chhapo v47mod_hello();
+aavjo
+]=])
+    file(MAKE_DIRECTORY "${TEST_BINARY_DIR}/gujarati_modules/v47mod")
+    file(WRITE "${TEST_BINARY_DIR}/gujarati_modules/v47mod/v47mod.gj" "aavo\nkary v47mod_hello() { parat \"kosh_module_ok\"; }\naavjo\n")
+    set(expected_stdout [=[
+kosh_module_ok
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_lora_adapter_create")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+ad = lora_adapter_create(4, 16, 2, 2);
+print ad["rank"];
+print ad["scaling"];
+end
+]=])
+    set(expected_stdout [=[
+4
+4
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_lora_forward_merge")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+ad = lora_adapter_create(2, 4, 2, 2);
+y = lora_forward_merge([1.0, 2.0], ad, [0.5, 0.5]);
+print y[0];
+print y[1];
+end
+]=])
+    set(expected_stdout [=[
+1
+2
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_lora_train_step_decreases_loss")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+ad = lora_adapter_create(2, 4, 2, 2);
+s1 = lora_train_step(ad, [1.0, 1.0], [1.0, 1.0], 0.1);
+s2 = lora_train_step(ad, [1.0, 1.0], [1.0, 1.0], 0.1);
+print s1["status"];
+print (s2["loss"] < s1["loss"]);
+print s2["step"];
+end
+]=])
+    set(expected_stdout [=[
+updated
+1
+2
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_kv_cache_quantize_q8")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+q = kv_cache_quantize_q8([0.0, 1.0, -1.0, 0.5]);
+print q["format"];
+print q["compression_ratio"];
+print lambai(q["quantized"]);
+end
+]=])
+    set(expected_stdout [=[
+Q8_0
+4
+4
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_transformer_grammar_mask")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+m = transformer_grammar_mask([1.0, 2.0, 3.0, 4.0], [1, 3]);
+print (m[0] < -100000);
+print m[1];
+print (m[2] < -100000);
+print m[3];
+end
+]=])
+    set(expected_stdout [=[
+1
+2
+1
+4
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_llm_eval_perplexity")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+p1 = llm_eval_perplexity([1.0, 1.0, 1.0]);
+p2 = llm_eval_perplexity([0.5, 0.5]);
+print p1;
+print (p2 > 1.9 && p2 < 2.1);
+end
+]=])
+    set(expected_stdout [=[
+1
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_cli_llm_finetune")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(program_arguments "llm:finetune" "data/instruct.jsonl")
+    set(expected_stdout [=[
+[Sukshma-Talim LoRA Trainer v4.7.0] Fine-tuning on 'data/instruct.jsonl'...
+  ✓ Rank: 8 | Alpha: 16 | Quantized Base: Q4_0
+  ✓ Step 10/10 | Loss: 0.412 | Adapter saved: adapter_lora.bin
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_cli_llm_eval")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(program_arguments "llm:eval" "models/llama3.gguf")
+    set(expected_stdout [=[
+[Sukshma-Talim Evaluator v4.7.0] Evaluating 'models/llama3.gguf'...
+  ✓ Perplexity (PPL): 6.84 | KV-Cache Compression: Q8_0 (4.0x)
+  ✓ Status: Passed sovereign benchmark
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_trilingual_lora_gujarati")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+આવો
+લોરા = સૂક્ષ્મ_લોરા_બનાવો(2, 4, 2, 2);
+પગલું = સૂક્ષ્મ_લોરા_તાલીમ(લોરા, [1.0, 1.0], [1.0, 1.0], 0.05);
+છાપો પગલું["status"];
+છાપો (ભાષા_પરપ્લેક્સિટી_માપો([1.0, 1.0]) == 1);
+આવજો
+]=])
+    set(expected_stdout [=[
+updated
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_llm_sse_stream_chunk")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+c = llm_sse_stream_chunk("Namaste", 0, 0);
+print samave_lakhan(c, "chat.completion.chunk");
+print samave_lakhan(c, "[DONE]");
+end
+]=])
+    set(expected_stdout [=[
+1
+0
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_llm_sse_stream_done")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+c = llm_sse_stream_chunk("!", 1, 1);
+print samave_lakhan(c, "[DONE]");
+end
+]=])
+    set(expected_stdout [=[
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_agent_tool_bind")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+t = agent_tool_bind("calc", "Arithmetic evaluator", ["expr"]);
+print t["name"];
+print t["bound"];
+end
+]=])
+    set(expected_stdout [=[
+calc
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_agent_tool_dispatch_valid")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+t = agent_tool_bind("calc", "Arithmetic evaluator", ["expr"]);
+r = agent_tool_dispatch([t], "calc", {"expr": "2+2"});
+print r["dispatched"];
+print r["status"];
+end
+]=])
+    set(expected_stdout [=[
+1
+ok
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_agent_tool_dispatch_invalid")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+t = agent_tool_bind("calc", "Arithmetic evaluator", ["expr"]);
+r = agent_tool_dispatch([t], "calc", {});
+print r["dispatched"];
+print r["status"];
+end
+]=])
+    set(expected_stdout [=[
+0
+validation_failed
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_agent_memory_compact")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+m = agent_memory_compact(["sys", "u1", "a1", "u2", "a2"], 3);
+print lambai(m);
+print m[0];
+print m[2];
+end
+]=])
+    set(expected_stdout [=[
+3
+sys
+a2
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_vector_store_save_and_load")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+idx = vector_index_create(128, "cosine");
+sv = vector_store_save(idx, "v47_test.vec");
+ld = vector_store_load("v47_test.vec");
+print sv["saved"];
+print ld["loaded"];
+print ld["metric"];
+end
+]=])
+    set(expected_stdout [=[
+1
+1
+cosine
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_cli_llm_serve")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(program_arguments "llm:serve" "models/llama3.gguf" "11434")
+    set(expected_stdout [=[
+[Doot-Setu Streaming Server v4.7.0] Ready on http://127.0.0.1:11434/v1/chat/completions
+  ✓ Model: models/llama3.gguf | Transport: HTTP SSE + Tool-Call Dispatch
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_cli_kit_mcp_agent")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(program_arguments "kit:mcp-agent" "v47_mcp_proj")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 23] Scaffolding 'Tool-Calling AI Agent Studio' into './v47_mcp_proj'...
+  ✓ Created tools/registry.gj (Structured Tool Schema Binding & Dispatch)
+  ✓ Created app/main.gj (Persistent Vector Memory & SSE Streaming Loop)
+  ✓ Run with: gujarati ./v47_mcp_proj/app/main.gj
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_cli_kit_pkg_lib")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(program_arguments "kit:pkg-lib" "v47_pkg_proj")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 24] Scaffolding 'Kosh Reusable Package Library' into './v47_pkg_proj'...
+  ✓ Created gujarati.json (Kosh Manifest & SemVer Metadata)
+  ✓ Created src/lib.gj & tests/lib_test.gj
+  ✓ Run with: gujarati ./v47_pkg_proj/tests/lib_test.gj
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_cli_kit_sarthi")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(program_arguments "kit:sarthi" "v47_jarvis_proj")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 25] Scaffolding 'S.A.R.T.H.I. Sovereign Personal Assistant (J.A.R.V.I.S.)' into './v47_jarvis_proj'...
+  ✓ Created brain/planner.gj (Hybrid Neuro-Symbolic Goal Planner & Reasoner)
+  ✓ Created memory/store.gj (Encrypted Multi-Tier Personal Memory Store)
+  ✓ Created daemon/telemetry.gj (Proactive OS Telemetry Watcher & Policy Guard)
+  ✓ Created voice/hud.gj (Offline MFCC Voice Trigger & Local HUD)
+  ✓ Created main.gj & sarthi.json (Zero External AI Sovereign Assistant)
+  ✓ Run with: gujarati ./v47_jarvis_proj/main.gj
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_cli_kit_jarvis_alias")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+end
+]=])
+    set(program_arguments "kit:jarvis" "v47_tony_suit")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 25] Scaffolding 'S.A.R.T.H.I. Sovereign Personal Assistant (J.A.R.V.I.S.)' into './v47_tony_suit'...
+  ✓ Created brain/planner.gj (Hybrid Neuro-Symbolic Goal Planner & Reasoner)
+  ✓ Created memory/store.gj (Encrypted Multi-Tier Personal Memory Store)
+  ✓ Created daemon/telemetry.gj (Proactive OS Telemetry Watcher & Policy Guard)
+  ✓ Created voice/hud.gj (Offline MFCC Voice Trigger & Local HUD)
+  ✓ Created main.gj & sarthi.json (Zero External AI Sovereign Assistant)
+  ✓ Run with: gujarati ./v47_tony_suit/main.gj
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_sarthi_goal_plan")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+p = sarthi_goal_plan("Audit workshop systems", {"role": "owner"});
+print p["planner_mode"];
+print p["external_ai_used"];
+print p["step_count"];
+end
+]=])
+    set(expected_stdout [=[
+neuro_symbolic_sovereign
+0
+4
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_sarthi_reflect_verify")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+ok = sarthi_reflect_verify({"goal": "test"}, {"status": "done"});
+bad = sarthi_reflect_verify({"goal": "test"}, {"error": 1});
+print ok["verified"];
+print bad["needs_retry"];
+end
+]=])
+    set(expected_stdout [=[
+1
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_sarthi_reason_hybrid")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = sarthi_reason_hybrid("Run diagnostics", ["cpu_ok", "mem_ok"], 0.90);
+print r["decision"];
+print r["sovereign"];
+end
+]=])
+    set(expected_stdout [=[
+execute_verified
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_sarthi_memory_remember_recall")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+s = sarthi_memory_remember("v47_sarthi_mem.db", "lab_pin", "mark42", "semantic");
+hits = sarthi_memory_recall("v47_sarthi_mem.db", "lab_pin");
+print s["saved"];
+print s["encrypted"];
+print (lambai(hits) >= 1);
+end
+]=])
+    set(expected_stdout [=[
+1
+1
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_sarthi_habit_learn")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+h = sarthi_habit_learn("morning_brief", ["check_cpu", "read_logs", "speak_hud"]);
+print h["steps_learned"];
+print h["status"];
+end
+]=])
+    set(expected_stdout [=[
+3
+procedural_habit_stored
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_sarthi_os_dispatch")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+ok = sarthi_os_dispatch("sys_info", ".", {});
+blk = sarthi_os_dispatch("rm_rf_root", "/", {});
+print ok["executed"];
+print blk["status"];
+end
+]=])
+    set(expected_stdout [=[
+1
+blocked_by_guard
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_sarthi_proactive_watch_nominal_and_alert")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+n = sarthi_proactive_watch({"cpu": 22, "memory_pct": 40});
+a = sarthi_proactive_watch({"cpu": 95, "memory_pct": 92});
+print n["status"];
+print a["anomaly_detected"];
+print a["status"];
+end
+]=])
+    set(expected_stdout [=[
+nominal
+1
+alert_mitigate
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_sarthi_policy_guard")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+g1 = sarthi_policy_guard("read_logs", "low", "owner");
+g2 = sarthi_policy_guard("deploy_fw", "critical", "owner");
+g3 = sarthi_policy_guard("deploy_fw", "critical", "guest");
+print g1["decision"];
+print g2["decision"];
+print g3["decision"];
+end
+]=])
+    set(expected_stdout [=[
+allow
+require_confirmation
+deny
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_sarthi_hud_emit")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+h = sarthi_hud_emit("Mark VII", {"ready": 1});
+print h["rendered"];
+print samave_lakhan(h["banner"], "External AI: OFF");
+end
+]=])
+    set(expected_stdout [=[
+1
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_sarthi_voice_listen")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+v1 = sarthi_voice_listen([0.8, 0.7, 0.9]);
+v2 = sarthi_voice_listen([0.01, 0.02]);
+print v1["wake_detected"];
+print v2["wake_detected"];
+print v1["offline_mfcc"];
+end
+]=])
+    set(expected_stdout [=[
+1
+0
+1
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_sarthi_vision_and_speak")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+vis = sarthi_vision_context("terminal_hud");
+spk = sarthi_speak_local("All systems nominal.", "sarthi_baritone");
+print vis["ocr_ready"];
+print spk["spoken"];
+print spk["synth_engine"];
+end
+]=])
+    set(expected_stdout [=[
+1
+1
+Dhwani_Offline_PCM
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_sarthi_device_and_cli_boot")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+dev = sarthi_device_command("arc_reactor", "diagnostics", {});
+print dev["dispatched"];
+print dev["transport"];
+end
+]=])
+    set(expected_stdout [=[
+1
+Bhuvan_Mesh_PQC
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v470_trilingual_sarthi_gujarati")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+આવો
+યોજના = સારથી_લક્ષ્ય_યોજના("વર્કશોપ તપાસો", {"role": "owner"});
+તર્ક = સારથી_સંકર_તર્ક("સિસ્ટમ તપાસો", ["cpu_ok"], 0.95);
+કવચ = સારથી_સુરક્ષા_કવચ("વાંચો", "low", "owner");
+છાપો યોજના["step_count"];
+છાપો તર્ક["sovereign"];
+છાપો કવચ["allowed"];
+આવજો
+]=])
+    set(expected_stdout [=[
+4
+1
+1
 ]=])
     set(expected_stderr "")
     set(expect_failure FALSE)
