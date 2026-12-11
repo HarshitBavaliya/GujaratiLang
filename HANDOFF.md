@@ -42,6 +42,29 @@ because versions and workflow status can change.
 
 ---
 
+## Planned Multi-Release Roadmap (`v5.2.0` – `v5.4.0`)
+
+### `v5.2.0` — *Khel-Net, Veg-WASM & Modular C99 Core* (Next Release)
+- **Modular C99 Refactor (Split `src/main.c`):** Break the ~51.7k-line single-file `src/main.c` into clean, zero-dependency C99 compilation units (`src/lexer.c`, `src/parser.c`, `src/vm.c`, `src/game.c`, `src/net.c`, `src/ai.c`, `src/underbash.c`, `src/main.c`, plus internal headers) wired via `CMakeLists.txt` for fast parallel compilation.
+- **Real RFC 6455 WebSockets (`Tarang-WS v2`):** Pure-C99 WebSocket handshake + binary/text frame server/client (`ws_serve`, `ws_send`, `ws_recv`).
+- **Underbash 3D Online Co-op & Persistent Backend:** Multi-route HTTP + WebSocket server in `underbash:serve` (`/api/health`, `/api/auth/*`, `/api/progress/save`, `/api/leaderboard`, `/ws/coop`) + live `P1 Aria` / `P2 Kael` online co-op rooms & `gujarati underbash:studio` arena editor.
+- **True `.gj` → WebAssembly (`.wasm`) Game Compiler:** Compile `.gj` game loops into real `.wasm` bytecode running on HTML5 `<canvas>` + WebAudio.
+- **`Veg-VM v4` Native Built-in Dispatch (`OP_CALL_BUILTIN`):** Fast 60 FPS bytecode frame loops without AST tree-walking overhead.
+- **Linux X11 / macOS Window & Audio Parity + `Khel-AI`:** Dynamic `dlopen("libX11.so")` windowing, `aplay`/`afplay` non-blocking SFX, A* pathfinding (`pathfind_astar`), and textured `Khel-3D` quads.
+- **Starter Kits & Tests:** `--kit=ws-coop`, `--kit=wasm-game`, `v520_*` CTest suites, docs, and VS Code `5.2.0`.
+
+### `v5.3.0` — *Veg-VM v4 Full Coverage, Vidya-IDE v2 & AOT Native Stdlib*
+- **Full `Veg-VM` Coverage:** Dicts, lists, classes, and closures compiled to bytecode with `--vm` as default fast execution path.
+- **`Vidya-IDE v2` (`Vidya-LSP`):** Live autocomplete, signature help, go-to-definition, and real-time diagnostics in VS Code (`editors/vscode/extension.js`).
+- **Upgraded `--aot` Native Compiler:** Transpile full standard library (`canvas`, `physics`, `http`, `pq_https`) into standalone native executables.
+
+### `v5.4.0` — *Satya-GGUF v4, S.A.R.T.H.I. v2 & HPApiClient v2*
+- **Real HuggingFace `.gguf` Inference (`Satya-GGUF v4`):** Load real Llama/Qwen/Gemma `.gguf` weights with KV-cache attention, BPE vocab extraction, and streaming SSE chat (`llm:serve`).
+- **`S.A.R.T.H.I.` Voice + Vision Agent:** Real microphone/VAD capture + desktop automation loops.
+- **`HPApiClient` (`hpapiclient.hp-square.com`) v2:** Native OpenAPI test generation, WebSocket/gRPC/GraphQL live test runner, and encrypted sync.
+
+---
+
 ## Completed in v5.0.0
 
 **Theme:** *Vajra-HTTPS, GJX, Bhasha-Live, Veg-VM v3 & Chalachitra v2* — Post-Quantum End-to-End Encrypted HTTP & Live TLS 1.3 Wire Auditor, `gjx` (`npx`-style Runner), `gjfmt`/`gjtest`/`web:bundle`, Function-Capable `--vm` & `.gjbc`, Audio-Synced 3D Studio & Full `.gguf` Token Generation  
