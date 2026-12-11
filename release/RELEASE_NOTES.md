@@ -1,3 +1,34 @@
+# GujaratiLang v5.1.0: Khel-Jivant & Underbash-Setu — Real 2D/3D Game Engine, Gati v2 Physics, Niyantran v2 ECS, Dhwani-SFX, Khel-Web HTML5 Game Bundler, Khel-3D Software Rasterizer & Underbash 3D Live Runtime Bridge (ખેલ-જીવંત અને અંડરબેશ-સેતુ)
+
+GujaratiLang **v5.1.0** is officially released! Reaching **1,446 Automated Tests (100% Pass Rate)** across 7 phases in 100% pure ANSI C99 with zero external dependencies:
+
+### 1. Khel-Window (ખેલ-બારી) — Real Game Window, Input & 60 FPS Loop
+- Real Win32 `CreateWindowExA` + `StretchDIBits` window presenting `GjCanvas` RGBA framebuffers (plus `{"headless": 1}` CI/testing mode and POSIX ANSI fallback) via `game_window_open`, `game_window_present`, `game_poll_events`, `game_window_close`.
+- Live & replayable input/timing: `input_key_down`, `input_key_pressed`, `input_inject_key`, `input_mouse_state`, `time_delta`, `time_sleep_ms`.
+
+### 2. Khel-2D (ખેલ-૨ડી) — Sprites, Tilemaps, Camera, Text & Particles
+- `canvas_clear`, `sprite_create` (inline ASCII pixel-art grids & hex fills), `sprite_load_bmp` (24/32-bit BMP loader), alpha-blended `canvas_blit` (`flip_x`, `flip_y`, `scale`, `camera`), `tilemap_create`/`tilemap_draw`, `camera_create`/`camera_follow`/`camera_shake`, `particle_emit`/`particle_step`, and built-in 5x7 bitmap font rendering in `canvas_draw_text`.
+
+### 3. Gati v2 & Niyantran v2 — Real Stateful Physics & ECS
+- Stateful rigid-body physics (`physics_world`, `physics_body` supporting `"dynamic"`, `"static"`, and `"platform"` one-way bump-from-below decks, `physics_step`, `physics_body_get`/`physics_body_set`, `physics_collide`) plus real `gati_collide_aabb` overlap.
+- Stateful entity-component tables (`ecs_create`, `ecs_spawn`, `ecs_get`, `ecs_set`, `ecs_find`, `ecs_destroy`).
+
+### 4. Dhwani-SFX & Khel-Web — Procedural Game Audio & HTML5 Canvas Bundler
+- Chiptune/PCM WAV synthesis & async playback (`sfx_play` presets: `jump`, `bump`, `coin`, `hit`, `laser`, `explosion`, `powerup`, `boss_hit`) + multi-track `sfx_mix_wav`.
+- `game_bundle_html` & CLI `gujarati game:bundle` / `web:bundle --game` emit a self-contained HTML5 `<canvas>` + WebAudio + touch D-pad game bundle.
+
+### 5. Khel-3D Software Rasterizer & Chalachitra Sprite-Sheet Bridge
+- Real C99 perspective Z-buffered flat-shaded & wireframe rasterizer (`khel3d_add_mesh`, `khel3d_render_canvas`) and Blender turntable sprite-sheet generator (`blender_export_spritesheet`).
+
+### 6. Game Starter Kits 36–40 & Docs
+- New starter kits: `--kit=game-2d`, `--kit=game-rpg`, `--kit=game-3d`, `--kit=game-multi`, and `--kit=underbash`, plus [docs/GAME_DEV.md](../docs/GAME_DEV.md).
+
+### 7. Underbash-Setu (અંડરબેશ-સેતુ) — Dedicated Tooling for Underbash 3D (`https://underbash.hp-square.com/`)
+- `ub_arena_create` & `ub_export_levels_js` (`960x580` Sky-Kingdom arenas, `iron`/`brass`/`spring` decks, `levels.js` export).
+- `ub_daily_seed` deterministic Daily run mutator & RNG seed, `ub_replay_verify` (Vault `[MODIFIED]` tag + anti-cheat ceiling + `Vajra` HMAC-SHA256 signature), `ub_serve_once` & CLI `gujarati underbash:serve`, and `ub_coop_sync` (`P1 Aria` + `P2 Kael` room-code frame sync).
+
+---
+
 # GujaratiLang v5.0.0: Vajra-HTTPS, GJX, Bhasha-Live, Veg-VM v3, Chalachitra v2 & Satya-GGUF v3 — Post-Quantum HTTPS Proxy & Auditor, Instant `gjx` Runner, Formatter/Tester/HTML5 Web Bundler, VM Functions, 3D Text & Camera Orbit, and Full `.gguf` Generation (વજ્ર-એચટીટીપીએસ અને સાર્વભૌમ પરિસર)
 
 GujaratiLang **v5.0.0** is officially released! This **100-Point Sovereign Flagship Release** spans 6 phases and reaches **1,402 Automated Tests (100% Pass Rate)** in 100% pure ANSI C99 with zero external dependencies:

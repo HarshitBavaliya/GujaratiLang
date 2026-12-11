@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 if(POLICY CMP0091)
     cmake_policy(SET CMP0091 NEW)
 endif()
-project(gujaratilang VERSION 5.0.0 LANGUAGES C)
+project(gujaratilang VERSION 5.1.0 LANGUAGES C)
 
 include(CTest)
 
@@ -1414,7 +1414,51 @@ if(BUILD_TESTING)
             v500_cli_new_web_bundle_run
             v500_pq_handshake_mlkem1024
             v500_pq_audit_wss_scheme
-            v500_gjx_exec_gujarati_modules_index)
+            v500_gjx_exec_gujarati_modules_index
+            v510_window_headless_loop
+            v510_window_present_canvas
+            v510_input_key_and_pressed
+            v510_input_mouse_and_timing
+            v510_trilingual_khel_window_roman
+            v510_trilingual_khel_window_gujarati
+            v510_khel2d_sprite_and_blit
+            v510_khel2d_sprite_load_bmp
+            v510_khel2d_tilemap_and_camera
+            v510_khel2d_particles_and_text
+            v510_trilingual_khel2d_roman
+            v510_trilingual_khel2d_gujarati
+            v510_gati2_gravity_and_floor
+            v510_gati2_platform_bump_below
+            v510_gati2_collide_aabb_circle
+            v510_ecs2_crud_and_find
+            v510_trilingual_gati2_ecs_roman
+            v510_trilingual_gati2_ecs_gujarati
+            v510_sfx_play_presets_and_wav
+            v510_sfx_mix_multitrack
+            v510_game_bundle_html_canvas
+            v510_cli_game_bundle
+            v510_trilingual_sfx_web_roman
+            v510_trilingual_sfx_web_gujarati
+            v510_khel3d_render_canvas_solid
+            v510_khel3d_render_canvas_wireframe
+            v510_blender_spritesheet_script
+            v510_trilingual_khel3d2_roman
+            v510_trilingual_khel3d2_gujarati
+            v510_kit_game_2d_run
+            v510_kit_game_rpg_run
+            v510_kit_game_3d_run
+            v510_kit_game_multi_run
+            v510_cli_kit_game_2d_dry
+            v510_ub_arena_and_levels_export
+            v510_ub_daily_seed_deterministic
+            v510_ub_replay_verify_pure_and_vault
+            v510_ub_replay_reject_tampered
+            v510_ub_serve_once_loopback
+            v510_ub_coop_sync_aria_kael
+            v510_kit_underbash_run
+            v510_cli_underbash_serve_once
+            v510_trilingual_underbash_roman
+            v510_trilingual_underbash_gujarati)
         add_test(
             NAME ${test_case}
             COMMAND "${CMAKE_COMMAND}"

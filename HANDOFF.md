@@ -1,7 +1,7 @@
 # GujaratiLang project handoff
 
 Use this file to resume work on GujaratiLang in a later session or with another
-coding assistant. It summarizes the project state as of **2026-12-06 (v5.0.0 built & verified locally)**.
+coding assistant. It summarizes the project state as of **2026-12-11 (v5.1.0 built & verified locally)**.
 Recheck `git status`, `CMakeLists.txt`, and Marketplace status before acting
 because versions and workflow status can change.
 
@@ -10,20 +10,35 @@ because versions and workflow status can change.
 - **Repository:** <https://github.com/HarshitBavaliya/GujaratiLang>
 - **Default branch:** `main`
 - **Local workspace:** `D:\gujaratilang`
-- **Core architecture:** Single-compilation-unit pure ANSI C99 interpreter, AOT compiler, WebAssembly emitter, and multi-domain runtime in [src/main.c](file:///D:/gujaratilang/src/main.c) (~49.2k lines, zero external C dependencies).
+- **Core architecture:** Single-compilation-unit pure ANSI C99 interpreter, AOT compiler, WebAssembly emitter, and multi-domain runtime in [src/main.c](file:///D:/gujaratilang/src/main.c) (~51.7k lines, zero external C dependencies).
 - **Trilingual parity:** Programs (`.gj`) support **Native Gujarati Unicode** (`આવો`, `છાપો`, `જો`, `કાર્ય`), **Romanized Gujarati** (`aavo`, `chhapo`, `jo`, `kary`), and **English** (`start`, `print`, `if`, `function`) keywords interchangeably.
 
 ---
 
-## Current state (v5.0.0 built & verified locally)
+## Current state (v5.1.0 built & verified locally)
 
-- **Build version:** `5.0.0` in [CMakeLists.txt](file:///D:/gujaratilang/CMakeLists.txt#L5) and [src/main.c](file:///D:/gujaratilang/src/main.c), with **1,402 CTest cases** (`1,390` unit/feature + `12` example tests).
-- **VS Code extension:** Updated to `v5.0.0` ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js`, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`) and packaged locally as `editors/vscode/gujarati-5.0.0.vsix`.
-- **Website & docs:** Updated [website/index.html](file:///D:/gujaratilang/website/index.html), [website/history.html](file:///D:/gujaratilang/website/history.html), [website/docs.html](file:///D:/gujaratilang/website/docs.html), [docs/GETTING_STARTED.md](file:///D:/gujaratilang/docs/GETTING_STARTED.md), [docs/LANGUAGE_REFERENCE.md](file:///D:/gujaratilang/docs/LANGUAGE_REFERENCE.md), [docs/CHALACHITRA_BLENDER.md](file:///D:/gujaratilang/docs/CHALACHITRA_BLENDER.md), [README.md](file:///D:/gujaratilang/README.md), and [release/RELEASE_NOTES.md](file:///D:/gujaratilang/release/RELEASE_NOTES.md) for `v5.0.0`.
+- **Build version:** `5.1.0` in [CMakeLists.txt](file:///D:/gujaratilang/CMakeLists.txt#L5) and [src/main.c](file:///D:/gujaratilang/src/main.c), with **1,446 CTest cases** (`1,434` unit/feature + `12` example tests).
+- **VS Code extension:** Updated to `v5.1.0` ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js`, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`).
+- **Website & docs:** Added [docs/GAME_DEV.md](file:///D:/gujaratilang/docs/GAME_DEV.md) and updated [docs/GETTING_STARTED.md](file:///D:/gujaratilang/docs/GETTING_STARTED.md), [README.md](file:///D:/gujaratilang/README.md), and [release/RELEASE_NOTES.md](file:///D:/gujaratilang/release/RELEASE_NOTES.md) for `v5.1.0`.
   ```powershell
   code --install-extension HarshitBavaliya.gujarati
   ```
-- **Website & docs:** Official portal & playground at <https://gujaratilang.hp-square.com/>; developer docs in [docs/](file:///D:/gujaratilang/docs) (`GETTING_STARTED.md`, `LANGUAGE_REFERENCE.md`, `ARCHITECTURE.md`, `DEVELOPER_GUIDE.md`, `LOCAL_LLM_RAG.md`, `SARTHI_JARVIS.md`, `VEGA_DOOT_HPAPICLIENT.md`, `CHALACHITRA_BLENDER.md`, `TEMPLATES_WEB.md`, `TEMPLATES_DESKTOP.md`, `TEMPLATES_ANDROID.md`, `tutorial.md`).
+- **Website & docs:** Official portal & playground at <https://gujaratilang.hp-square.com/>; developer docs in [docs/](file:///D:/gujaratilang/docs) (`GETTING_STARTED.md`, `GAME_DEV.md`, `LANGUAGE_REFERENCE.md`, `ARCHITECTURE.md`, `DEVELOPER_GUIDE.md`, `LOCAL_LLM_RAG.md`, `SARTHI_JARVIS.md`, `VEGA_DOOT_HPAPICLIENT.md`, `CHALACHITRA_BLENDER.md`, `TEMPLATES_WEB.md`, `TEMPLATES_DESKTOP.md`, `TEMPLATES_ANDROID.md`, `tutorial.md`).
+
+---
+
+## Completed in v5.1.0
+
+**Theme:** *Khel-Jivant & Underbash-Setu* — Playable 2D/3D Game Engine, Real `Gati v2` Physics & `Niyantran v2` ECS, `Dhwani-SFX`, `Khel-Web` HTML5 Game Bundler, `Khel-3D` Software Rasterizer & Dedicated Underbash 3D Runtime Bridge  
+**Scope:** 7-Phase Game Development Release | **Test Suite Size:** 1,446 Automated Tests (`44` new `v510_*` suites)
+
+- **Phase 1 — `Khel-Window` (Real Window, Input & 60 FPS Loop):** Win32 `CreateWindowExA` + `StretchDIBits` RGBA frame presentation (`GjCanvas`) + headless CI fallback via `game_window_open`, `game_window_present`, `game_poll_events`, `game_window_close`, `input_key_down`, `input_key_pressed`, `input_inject_key`, `input_mouse_state`, `time_delta`, `time_sleep_ms`.
+- **Phase 2 — `Khel-2D` (Sprites, Tilemaps, Camera, Text & Particles):** `canvas_clear`, `sprite_create` (pixel-art grids & hex), `sprite_load_bmp`, alpha-blended `canvas_blit` (`flip_x`, `flip_y`, `scale`, `camera`), `tilemap_create`/`tilemap_draw`, `camera_create`/`camera_follow`/`camera_shake`, `particle_emit`/`particle_step`, and 5x7 bitmap font rendering in `canvas_draw_text`.
+- **Phase 3 — `Gati v2` & `Niyantran v2` (Real Stateful Physics & ECS):** Symplectic Euler 2D physics (`physics_world`, `physics_body` with `"dynamic"`, `"static"`, and `"platform"` one-way bump-from-below decks, `physics_step`, `physics_body_get`, `physics_body_set`, `physics_collide`, real `gati_collide_aabb`) and real entity-component tables (`ecs_create`, `ecs_spawn`, `ecs_get`, `ecs_set`, `ecs_find`, `ecs_destroy`).
+- **Phase 4 — `Dhwani-SFX` & `Khel-Web` (Game Audio & HTML5 Bundler):** Procedural chiptune/PCM WAV presets & Win32 async playback (`sfx_play`, `sfx_mix_wav`) plus playable HTML5 `<canvas>` + WebAudio + touch D-pad bundler (`game_bundle_html`, CLI `game:bundle` & `web:bundle --game`).
+- **Phase 5 — `Khel-3D` Software Rasterizer & `Chalachitra` Sprite-Sheet Bridge:** Perspective Z-buffered flat-shaded/wireframe triangle rasterizer (`khel3d_add_mesh`, `khel3d_render_canvas`) and Blender turntable sprite-sheet script generator (`blender_export_spritesheet`).
+- **Phase 6 — Game Starter Kits 36–40, Docs & VS Code:** `--kit=game-2d`, `--kit=game-rpg`, `--kit=game-3d`, `--kit=game-multi`, `--kit=underbash`, [docs/GAME_DEV.md](file:///D:/gujaratilang/docs/GAME_DEV.md), and VS Code `5.1.0` grammar/snippets.
+- **Phase 7 — `Underbash-Setu` (Underbash 3D Engine & Live Runtime Bridge for <https://underbash.hp-square.com/>):** `ub_arena_create`, `ub_export_levels_js` (`960x580` `levels.js` exporter), `ub_daily_seed`, `ub_replay_verify` (Vault `[MODIFIED]` tag + anti-cheat ceiling + `Vajra` HMAC-SHA256 signature), `ub_serve_once` & CLI `gujarati underbash:serve`, and `ub_coop_sync` (`P1 Aria` + `P2 Kael` room-code frame sync).
 
 ---
 
@@ -132,7 +147,7 @@ ctest --test-dir build --build-config Release --output-on-failure
 ```
 
 On Linux/macOS, run the built interpreter as `./build/gujarati ./examples/string_utils.gj`.
-The current `v5.0.0` test suite has **1,402 test cases** (`1,390` unit/feature + `12` example tests).
+The current `v5.1.0` test suite has **1,446 test cases** (`1,434` unit/feature + `12` example tests).
 
 ---
 

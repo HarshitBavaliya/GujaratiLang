@@ -3224,5 +3224,33 @@
       "print(\"Generated tokens: \" + lakhan(gen[\"generated_count\"]) + \" | \" + gen[\"text\"]);"
     ],
     "description": "Generate multi-token autoregressive sequences from a GGUF v3 binary model."
+  },
+  "Khel-Jivant 2D Game Loop (v5.1.0)": {
+    "prefix": [
+      "khel_2d",
+      "game_loop"
+    ],
+    "body": [
+      "win = game_window_open(\"${1:My Game}\", ${2:640}, ${3:360}, {});",
+      "cv = canvas_create(${2:640}, ${3:360});",
+      "pw = physics_world(0, 980);",
+      "hero = physics_body(pw, {\"x\": 100, \"y\": 40, \"w\": 24, \"h\": 24, \"kind\": \"dynamic\"});",
+      "canvas_clear(cv, \"#0f172a\");",
+      "game_window_present(win, cv);",
+      "game_window_close(win);"
+    ],
+    "description": "Create a Khel-Window + Gati v2 2D game loop in GujaratiLang v5.1.0."
+  },
+  "Underbash-Setu Arena & Levels Export (v5.1.0)": {
+    "prefix": [
+      "underbash_arena",
+      "ub_arena"
+    ],
+    "body": [
+      "ar = ub_arena_create(\"${1:sky_fortress}\", \"${2:Sky Fortress}\", {\"gravity\": 1350, \"friction\": 0.83, \"wind\": 45});",
+      "ex = ub_export_levels_js([ar], \"${3:levels.js}\");",
+      "print(\"Exported arenas: \" + lakhan(ex[\"arena_count\"]));"
+    ],
+    "description": "Author a custom Underbash 3D Sky-Kingdom arena and export levels.js."
   }
 }

@@ -1,8 +1,8 @@
 {
   "name": "gujarati",
   "displayName": "GujaratiLang",
-  "description": "Syntax highlighting, autocomplete snippets, and language tooling for GujaratiLang source files (v5.0.0 Vajra-HTTPS & Sovereign Ecosystem — Post-Quantum X25519+ML-KEM TLS Proxy, gjx/Kosh v2, gjfmt/gjtest/web:bundle, Veg-VM v3 Calls, Chalachitra v2 3D Studio & Satya-GGUF v3).",
-  "version": "5.0.0",
+  "description": "Syntax highlighting, autocomplete snippets, and language tooling for GujaratiLang source files (v5.1.0 Khel-Jivant Game Engine & Underbash-Setu — Khel-Window, Khel-2D, Gati v2, Niyantran v2, Dhwani-SFX, Khel-Web, Khel-3D & Underbash 3D Bridge).",
+  "version": "5.1.0",
   "main": "./extension.js",
   "activationEvents": [
     "onLanguage:gujarati"

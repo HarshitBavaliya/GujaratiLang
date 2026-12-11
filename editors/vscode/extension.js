@@ -1,4 +1,4 @@
-// Zero-dependency VS Code extension host for GujaratiLang (v5.0.0 Vidya-IDE)
+// Zero-dependency VS Code extension host for GujaratiLang (v5.1.0 Vidya-IDE)
 const vscode = require("vscode");
 const { spawn } = require("child_process");
 

@@ -3189,7 +3189,7 @@ p = platform_nam();
 chhapo (p == "windows" || p == "linux" || p == "macos");
 aavjo
 ]=])
-    set(expected_stdout "5.0.0\n1\n")
+    set(expected_stdout "5.1.0\n1\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "builtin_env")
@@ -3604,7 +3604,7 @@ chhapo 1;
 aavjo
 ]=])
     set(program_arguments "-v")
-    set(expected_stdout "5.0.0\n")
+    set(expected_stdout "5.1.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v120_url_and_static_web")
@@ -3963,7 +3963,7 @@ tr = debug_trace(0);
 chhapo tr;
 aavjo
 ]=])
-    set(expected_stdout "5.0.0\n1\n0\n")
+    set(expected_stdout "5.1.0\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
@@ -3987,7 +3987,7 @@ elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
 છાપો મેમ["version"];
 આવજો
 ]=])
-    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n5.0.0\n")
+    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n5.1.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -4907,7 +4907,7 @@ ver = bhasha_avrutti();
 print ver;
 end
 ]=])
-    set(expected_stdout "5.0.0\n1\n1\n5.0.0\n")
+    set(expected_stdout "5.1.0\n1\n1\n5.1.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
@@ -4955,7 +4955,7 @@ elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
 છાપો ખોટું_મૂલ્ય;
 આવજો
 ]=])
-    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n5.0.0\n1\n1\n0\n")
+    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n5.1.0\n1\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5212,7 +5212,7 @@ connected
 હર્ષિત
 ખાતા
 નમસ્તે, ગુજરાતી!
-5.0.0
+5.1.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5354,7 +5354,7 @@ Android
 હર્ષિત
 નમસ્તે ભારત
 દબાવો
-5.0.0
+5.1.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5453,7 +5453,7 @@ elseif(TEST_CASE STREQUAL "v230_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n5.0.0\n")
+    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n5.1.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5563,7 +5563,7 @@ elseif(TEST_CASE STREQUAL "v240_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n5.0.0\n")
+    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n5.1.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5578,7 +5578,7 @@ end
 ]=])
     set(expected_stdout "1
 1
-5.0.0
+5.1.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5828,7 +5828,7 @@ elseif(TEST_CASE STREQUAL "v250_gujarati_syntax")
 મોકલેલ
 1
 ગુપ્ત_૧૨૩
-5.0.0
+5.1.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -8015,7 +8015,7 @@ print 1;
 end
 ]=])
     set(program_arguments "--version")
-    set(expected_stdout [=[5.0.0
+    set(expected_stdout [=[5.1.0
 ]=])
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -18677,7 +18677,7 @@ elseif(TEST_CASE STREQUAL "v490_cli_help_v490")
     set(source "start\nend\n")
     set(program_arguments "--help")
     set(expected_stdout [=[
-GujaratiLang v5.0.0 — The Sovereign Gujarati Programming Language
+GujaratiLang v5.1.0 — The Sovereign Gujarati Programming Language
 Usage:
   gujarati <file.gj|file.gjbc>             Run a GujaratiLang program or .gjbc bytecode
   gujarati --vm <file.gj>                  Run via Veg-VM v3 bytecode engine
@@ -18688,6 +18688,7 @@ Usage:
 Tooling & Subcommands:
   gujarati compile:bc / vm:bench / vm:disasm  Veg-VM bytecode compiler, bench & disasm
   gujarati fmt / test / web:bundle         Formatter, unit runner & HTML web bundler
+  gujarati game:bundle / underbash:serve   Khel-Web HTML5 game & Underbash 3D runtime
   gujarati sarthi:hud [--listen]           Jivant-Sarthi live Web HUD & assistant
   gujarati gguf:run <model.gguf>           Satya-GGUF binary forward pass runner
   gujarati api:bridge / api:mock [--listen]  Vega-Doot HPApiClient live TCP relays
@@ -18698,7 +18699,7 @@ Tooling & Subcommands:
   gujarati lsp [--check]                   Start Vidya-LSP JSON-RPC language server
   gujarati pkg:init / pkg:add / pkg:verify Kosh-Prabandhak package manager
   gujarati llm:infer / llm:finetune / llm:serve [--listen]  Local LLM inference & server
-  gujarati new <name> [--kit=<kit>]        Scaffold starter kit (pq-api, gjx-cli, blender-logo, web-bundle)
+  gujarati new <name> [--kit=<kit>]        Scaffold starter kit (game-2d, game-rpg, game-3d, underbash)
   gujarati docs [topic]                    Display built-in language documentation
 ]=])
     set(expected_stderr "")
@@ -20698,6 +20699,574 @@ print r["source"];
 end
 ]=])
     set(expected_stdout "idx_entry\n1\nlocal_module\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_window_headless_loop")
+    set(source [=[start
+w = game_window_open("KhelTest", 320, 240, {"headless": 1});
+ev1 = game_poll_events(w);
+c = canvas_create(320, 240);
+p1 = game_window_present(w, c);
+p2 = game_window_present(w, c);
+cl = game_window_close(w);
+print w["width"];
+print w["headless"];
+print ev1["open"];
+print p1["presented"];
+print p2["frame"];
+print cl;
+end]=])
+    set(expected_stdout "320\n1\n1\n1\n2\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_window_present_canvas")
+    set(source [=[start
+w = game_window_open("CanvasFrame", 160, 120, {"headless": 1});
+cv = canvas_create(160, 120);
+canvas_fill_color(cv, "#102030");
+canvas_draw_rect(cv, 10, 10, 40, 40);
+pr = game_window_present(w, cv);
+print pr["width"];
+print pr["height"];
+print (pr["fps"] > 0);
+game_window_close(w);
+end]=])
+    set(expected_stdout "160\n120\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_input_key_and_pressed")
+    set(source [=[start
+w = game_window_open("InputTest", 200, 150, {"headless": 1});
+input_inject_key("SPACE", 1);
+d1 = input_key_down("SPACE");
+p1 = input_key_pressed("SPACE");
+game_poll_events(w);
+d2 = input_key_down("SPACE");
+p2 = input_key_pressed("SPACE");
+input_inject_key("SPACE", 0);
+game_poll_events(w);
+d3 = input_key_down("SPACE");
+print d1;
+print p1;
+print d2;
+print p2;
+print d3;
+game_window_close(w);
+end]=])
+    set(expected_stdout "1\n1\n1\n0\n0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_input_mouse_and_timing")
+    set(source [=[start
+d1 = time_delta();
+time_sleep_ms(20);
+d2 = time_delta();
+ms = input_mouse_state();
+print (d2 > 0);
+print ms["x"];
+print ms["left"];
+end]=])
+    set(expected_stdout "1\n0\n0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_trilingual_khel_window_roman")
+    set(source [=[aavo
+w = khel_bari_kholo("RomanKhel", 320, 200, {"headless": 1});
+cv = canvas_create(320, 200);
+khel_key_moklo("W", 1);
+chhapo khel_key_dabayeli("W");
+p = khel_pardo_batavo(w, cv);
+chhapo p["presented"];
+khel_key_moklo("W", 0);
+khel_bari_bandh(w);
+aavjo]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_trilingual_khel_window_gujarati")
+    set(source [=[આવો
+બારી = ખેલ_બારી_ખોલો("ગુજરાતી_ખેલ", 320, 200, {"headless": 1});
+ચિત્ર = canvas_create(320, 200);
+ખેલ_કી_મોકલો("LEFT", 1);
+છાપો ખેલ_કી_દબાયેલી("LEFT");
+પડદો = ખેલ_પડદો_બતાવો(બારી, ચિત્ર);
+છાપો પડદો["presented"];
+ખેલ_કી_મોકલો("LEFT", 0);
+ખેલ_બારી_બંધ(બારી);
+આવજો]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_khel2d_sprite_and_blit")
+    set(source [=[start
+cv = canvas_create(64, 64);
+canvas_clear(cv, "#0b1220");
+sp = sprite_create(0, 0, [".##.", "####", ".##."], {".": "#00000000", "#": "#ffaa00ff"});
+px = canvas_blit(cv, sp, 10, 12, {"flip_x": 1, "scale": 2});
+print sp["width"];
+print sp["height"];
+print px;
+end]=])
+    set(expected_stdout "4\n3\n8\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_khel2d_sprite_load_bmp")
+    set(source [=[start
+cv = canvas_create(32, 24);
+canvas_clear(cv, "#336699");
+canvas_save_bmp(cv, "v51_sp_test.bmp");
+sp = sprite_load_bmp("v51_sp_test.bmp");
+print sp["loaded"];
+print sp["width"];
+print sp["height"];
+end]=])
+    set(expected_stdout "1\n32\n24\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_khel2d_tilemap_and_camera")
+    set(source [=[start
+cv = canvas_create(128, 96);
+tm = tilemap_create(16, 16, ["########", "#......#", "########"], {"#": "#885522"});
+cam = camera_create(0, 0, 128, 96);
+f = camera_follow(cam, 80, 30, 320, 240);
+camera_shake(cam, 4, 0.2);
+drawn = tilemap_draw(cv, tm, cam);
+print tm["cols"];
+print tm["rows"];
+print (f["x"] > 0);
+print (drawn > 0);
+end]=])
+    set(expected_stdout "8\n3\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_khel2d_particles_and_text")
+    set(source [=[start
+cv = canvas_create(160, 120);
+canvas_clear(cv, "#000000");
+canvas_fill_color(cv, "#00ff88");
+canvas_draw_text(cv, "SCORE:100", 8, 8, 12);
+em = particle_emit(80, 60, 15, {"speed": 90, "life": 0.5, "color": "#ffcc00"});
+alive1 = particle_step(cv, 0.1, null);
+alive2 = particle_step(cv, 0.5, null);
+print em;
+print alive1;
+print alive2;
+end]=])
+    set(expected_stdout "15\n15\n0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_trilingual_khel2d_roman")
+    set(source [=[aavo
+cv = canvas_create(64, 64);
+kenvas_saf_karo(cv, "#112233");
+sp = chitra_patra_banavo(4, 4, "#ff0000");
+chhapo kenvas_chhap_chitra(cv, sp, 4, 4, {});
+aavjo]=])
+    set(expected_stdout "16\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_trilingual_khel2d_gujarati")
+    set(source [=[આવો
+ચિત્ર = canvas_create(64, 64);
+કેનવાસ_સાફ_કરો(ચિત્ર, "#112233");
+પાત્ર = ચિત્ર_પાત્ર_બનાવો(4, 4, "#00ff00");
+છાપો કેનવાસ_છાપ_ચિત્ર(ચિત્ર, પાત્ર, 2, 2, {});
+આવજો]=])
+    set(expected_stdout "16\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_gati2_gravity_and_floor")
+    set(source [=[start
+w = physics_world(0, 1000);
+floor = physics_body(w, {"x": 0, "y": 100, "w": 400, "h": 20, "kind": "static"});
+hero = physics_body(w, {"x": 50, "y": 40, "w": 24, "h": 32, "kind": "dynamic"});
+i = 0;
+while (i < 20) {
+    physics_step(w, 0.02);
+    i = i + 1;
+}
+hb = physics_body_get(w, hero);
+print hb["grounded"];
+print (hb["y"] == 68);
+end]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_gati2_platform_bump_below")
+    set(source [=[start
+w = physics_world(0, 0);
+deck = physics_body(w, {"x": 100, "y": 200, "w": 120, "h": 20, "kind": "platform", "tag": "brass"});
+hero = physics_body(w, {"x": 140, "y": 222, "w": 24, "h": 32, "vy": -300, "kind": "dynamic"});
+st = physics_step(w, 0.02);
+hb = physics_body_get(w, hero);
+print lambai(st["bumped_ids"]);
+print st["bumped_ids"][0];
+print hb["y"];
+end]=])
+    set(expected_stdout "1\n0\n220\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_gati2_collide_aabb_circle")
+    set(source [=[start
+print physics_collide({"x": 0, "y": 0, "w": 20, "h": 20}, {"x": 15, "y": 15, "w": 20, "h": 20});
+print physics_collide({"x": 0, "y": 0, "w": 10, "h": 10}, {"x": 50, "y": 50, "w": 10, "h": 10});
+print physics_collide({"x": 0, "y": 0, "r": 10}, {"x": 15, "y": 0, "r": 10});
+print physics_collide({"x": 0, "y": 0, "r": 5}, {"x": 30, "y": 0, "r": 5});
+print gati_collide_aabb({"min": [0,0,0], "max": [1,1,1]}, {"min": [5,5,5], "max": [6,6,6]});
+end]=])
+    set(expected_stdout "1\n0\n1\n0\n0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_ecs2_crud_and_find")
+    set(source [=[start
+ew = ecs_create();
+e1 = ecs_spawn(ew, {"name": "Aria", "hp": 3, "hero": 1});
+e2 = ecs_spawn(ew, {"name": "Bird", "hp": 1, "enemy": 1});
+ecs_set(ew, e1, {"hp": 4});
+g1 = ecs_get(ew, e1);
+heroes = ecs_find(ew, ["hero", "hp"]);
+ecs_destroy(ew, e2);
+all_alive = ecs_find(ew, ["hp"]);
+print g1["hp"];
+print lambai(heroes);
+print heroes[0];
+print lambai(all_alive);
+end]=])
+    set(expected_stdout "4\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_trilingual_gati2_ecs_roman")
+    set(source [=[aavo
+pw = gati2_vishva(0, 500);
+b = gati2_vastu(pw, {"x": 10, "y": 10, "w": 10, "h": 10});
+gati2_chalavo(pw, 0.016);
+ew = niyantran_vishva();
+e = niyantran_janma(ew, {"hp": 5});
+chhapo niyantran_lo(ew, e)["hp"];
+aavjo]=])
+    set(expected_stdout "5\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_trilingual_gati2_ecs_gujarati")
+    set(source [=[આવો
+જગત = ગતિ૨_વિશ્વ(0, 500);
+વસ્તુ = ગતિ૨_વસ્તુ(જગત, {"x": 10, "y": 10, "w": 10, "h": 10});
+ગતિ૨_ચલાવો(જગત, 0.016);
+નિયમ = નિયંત્રણ_વિશ્વ();
+પાત્ર = નિયંત્રણ_જન્મ(નિયમ, {"hp": 7});
+છાપો નિયંત્રણ_લો(નિયમ, પાત્ર)["hp"];
+આવજો]=])
+    set(expected_stdout "7\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_sfx_play_presets_and_wav")
+    set(source [=[start
+s1 = sfx_play("jump", "v51_jump.wav");
+s2 = sfx_play("explosion", "");
+print s1["preset"];
+print s1["wav_written"];
+print (s1["wav_bytes"] > 1000);
+print s2["preset"];
+print (s2["freq_start"] > s2["freq_end"]);
+end]=])
+    set(expected_stdout "jump\n1\n1\nexplosion\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_sfx_mix_multitrack")
+    set(source [=[start
+m = sfx_mix_wav([
+    {"preset": "coin", "at_ms": 0},
+    {"preset": "jump", "at_ms": 120},
+    {"preset": "powerup", "at_ms": 250}
+], "v51_mix.wav");
+print m["mixed_events"];
+print m["written"];
+print (m["wav_bytes"] > 2000);
+end]=])
+    set(expected_stdout "3\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_game_bundle_html_canvas")
+    set(source [=[start
+b = game_bundle_html("start\ncv = canvas_create(320, 200);\ncanvas_clear(cv, \"#112233\");\nend\n", "v51_game.html", "SkyJump");
+print b["bundled"];
+print b["game_runtime"];
+print (b["bytes"] > 1500);
+end]=])
+    set(expected_stdout "1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_cli_game_bundle")
+    file(WRITE "${TEST_BINARY_DIR}/v51_cli_game.gj" "start\ncv = canvas_create(320, 180);\ncanvas_clear(cv, \"#000000\");\nend\n")
+    set(source [=[start
+end]=])
+    set(program_arguments "game:bundle" "${TEST_BINARY_DIR}/v51_cli_game.gj" "${TEST_BINARY_DIR}/v51_cli_game.html" "CLI Arcade")
+    set(expected_stdout "[Khel-Web Game Bundle v5.1.0] ${TEST_BINARY_DIR}/v51_cli_game.gj -> ${TEST_BINARY_DIR}/v51_cli_game.html (ready)\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_trilingual_sfx_web_roman")
+    set(source [=[aavo
+s = dhwani_sfx_vagado("coin", "");
+b = khel_web_bundle("aavo\nchhapo 1;\naavjo\n", "v51_rom.html", "RomGame");
+chhapo s["preset"];
+chhapo b["game_runtime"];
+aavjo]=])
+    set(expected_stdout "coin\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_trilingual_sfx_web_gujarati")
+    set(source [=[આવો
+અવાજ = ધ્વનિ_અસર_વગાડો("powerup", "");
+વેબ = ખેલ_વેબ_બંડલ("આવો\nછાપો 1;\nઆવજો\n", "v51_gu.html", "GuGame");
+છાપો અવાજ["preset"];
+છાપો વેબ["game_runtime"];
+આવજો]=])
+    set(expected_stdout "powerup\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_khel3d_render_canvas_solid")
+    set(source [=[start
+sc = khel3d_scene_create("CubeArena");
+khel3d_add_mesh(sc, "cube", {"pos": [0, 0, 0], "rot": [15, 35, 0], "color": "#ffaa00"});
+khel3d_add_mesh(sc, "pyramid", {"pos": [2, 0, 1], "color": "#38bdf8"});
+cv = canvas_create(160, 120);
+canvas_clear(cv, "#0b1220");
+res = khel3d_render_canvas(sc, cv, {"eye": [0, 2, -5], "target": [0, 0, 0], "fov": 60});
+canvas_save_bmp(cv, "v51_3d_cube.bmp");
+print res["triangles_drawn"];
+print (res["pixels_shaded"] > 100);
+print (res["vertices_projected"] == 13);
+end]=])
+    set(expected_stdout "18\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_khel3d_render_canvas_wireframe")
+    set(source [=[start
+sc = khel3d_scene_create("WireArena");
+khel3d_add_mesh(sc, "cube", {"pos": [0, 0, 0], "color": "#00ff88"});
+cv = canvas_create(120, 90);
+res = khel3d_render_canvas(sc, cv, {"eye": [0, 1, -4], "wireframe": 1});
+print res["triangles_drawn"];
+print (res["pixels_shaded"] > 0);
+end]=])
+    set(expected_stdout "12\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_blender_spritesheet_script")
+    set(source [=[start
+sc = blender_scene_create("HeroSheet", 24, 8, 128, 128);
+sp = blender_export_spritesheet(sc, "AriaHero", "aria_frames", 8);
+print sp["frames"];
+print sp["object"];
+print (sp["out_dir"] == "aria_frames");
+end]=])
+    set(expected_stdout "8\nAriaHero\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_trilingual_khel3d2_roman")
+    set(source [=[aavo
+sc = khel3d_drashya_banavo("Rom3D");
+khel3d_mesh_umero(sc, "cube", {"color": "#ffffff"});
+cv = canvas_create(80, 60);
+r = khel3d_kenvas_doro(sc, cv, {});
+chhapo r["triangles_drawn"];
+aavjo]=])
+    set(expected_stdout "12\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_trilingual_khel3d2_gujarati")
+    set(source [=[આવો
+દ્રશ્ય = ખેલ૩ડી_દ્રશ્ય_બનાવો("Gu3D");
+ખેલ૩ડી_મેશ_ઉમેરો(દ્રશ્ય, "pyramid", {"color": "#ffcc00"});
+ચિત્ર = canvas_create(80, 60);
+પરિણામ = ખેલ૩ડી_કેનવાસ_દોરો(દ્રશ્ય, ચિત્ર, {});
+છાપો પરિણામ["triangles_drawn"];
+આવજો]=])
+    set(expected_stdout "6\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_cli_kit_game_2d_dry")
+    set(source [=[start
+end]=])
+    set(program_arguments "kit:game-2d" "v51_dry_g2d" "--dry-run")
+    set(expected_stdout "[GujaratiLang Starter Kit 36] Scaffolding 'Khel-Jivant 2D Platformer & Arcade Kit' into './v51_dry_g2d'...\n  ✓ Created main.gj (Khel-Window + Gati v2 Physics + Dhwani-SFX + HTML5 Bundle)\n  ✓ Run with: gujarati ./v51_dry_g2d/main.gj\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_kit_game_2d_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:game-2d" "${TEST_BINARY_DIR}/v51_kit_g2d" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v51_kit_g2d/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[Khel-2D] Grounded: 1 | SFX: jump\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_kit_game_rpg_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:game-rpg" "${TEST_BINARY_DIR}/v51_kit_rpg" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v51_kit_rpg/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[Khel-RPG] Hero HP: 10 | Map: 10x5\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_kit_game_3d_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:game-3d" "${TEST_BINARY_DIR}/v51_kit_g3d" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v51_kit_g3d/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[Khel-3D] Tris: 18 | Shaded: 1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_kit_game_multi_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:game-multi" "${TEST_BINARY_DIR}/v51_kit_multi" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v51_kit_multi/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[Khel-Multi] Synced players: 2\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_ub_arena_and_levels_export")
+    set(source [=[start
+ar = ub_arena_create("sky_forge", "Sky Forge", {"gravity": 1320, "friction": 0.85, "wind": 30});
+ex = ub_export_levels_js([ar], "v51_ub_levels.js");
+print ar["width"];
+print ar["height"];
+print ex["exported"];
+print ex["arena_count"];
+print (ex["bytes"] > 200);
+end]=])
+    set(expected_stdout "960\n580\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_ub_daily_seed_deterministic")
+    set(source [=[start
+s1 = ub_daily_seed("2026-12-11");
+s2 = ub_daily_seed("2026-12-11");
+print (s1["seed"] == s2["seed"]);
+print (s1["daily_arena"] >= 1);
+print (s1["daily_arena"] <= 16);
+end]=])
+    set(expected_stdout "1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_ub_replay_verify_pure_and_vault")
+    set(source [=[start
+r1 = ub_replay_verify({"score": 2400, "wave": 5, "kills": 12, "bird_stomps": 3, "max_combo": 2});
+r2 = ub_replay_verify({"score": 3000, "wave": 6, "kills": 15, "vault_codes": ["SOLARFLARE"]});
+print r1["valid"];
+print r1["tag"];
+print r2["valid"];
+print r2["modified"];
+print r2["tag"];
+print (lambai(r1["signature"]) == 64);
+end]=])
+    set(expected_stdout "1\n[PURE]\n1\n1\n[MODIFIED]\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_ub_replay_reject_tampered")
+    set(source [=[start
+bad1 = ub_replay_verify({"score": 999999, "wave": 2, "kills": 3});
+bad2 = ub_replay_verify({"score": 500, "wave": 2, "kills": 5, "vault_codes": ["AEGISCORE", "AEGISCORE"]});
+print bad1["valid"];
+print bad2["valid"];
+print bad2["vault_valid"];
+end]=])
+    set(expected_stdout "0\n0\n0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_ub_serve_once_loopback")
+    set(source [=[start
+sv = ub_serve_once(0, {"timeout_ms": 15});
+print sv["listening"];
+print (sv["port"] > 0);
+end]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_ub_coop_sync_aria_kael")
+    set(source [=[start
+ub_coop_sync("SKY-99", {"player": 1, "x": 180, "y": 500, "hp": 3});
+st = ub_coop_sync("SKY-99", {"player": 2, "x": 760, "y": 420, "hp": 2});
+print st["room"];
+print st["tick"];
+print st["p1_x"];
+print st["p2_x"];
+print st["p2_hp"];
+end]=])
+    set(expected_stdout "SKY-99\n2\n180\n760\n2\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_kit_underbash_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:underbash" "${TEST_BINARY_DIR}/v51_kit_ub" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v51_kit_ub/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[Underbash-Setu] Arena: Sky Fortress | Seed: 1511348084 | Exported: 1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_cli_underbash_serve_once")
+    set(source [=[start
+end]=])
+    set(program_arguments "underbash:serve" "4911" "--once")
+    set(expected_stdout "[Underbash-Setu v5.1.0] Arcade Runtime -> http://127.0.0.1:4911 (/api/health)\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_trilingual_underbash_roman")
+    set(source [=[aavo
+ar = underbash_akhaado_banavo("cloud_deck", "Cloud Deck", {"wind": 20});
+sd = underbash_daini_beej("2026-12-11");
+chhapo ar["width"];
+chhapo (sd["seed"] > 0);
+aavjo]=])
+    set(expected_stdout "960\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v510_trilingual_underbash_gujarati")
+    set(source [=[આવો
+અખાડો = અંડરબેશ_અખાડો_બનાવો("મેઘ_અખાડો", "મેઘ અખાડો", {"gravity": 1300});
+બીજ = અંડરબેશ_દૈનિક_બીજ("2026-12-11");
+છાપો અખાડો["height"];
+છાપો (બીજ["seed"] > 0);
+આવજો]=])
+    set(expected_stdout "580\n1\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 

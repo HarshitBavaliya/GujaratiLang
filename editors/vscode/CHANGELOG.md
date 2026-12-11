@@ -1,3 +1,16 @@
+## [5.1.0] - 2026-12-11
+
+### Major Release — Synchronized with GujaratiLang v5.1.0 (Khel-Jivant Game Engine & Underbash-Setu)
+Adds trilingual syntax highlighting and starter snippets across all **7 phases** (1,446 tests):
+
+- **Khel-Window (Phase 1)**: `game_window_open` (Win32 `user32`/`gdi32` + headless fallback), `game_window_present`, `game_poll_events`, `game_window_close`, `input_key_down`, `input_key_pressed`, `input_inject_key`, `input_mouse_state`, `time_delta`, `time_sleep_ms`.
+- **Khel-2D (Phase 2)**: `canvas_clear`, `sprite_create` (pixel-art grid & hex), `sprite_load_bmp`, `canvas_blit`, `tilemap_create`, `tilemap_draw`, `camera_create`, `camera_shake`, `camera_follow`, `particle_emit`, `particle_step`, plus 5x7 bitmap font rendering in `canvas_draw_text`.
+- **Gati v2 & Niyantran v2 (Phase 3)**: Real stateful 2D/3D physics (`physics_world`, `physics_body` with `"platform"` bump-from-below decks, `physics_step`, `physics_collide`) and stateful ECS (`ecs_create`, `ecs_spawn`, `ecs_get`, `ecs_set`, `ecs_find`, `ecs_destroy`).
+- **Dhwani-SFX & Khel-Web (Phase 4)**: Chiptune/PCM SFX (`sfx_play`, `sfx_mix_wav`) and playable HTML5 `<canvas>` + WebAudio game bundler (`game_bundle_html`, CLI `game:bundle`).
+- **Khel-3D & Chalachitra Bridge (Phase 5)**: Perspective Z-buffered software rasterizer (`khel3d_add_mesh`, `khel3d_render_canvas`) and Blender sprite-sheet generator (`blender_export_spritesheet`).
+- **Starter Kits 36–40 (Phase 6)**: `--kit=game-2d`, `--kit=game-rpg`, `--kit=game-3d`, `--kit=game-multi`, `--kit=underbash`.
+- **Underbash-Setu (Phase 7)**: Dedicated tools for **Underbash 3D** (`https://underbash.hp-square.com/`): `ub_arena_create`, `ub_export_levels_js`, `ub_daily_seed`, `ub_replay_verify`, `ub_serve_once`, `ub_coop_sync`, and CLI `underbash:serve`.
+
 ## [5.0.0] - 2026-12-06
 
 ### Major Release — Synchronized with GujaratiLang v5.0.0 (Vajra-HTTPS & Sovereign Ecosystem)

@@ -12,6 +12,7 @@ you use Visual Studio Code, install the
 
 Whether you are writing applications in GujaratiLang or contributing to the C99 engine itself, explore our comprehensive developer guides:
 
+- 🎮 **[Game Development Guide](docs/GAME_DEV.md)**: Build 2D/3D games with Khel-Window, Khel-2D, Gati v2 physics, Niyantran v2 ECS, Dhwani-SFX, Khel-Web HTML5 bundling, Khel-3D & Underbash-Setu.
 - 🚀 **[Getting Started Guide](docs/GETTING_STARTED.md)**: Quick installation, writing programs across all 3 language styles, REPL usage, and scaffolding projects with the 16 pre-coded starter kits.
 - 🛠️ **[Core Engine Developer Guide](docs/DEVELOPER_GUIDE.md)**: Definitive guide for contributing to the C99 interpreter, compiler, build workflows (MSVC / GCC / Clang), and a step-by-step tutorial on adding new built-in functions.
 - 🏛️ **[Runtime Architecture](docs/ARCHITECTURE.md)**: Deep dive into lexical analysis, recursive descent AST parsing, the tagged union `Value` system, environment scoping, and zero-dependency subsystems.
@@ -19,6 +20,18 @@ Whether you are writing applications in GujaratiLang or contributing to the C99 
 - 🤝 **[Contributing Guidelines](CONTRIBUTING.md)**: Code of conduct, pull request checklist, and quality assurance rules (C99 purity, trilingual parity, 100% test pass rate).
 
 ## Current features
+
+### What's New in v5.1.0: Khel-Jivant Game Engine & Underbash-Setu (1,446 Automated Tests Milestone)
+
+GujaratiLang **v5.1.0** delivers a **7-Phase Game Development Engine** reaching **1,446 Automated Tests (100% Pass Rate)** with zero external dependencies ([docs/GAME_DEV.md](docs/GAME_DEV.md)):
+
+- **Khel-Window (Real Game Window, Input & Loop)**: Native Win32 `CreateWindowExA` + `StretchDIBits` window presenting `GjCanvas` RGBA framebuffers (plus `{"headless": 1}` CI mode) via `game_window_open`, `game_window_present`, `game_poll_events`, `game_window_close`, `input_key_down`, `input_key_pressed`, `input_inject_key`, `input_mouse_state`, `time_delta`, and `time_sleep_ms`.
+- **Khel-2D (Sprites, Tilemaps, Camera & Particles)**: `canvas_clear`, `sprite_create` (pixel-art grids & hex), `sprite_load_bmp`, alpha-blended `canvas_blit`, `tilemap_create`/`tilemap_draw`, `camera_create`/`camera_follow`/`camera_shake`, `particle_emit`/`particle_step`, and 5x7 bitmap font rendering in `canvas_draw_text`.
+- **Gati v2 & Niyantran v2 (Real Stateful Physics & ECS)**: Symplectic Euler 2D physics (`physics_world`, `physics_body` with `"platform"` one-way bump-from-below decks, `physics_step`, `physics_collide`) and stateful ECS (`ecs_create`, `ecs_spawn`, `ecs_get`, `ecs_set`, `ecs_find`, `ecs_destroy`).
+- **Dhwani-SFX & Khel-Web**: Procedural chiptune/PCM WAV presets & async playback (`sfx_play`, `sfx_mix_wav`) and playable HTML5 `<canvas>` + WebAudio game bundler (`game_bundle_html`, CLI `game:bundle`).
+- **Khel-3D Software Rasterizer & Chalachitra Bridge**: Perspective Z-buffered triangle/wireframe rasterizer (`khel3d_add_mesh`, `khel3d_render_canvas`) and Blender sprite-sheet generator (`blender_export_spritesheet`).
+- **Starter Kits 36–40**: `--kit=game-2d`, `--kit=game-rpg`, `--kit=game-3d`, `--kit=game-multi`, and `--kit=underbash`.
+- **Underbash-Setu (for [Underbash 3D](https://underbash.hp-square.com/))**: `ub_arena_create`, `ub_export_levels_js`, `ub_daily_seed`, `ub_replay_verify` (Vault `[MODIFIED]` + `Vajra` HMAC-SHA256), `ub_serve_once` (`gujarati underbash:serve`), and `ub_coop_sync`.
 
 ### What's New in v5.0.0: Vajra-HTTPS, GJX, Bhasha-Live, Veg-VM v3, Chalachitra v2 & Satya-GGUF v3 (1,402 Automated Tests Milestone)
 
