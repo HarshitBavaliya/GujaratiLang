@@ -3252,5 +3252,43 @@
       "print(\"Exported arenas: \" + lakhan(ex[\"arena_count\"]));"
     ],
     "description": "Author a custom Underbash 3D Sky-Kingdom arena and export levels.js."
+  },
+  "Tarang-WS v2 Co-op Server & Client (v5.2.0)": {
+    "prefix": [
+      "ws_coop",
+      "tarang_ws2"
+    ],
+    "body": [
+      "srv = ws_serve(\"127.0.0.1\", ${1:8765}, {\"manual\": 1});",
+      "cli = ws_connect(\"ws://127.0.0.1:\" + lakhan(srv[\"port\"]) + \"/ws/coop\", {\"defer_handshake\": 1});",
+      "peer = ws_accept(srv[\"id\"]);",
+      "ws_send(cli[\"id\"], \"P1 Aria ready\");",
+      "msg = ws_recv(peer[\"id\"]);",
+      "print(msg[\"payload\"]);"
+    ],
+    "description": "Spin up a Tarang-WS v2 RFC 6455 WebSocket server & client in GujaratiLang v5.2.0."
+  },
+  "Veg-WASM Standalone .wasm Game Bundle (v5.2.0)": {
+    "prefix": [
+      "wasm_game",
+      "veg_wasm_game"
+    ],
+    "body": [
+      "res = wasm_game_bundle(\"${1:game.gj}\", \"${2:dist/game.html}\");",
+      "print(\"WASM bytes: \" + lakhan(res[\"wasm_bytes\"]));"
+    ],
+    "description": "Compile a .gj game directly to WebAssembly (.wasm) + HTML5 canvas runner."
+  },
+  "Khel-AI A* Pathfinding (v5.2.0)": {
+    "prefix": [
+      "pathfind_astar",
+      "khel_ai_path"
+    ],
+    "body": [
+      "grid = [[0, 0, 1, 0], [0, 0, 1, 0], [0, 0, 0, 0]];",
+      "path = pathfind_astar(grid, 0, 0, 3, 2);",
+      "print(\"Path length: \" + lakhan(path[\"length\"]));"
+    ],
+    "description": "Compute shortest 2D grid path using Khel-AI pure C99 A* pathfinding."
   }
 }

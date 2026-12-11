@@ -3189,7 +3189,7 @@ p = platform_nam();
 chhapo (p == "windows" || p == "linux" || p == "macos");
 aavjo
 ]=])
-    set(expected_stdout "5.1.0\n1\n")
+    set(expected_stdout "5.2.0\n1\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "builtin_env")
@@ -3604,7 +3604,7 @@ chhapo 1;
 aavjo
 ]=])
     set(program_arguments "-v")
-    set(expected_stdout "5.1.0\n")
+    set(expected_stdout "5.2.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v120_url_and_static_web")
@@ -3963,7 +3963,7 @@ tr = debug_trace(0);
 chhapo tr;
 aavjo
 ]=])
-    set(expected_stdout "5.1.0\n1\n0\n")
+    set(expected_stdout "5.2.0\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
@@ -3987,7 +3987,7 @@ elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
 છાપો મેમ["version"];
 આવજો
 ]=])
-    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n5.1.0\n")
+    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n5.2.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -4907,7 +4907,7 @@ ver = bhasha_avrutti();
 print ver;
 end
 ]=])
-    set(expected_stdout "5.1.0\n1\n1\n5.1.0\n")
+    set(expected_stdout "5.2.0\n1\n1\n5.2.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
@@ -4955,7 +4955,7 @@ elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
 છાપો ખોટું_મૂલ્ય;
 આવજો
 ]=])
-    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n5.1.0\n1\n1\n0\n")
+    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n5.2.0\n1\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5212,7 +5212,7 @@ connected
 હર્ષિત
 ખાતા
 નમસ્તે, ગુજરાતી!
-5.1.0
+5.2.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5354,7 +5354,7 @@ Android
 હર્ષિત
 નમસ્તે ભારત
 દબાવો
-5.1.0
+5.2.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5453,7 +5453,7 @@ elseif(TEST_CASE STREQUAL "v230_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n5.1.0\n")
+    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n5.2.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5563,7 +5563,7 @@ elseif(TEST_CASE STREQUAL "v240_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n5.1.0\n")
+    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n5.2.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5578,7 +5578,7 @@ end
 ]=])
     set(expected_stdout "1
 1
-5.1.0
+5.2.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5828,7 +5828,7 @@ elseif(TEST_CASE STREQUAL "v250_gujarati_syntax")
 મોકલેલ
 1
 ગુપ્ત_૧૨૩
-5.1.0
+5.2.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -8015,7 +8015,7 @@ print 1;
 end
 ]=])
     set(program_arguments "--version")
-    set(expected_stdout [=[5.1.0
+    set(expected_stdout [=[5.2.0
 ]=])
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -18677,10 +18677,10 @@ elseif(TEST_CASE STREQUAL "v490_cli_help_v490")
     set(source "start\nend\n")
     set(program_arguments "--help")
     set(expected_stdout [=[
-GujaratiLang v5.1.0 — The Sovereign Gujarati Programming Language
+GujaratiLang v5.2.0 — The Sovereign Gujarati Programming Language
 Usage:
   gujarati <file.gj|file.gjbc>             Run a GujaratiLang program or .gjbc bytecode
-  gujarati --vm <file.gj>                  Run via Veg-VM v3 bytecode engine
+  gujarati --vm <file.gj>                  Run via Veg-VM v4 bytecode engine
   gujarati --repl                          Start interactive REPL
   gujarati -v, --version                   Show version information
   gujarati -h, --help                      Show this help message
@@ -18688,7 +18688,8 @@ Usage:
 Tooling & Subcommands:
   gujarati compile:bc / vm:bench / vm:disasm  Veg-VM bytecode compiler, bench & disasm
   gujarati fmt / test / web:bundle         Formatter, unit runner & HTML web bundler
-  gujarati game:bundle / underbash:serve   Khel-Web HTML5 game & Underbash 3D runtime
+  gujarati game:bundle / wasm:game         Khel-Web HTML5 & Veg-WASM .wasm game compiler
+  gujarati underbash:serve / underbash:studio  Underbash 3D co-op server & arena editor
   gujarati sarthi:hud [--listen]           Jivant-Sarthi live Web HUD & assistant
   gujarati gguf:run <model.gguf>           Satya-GGUF binary forward pass runner
   gujarati api:bridge / api:mock [--listen]  Vega-Doot HPApiClient live TCP relays
@@ -18699,7 +18700,7 @@ Tooling & Subcommands:
   gujarati lsp [--check]                   Start Vidya-LSP JSON-RPC language server
   gujarati pkg:init / pkg:add / pkg:verify Kosh-Prabandhak package manager
   gujarati llm:infer / llm:finetune / llm:serve [--listen]  Local LLM inference & server
-  gujarati new <name> [--kit=<kit>]        Scaffold starter kit (game-2d, game-rpg, game-3d, underbash)
+  gujarati new <name> [--kit=<kit>]        Scaffold starter kit (ws-coop, wasm-game, game-2d, underbash)
   gujarati docs [topic]                    Display built-in language documentation
 ]=])
     set(expected_stderr "")
@@ -21267,6 +21268,408 @@ elseif(TEST_CASE STREQUAL "v510_trilingual_underbash_gujarati")
 છાપો (બીજ["seed"] > 0);
 આવજો]=])
     set(expected_stdout "580\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_version_cli_520")
+    set(source [=[start
+end]=])
+    set(program_arguments "--version")
+    set(expected_stdout "5.2.0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_ws_accept_key_rfc6455")
+    set(source [=[start
+print ws_accept_key("dGhlIHNhbXBsZSBub25jZQ==");
+end]=])
+    set(expected_stdout "s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_ws_frame_encode_decode")
+    set(source [=[start
+enc = ws_frame_encode("Hello RFC6455!", {"masked": 1});
+dec = ws_frame_decode(enc["hex"]);
+print enc["masked"];
+print dec["valid"];
+print dec["opcode"];
+print dec["payload"];
+end]=])
+    set(expected_stdout "1\n1\n1\nHello RFC6455!\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_ws_binary_frame_codec")
+    set(source [=[start
+enc = ws_frame_encode("deadbeef", {"binary": 1, "hex": 1, "masked": 0});
+dec = ws_frame_decode(enc["hex"]);
+print dec["valid"];
+print dec["opcode"];
+print dec["hex"];
+print dec["byte_length"];
+end]=])
+    set(expected_stdout "1\n2\ndeadbeef\n4\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_ws_loopback_handshake_echo")
+    set(source [=[start
+srv = ws_serve(0, {"max_clients": 1});
+cli = ws_connect(srv["url"]);
+s = ws_send(cli, "Namaste Tarang-WS v2!");
+r = ws_recv(cli, 500);
+print srv["listening"];
+print cli["accept_verified"];
+print s["sent"];
+print r["received"];
+print r["payload"];
+ws_close(cli);
+ws_close(srv);
+end]=])
+    set(expected_stdout "1\n1\n1\n1\nNamaste Tarang-WS v2!\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_ws_manual_accept_send_recv")
+    set(source [=[start
+srv = ws_serve(0, {"manual": 1});
+cli = ws_connect(srv["url"], {"defer_handshake": 1});
+sc = ws_accept(srv, 500);
+ws_send(cli, "ClientHello");
+r1 = ws_recv(sc, 500);
+ws_send(sc, "ServerAck");
+r2 = ws_recv(cli, 500);
+print sc["connected"];
+print r1["payload"];
+print r2["payload"];
+ws_close(cli);
+ws_close(sc);
+ws_close(srv);
+end]=])
+    set(expected_stdout "1\nClientHello\nServerAck\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_trilingual_ws_roman")
+    set(source [=[aavo
+chhapo tarang_ws2_svikar_ki("dGhlIHNhbXBsZSBub25jZQ==");
+enc = tarang_ws2_frame_bandho("Khel-Net", {"masked": 1});
+dec = tarang_ws2_frame_kholo(enc["hex"]);
+chhapo dec["payload"];
+aavjo]=])
+    set(expected_stdout "s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\nKhel-Net\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_trilingual_ws_gujarati")
+    set(source [=[આવો
+છાપો તરંગ_ડબલ્યુએસ૨_સ્વીકાર_કી("dGhlIHNhbXBsZSBub25jZQ==");
+એન્ક = તરંગ_ડબલ્યુએસ૨_ફ્રેમ_બાંધો("જય ગરવી ગુજરાત", {"masked": 1});
+ડીક = તરંગ_ડબલ્યુએસ૨_ફ્રેમ_ખોલો(એન્ક["hex"]);
+છાપો ડીક["payload"];
+આવજો]=])
+    set(expected_stdout "s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\nજય ગરવી ગુજરાત\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_ub_backend_routes_auth_save_lb")
+    set(source [=[start
+db = "${TEST_BINARY_DIR}/v52_ub_db.json";
+h = ub_backend_dispatch("GET", "/api/health", "", db);
+au = ub_backend_dispatch("POST", "/api/auth/register", "{\"username\":\"aria_52\"}", db);
+sv = ub_backend_dispatch("POST", "/api/progress/save", "{\"username\":\"aria_52\",\"wave\":8,\"coins\":450,\"best_score\":12000}", db);
+ld = ub_backend_dispatch("GET", "/api/progress/load?username=aria_52", "", db);
+lb = ub_backend_dispatch("POST", "/api/leaderboard", "{\"player\":\"Aria\",\"score\":12000,\"wave\":8}", db);
+print h["status"];
+print au["ok"];
+print sv["ok"];
+print (shodho(ld["body"], "12000") >= 0);
+print (shodho(lb["body"], "Aria") >= 0);
+end]=])
+    set(expected_stdout "200\n1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_ub_serve_multi_ws_coop")
+    set(source [=[start
+srv = ub_serve_multi(0, {"async": 1, "max_requests": 4});
+ws = ws_connect("ws://127.0.0.1:" + lakhan(srv["port"]) + "/ws/coop");
+ws_send(ws, "{\"room\":\"SKY-52\",\"player\":1,\"x\":260,\"y\":450,\"hp\":3}");
+r1 = ws_recv(ws, 500);
+ws_send(ws, "{\"room\":\"SKY-52\",\"player\":2,\"x\":720,\"y\":410,\"hp\":2}");
+r2 = ws_recv(ws, 500);
+ws_close(ws);
+ub_server_stop(srv);
+print srv["listening"];
+print ws["accept_verified"];
+print (shodho(r1["payload"], "Aria") >= 0);
+print (shodho(r2["payload"], "Kael") >= 0);
+end]=])
+    set(expected_stdout "1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_ub_studio_export_html")
+    set(source [=[start
+st = ub_studio_export({"title": "Sky Forge Studio", "id": "sky_forge"}, "${TEST_BINARY_DIR}/v52_ub_studio.html");
+print st["exported"];
+print st["width"];
+print st["height"];
+print (st["bytes"] > 1000);
+end]=])
+    set(expected_stdout "1\n960\n580\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_cli_underbash_studio")
+    set(source [=[start
+end]=])
+    set(program_arguments "underbash:studio" "${TEST_BINARY_DIR}/v52_cli_studio.html")
+    set(expected_stdout "[Underbash Studio v5.2.0] Arena Editor -> ${TEST_BINARY_DIR}/v52_cli_studio.html (ready)\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_trilingual_ub52_roman")
+    set(source [=[aavo
+r = underbash_backend_vinanti("GET", "/api/health", "", "");
+st = underbash_studio_nikas({"id": "roman_sky"}, "${TEST_BINARY_DIR}/v52_ub_r.html");
+chhapo r["status"];
+chhapo st["exported"];
+aavjo]=])
+    set(expected_stdout "200\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_trilingual_ub52_gujarati")
+    set(source [=[આવો
+ર = અંડરબેશ_બેકએન્ડ_વિનંતી("GET", "/api/health", "", "");
+સ્ટ = અંડરબેશ_સ્ટુડિયો_નિકાસ({"id": "guj_sky"}, "${TEST_BINARY_DIR}/v52_ub_g.html");
+છાપો ર["status"];
+છાપો સ્ટ["exported"];
+આવજો]=])
+    set(expected_stdout "200\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_wasm_compile_game_valid_binary")
+    set(source [=[start
+w = wasm_compile_game("start\nscore = 88;\npx = 50;\nwhile tick < 60 {\n  px = px + 3;\n  canvas_blit();\n  sfx_play();\n}\nend", "");
+print w["magic_valid"];
+print (w["byte_length"] > 120);
+print w["sections"];
+print (shodho(w["hex"], "0061736d01000000") == 0);
+end]=])
+    set(expected_stdout "1\n1\n7\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_wasm_compile_game_write_file")
+    set(source [=[start
+w = wasm_compile_game("start\nscore = 42;\nend", "${TEST_BINARY_DIR}/v52_out.wasm");
+print w["wrote_file"];
+print w["magic_valid"];
+end]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_wasm_game_bundle_html")
+    set(source [=[start
+b = wasm_game_bundle("start\nscore = 55;\nend", "${TEST_BINARY_DIR}/v52_wasm_game.html", "Veg-WASM Test");
+print b["bundled"];
+print (b["wasm_bytes"] > 100);
+print (b["html_bytes"] > 500);
+end]=])
+    set(expected_stdout "1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_cli_wasm_game")
+    set(source_path "${TEST_BINARY_DIR}/v52_cli_wasm_src.gj")
+    set(source [=[start
+score = 100;
+while tick < 10 {
+  px = px + 1;
+}
+end]=])
+    set(program_arguments "wasm:game" "${TEST_BINARY_DIR}/v52_cli_wasm_src.gj" "${TEST_BINARY_DIR}/v52_cli_out.wasm")
+    set(expected_stdout "[Veg-WASM v5.2.0] ${TEST_BINARY_DIR}/v52_cli_wasm_src.gj -> ${TEST_BINARY_DIR}/v52_cli_out.wasm (358 bytes, 32 insns, 6 globals, ready)\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_trilingual_wasm_game_roman")
+    set(source [=[aavo
+w = veg_wasm_khel_banavo("start\nscore = 12;\nend", "");
+b = veg_wasm_khel_bundle("start\nscore = 12;\nend", "${TEST_BINARY_DIR}/v52_wr.html", "Roman WASM");
+chhapo w["magic_valid"];
+chhapo b["bundled"];
+aavjo]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_trilingual_wasm_game_gujarati")
+    set(source [=[આવો
+વ = વેગ_વોસમ_ખેલ_બનાવો("start\nscore = 12;\nend", "");
+બ = વેગ_વોસમ_ખેલ_બંડલ("start\nscore = 12;\nend", "${TEST_BINARY_DIR}/v52_wg.html", "Gujarati WASM");
+છાપો વ["magic_valid"];
+છાપો બ["bundled"];
+આવજો]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_vm_v4_compile_builtin_math")
+    set(source [=[start
+bc = vm_compile("start\na = math_sqrt(81);\nb = math_max(a, 15);\nc = clamp(50, 0, 10);\nres = b + c;\nend");
+ex = vm_exec(bc);
+print bc["version"];
+print bc["has_builtins"];
+print ex["result"];
+print ex["builtins_dispatched"];
+end]=])
+    set(expected_stdout "4\n1\n25\n3\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_vm_v4_canvas_game_loop_60fps")
+    set(source [=[start
+cv = canvas_create(64, 64);
+bc = vm_compile("start\nf = 0;\nwhile f < 60 {\n  canvas_clear(0, 1052688);\n  canvas_fill_rect(0, f, 8, 4, 4, 3718648);\n  f = f + 1;\n}\nhit = aabb_overlap(0, 0, 10, 10, 5, 5, 10, 10);\nend");
+ex = vm_exec(bc);
+print ex["result"];
+print ex["builtins_dispatched"];
+end]=])
+    set(expected_stdout "1\n121\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_vm_v4_disasm_call_builtin")
+    set(source [=[start
+bc = vm_compile("start\nx = math_sqrt(16);\nend");
+ds = vm_disasm(bc);
+print (shodho(ds["disassembly"], "CALL_BUILTIN") >= 0);
+print (shodho(ds["disassembly"], "sqrt") >= 0);
+end]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_vm_v4_gjbc_roundtrip")
+    set(source [=[start
+bc = vm_compile("start\ny = math_pow(2, 5);\nend");
+sv = vm_save_bc(bc, "${TEST_BINARY_DIR}/v52_v4.gjbc");
+ld = vm_load_bc("${TEST_BINARY_DIR}/v52_v4.gjbc");
+ex = vm_exec(ld);
+print sv["saved"];
+print ld["version"];
+print ex["result"];
+end]=])
+    set(expected_stdout "1\n4\n32\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_khel_ai_astar_grid")
+    set(source [=[start
+g = [[0, 1, 0, 0], [0, 1, 0, 1], [0, 0, 0, 0], [1, 1, 0, 0]];
+pf = pathfind_astar(g, [0, 0], [3, 3]);
+print pf["found"];
+print pf["steps"];
+print pf["cost"];
+end]=])
+    set(expected_stdout "1\n6\n6\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_khel_ai_astar_diagonal_and_blocked")
+    set(source [=[start
+g = {"width": 4, "height": 4, "blocked": [[1, 0], [1, 1], [1, 2]]};
+pf1 = pathfind_astar(g, [0, 0], [3, 0], {"diagonal": 1});
+g2 = [[0, 1], [1, 0]];
+pf2 = pathfind_astar(g2, [0, 0], [1, 1]);
+print pf1["found"];
+print (pf1["steps"] < 8);
+print pf2["found"];
+end]=])
+    set(expected_stdout "1\n1\n0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_khel3d_textured_quad")
+    set(source [=[start
+cv = canvas_create(64, 64);
+canvas_clear(cv, "#0b1020");
+sp = sprite_create(4, 4, ["RG..", "GR..", "..BB", "..BB"], {"R": "#ff3344", "G": "#22cc66", "B": "#38bdf8"});
+sc = khel3d_scene_create("Tex3D");
+qid = khel3d_add_quad(sc, sp, {"pos": [0, 0, 0], "scale": [3, 3, 1]});
+r = khel3d_render_canvas(sc, cv, {"eye": [0, 0, -4], "target": [0, 0, 0]});
+print qid;
+print r["triangles_drawn"];
+print (r["textured_pixels"] > 50);
+end]=])
+    set(expected_stdout "0\n2\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_game_platform_info")
+    set(source [=[start
+pi = game_platform_info();
+print (lambai(pi["os"]) > 0);
+print (lambai(pi["window_backend"]) > 0);
+print (lambai(pi["audio_backend"]) > 0);
+end]=])
+    set(expected_stdout "1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_trilingual_khel_ai_roman")
+    set(source [=[aavo
+g = [[0, 0, 0], [1, 1, 0], [0, 0, 0]];
+pf = khel_ai_path_shodh(g, [0, 0], [2, 2]);
+pi = khel_platform_mahiti();
+chhapo pf["found"];
+chhapo pf["steps"];
+chhapo (lambai(pi["os"]) > 0);
+aavjo]=])
+    set(expected_stdout "1\n4\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_trilingual_khel_ai_gujarati")
+    set(source [=[આવો
+ગ = [[0, 0, 0], [1, 1, 0], [0, 0, 0]];
+પથ = ખેલ_એઆઈ_પથ_શોધ(ગ, [0, 0], [2, 2]);
+માહિતી = ખેલ_પ્લેટફોર્મ_માહિતી();
+છાપો પથ["found"];
+છાપો પથ["steps"];
+છાપો (લંબાઈ(માહિતી["os"]) > 0);
+આવજો]=])
+    set(expected_stdout "1\n4\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_kit_ws_coop_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:ws-coop" "${TEST_BINARY_DIR}/v52_kit_ws_coop" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v52_kit_ws_coop/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[Tarang-WS v2 Co-op] Connected: 1 | Sync: 1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_kit_wasm_game_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:wasm-game" "${TEST_BINARY_DIR}/v52_kit_wasm_game" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v52_kit_wasm_game/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[Veg-WASM Game] Magic: 1 | Bytes: 386\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v520_cli_kit_ws_coop_dry")
+    set(source [=[start
+end]=])
+    set(program_arguments "new" "v52_dry_coop" "--kit=ws-coop" "--dry-run")
+    set(expected_stdout "[GujaratiLang Starter Kit 41] Scaffolding 'Tarang-WS v2 Online Co-op Room Kit' into './v52_dry_coop'...\n  ✓ Created main.gj (RFC 6455 WebSockets + Live Aria/Kael Co-op Backend)\n  ✓ Run with: gujarati ./v52_dry_coop/main.gj\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 

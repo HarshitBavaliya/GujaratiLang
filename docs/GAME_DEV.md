@@ -1,6 +1,6 @@
-# Game Development in GujaratiLang (`v5.1.0` — *Khel-Jivant & Underbash-Setu*)
+# Game Development in GujaratiLang (`v5.2.0` — *Khel-Net, Veg-WASM & Khel-Jivant*)
 
-GujaratiLang `v5.1.0` ships a zero-dependency pure ANSI C99 2D/3D game engine (`Khel-Jivant`), real physics & ECS (`Gati v2` & `Niyantran v2`), chiptune/PCM sound effects (`Dhwani-SFX`), interactive HTML5 `<canvas>` game bundling (`Khel-Web`), a 3D software rasterizer (`Khel-3D`), and dedicated tooling for **Underbash 3D** (`https://underbash.hp-square.com/`).
+GujaratiLang `v5.2.0` builds on `Khel-Jivant` with **Tarang-WS v2** RFC 6455 WebSockets, **Underbash 3D Online Co-op & Persistent Backend** (`ub_serve_multi`, `gujarati underbash:studio`), **Veg-WASM** (`.gj` -> `.wasm` Game Compiler), **Veg-VM v4** (`OP_CALL_BUILTIN` native fast path), **Linux X11 (`dlopen`) / macOS Window & `aplay`/`afplay` Audio Parity**, textured **Khel-3D Quads**, and **Khel-AI** A* grid pathfinding.
 
 All built-ins support **English**, **Romanized Gujarati**, and **Native Gujarati Unicode** interchangeably.
 
@@ -16,12 +16,16 @@ gujarati kit:game-rpg my_rpg
 gujarati kit:game-3d my_3d_game
 gujarati kit:game-multi my_arena
 gujarati kit:underbash my_underbash_mod
+gujarati kit:ws-coop my_ws_coop
+gujarati kit:wasm-game my_wasm_game
 ```
 
-Bundle any 2D game into a playable single-file HTML5 Canvas + WebAudio web game:
+Bundle any 2D game into a playable single-file HTML5 Canvas + WebAudio or standalone `.wasm` web game:
 
 ```powershell
 gujarati game:bundle .\my_arcade\main.gj .\my_arcade\game.html "Sky Arcade"
+gujarati wasm:game .\my_arcade\main.gj .\my_arcade\wasm_game.html "Sky Arcade WASM"
+gujarati underbash:studio .\my_arena\underbash_studio.html
 ```
 
 ---
@@ -75,3 +79,11 @@ CLI commands:
 - `gujarati underbash:serve <port> [--once|--listen]`
 - `gujarati underbash:export <arenas.gj> <levels.js>`
 - `gujarati underbash:verify <replay.json>`
+- `gujarati underbash:studio [out.html]`
+
+### Phase 8 (`v5.2.0`) — `Tarang-WS v2`, `Veg-WASM`, `Khel-AI`, Textured Quads & Multi-Route Co-op
+- **RFC 6455 WebSockets (`Tarang-WS v2`)**: `ws_accept_key`, `ws_frame_encode`, `ws_frame_decode`, `ws_serve`, `ws_accept`, `ws_connect`, `ws_send`, `ws_recv`, `ws_close` (`tarang_ws2_*` / `તરંગ_ડબલ્યુએસ૨_*`).
+- **Underbash Online Co-op & Studio**: `ub_serve_multi(port, opts)` (persistent JSON backend at `/api/health`, `/api/auth/register`, `/api/auth/login`, `/api/progress/save`, `/api/progress/load`, `/api/leaderboard`, `/levels.json`, plus `/ws/coop`), `ub_server_stop`, `ub_backend_dispatch`, `ub_studio_export(out_path)`.
+- **Veg-WASM `.gj` -> `.wasm` Compiler**: `wasm_compile_game(src_or_path, out_wasm [, title])`, `wasm_game_bundle(src_or_path, out_html [, title])`, CLI `gujarati wasm:game`.
+- **Veg-VM v4 Native Dispatch**: `VEG_OP_CALL_BUILTIN` compiles inner-loop math/physics/canvas calls (`abs`, `sqrt`, `sin`, `cos`, `min`, `max`, `clamp`, `floor`, `ceil`, `pow`, `time_delta`, `input_key_down`, `aabb_overlap`, `canvas_clear`, `canvas_fill_rect`) to native VM opcodes.
+- **Khel-AI, Textured Quads & Platform Info**: `pathfind_astar(grid, sx, sy, gx, gy)` (`khel_ai_path_shodh` / `ખેલ_એઆઈ_પથ_શોધ`), `khel3d_add_quad`, `khel3d_set_texture`, and `game_platform_info()` (reports Win32 / `x11_dlopen` / `macos_headless` / `aplay` / `afplay` backend status).

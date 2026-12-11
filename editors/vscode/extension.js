@@ -1,4 +1,4 @@
-// Zero-dependency VS Code extension host for GujaratiLang (v5.1.0 Vidya-IDE)
+// Zero-dependency VS Code extension host for GujaratiLang (v5.2.0 Vidya-IDE)
 const vscode = require("vscode");
 const { spawn } = require("child_process");
 
@@ -83,7 +83,14 @@ function activate(context) {
           vm_compile: "Veg-VM v2 pure C99 bytecode compiler supporting loops, branches & GJBC chunks.",
           gguf_run_forward: "Satya-GGUF v2 binary GGUF forward pass supporting F32, Q8_0, and Q4_0.",
           blender_prompt_to_scene: "Chalachitra zero-UI prompt-to-Blender 3D animation scene generator.",
-          blender_export_script: "Chalachitra standalone bpy script & H.264 MP4 render config exporter."
+          blender_export_script: "Chalachitra standalone bpy script & H.264 MP4 render config exporter.",
+          ws_serve: "Tarang-WS v2 RFC 6455 WebSocket server (manual accept loop or background threaded echo).",
+          ws_connect: "Tarang-WS v2 RFC 6455 WebSocket client handshake & bidirectional framed socket.",
+          ub_serve_multi: "Underbash 3D persistent multi-route HTTP + /ws/coop online co-op WebSocket server.",
+          ub_studio_export: "Underbash Studio self-contained interactive level editor & P1/P2 co-op studio HTML exporter.",
+          wasm_compile_game: "Veg-WASM pure C99 compiler emitting standalone .wasm game binaries from .gj scripts.",
+          pathfind_astar: "Khel-AI pure C99 A* grid pathfinder returning step-by-step coordinates.",
+          khel3d_add_quad: "Khel-3D perspective textured quad primitive supporting sprite_id UV sampling."
         };
         if (docs[word]) return new vscode.Hover(docs[word]);
         return null;

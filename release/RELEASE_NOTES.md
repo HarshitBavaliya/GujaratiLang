@@ -1,3 +1,33 @@
+# GujaratiLang v5.2.0: Khel-Net, Veg-WASM & Modular C99 Core — 9-File Modular C99 Architecture, Tarang-WS v2 RFC 6455 WebSockets, Underbash 3D Online Co-op & Persistent Backend, `.gj` -> `.wasm` Game Compiler, Veg-VM v4 Native Built-ins, X11/macOS Window & Audio Parity, Textured Khel-3D Quads & Khel-AI A* Pathfinding (ખેલ-નેટ, વેગ-વોસમ અને મોડ્યુલર સી૯૯)
+
+GujaratiLang **v5.2.0** is officially released! Reaching **1,479 Automated Tests (100% Pass Rate)** across 7 phases in 100% pure ANSI C99 with zero external dependencies:
+
+### 1. Modular C99 Core Refactor
+- Split the single-file interpreter into [src/gj_internal.h](../src/gj_internal.h) and 9 focused compilation units (`src/lexer.c`, `src/parser.c`, `src/vm.c`, `src/game.c`, `src/net.c`, `src/ai.c`, `src/underbash.c`, `src/builtins_legacy.c`, `src/main.c`) wired in `CMakeLists.txt` for fast parallel C99 builds under MSVC, GCC, and Clang.
+
+### 2. Tarang-WS v2 (તરંગ-ડબલ્યુએસ૨) — Real RFC 6455 WebSockets
+- Pure-C99 SHA-1 + `258EAFA5-E914-47DA-95CA-C5AB0DC85B11` + Base64 handshake, masked/unmasked RFC 6455 frame encode/decode, manual accept & threaded echo servers (`ws_accept_key`, `ws_frame_encode`, `ws_frame_decode`, `ws_serve`, `ws_accept`, `ws_connect`, `ws_send`, `ws_recv`, `ws_close` with trilingual `tarang_ws2_*` and `તરંગ_ડબલ્યુએસ૨_*` aliases).
+
+### 3. Underbash 3D Online Co-op, Persistent Backend & Studio
+- Multi-route HTTP + `/ws/coop` WebSocket backend (`ub_serve_multi`, `ub_server_stop`, `ub_backend_dispatch`, upgraded `gujarati underbash:serve`) supporting `/api/health`, `/api/auth/register`, `/api/auth/login`, `/api/progress/save`, `/api/progress/load`, `/api/leaderboard`, `/levels.json`, and `/ws/coop` (`P1 Aria` / `P2 Kael` rooms) with optional JSON disk persistence (`db_path`).
+- `ub_studio_export` & CLI `gujarati underbash:studio` emit a self-contained HTML5 Underbash arena editor & live co-op testing studio.
+
+### 4. Veg-WASM (વેગ-વોસમ) — `.gj` -> `.wasm` Game Compiler
+- Pure-C99 compiler (`wasm_compile_game`, `wasm_game_bundle`, CLI `gujarati wasm:game`) emitting valid WebAssembly 1.0 (`.wasm` `\0asm` v1) binaries importing canvas/input/SFX functions and bundling standalone playable HTML5 `<canvas>` + WebAudio pages.
+
+### 5. Veg-VM v4 Native Built-in Dispatch (`VEG_OP_CALL_BUILTIN`)
+- Compiles hot math, physics, input, timing, and canvas built-in calls (`abs`, `sqrt`, `sin`, `cos`, `min`, `max`, `clamp`, `floor`, `ceil`, `pow`, `time_delta`, `input_key_down`, `aabb_overlap`, `canvas_clear`, `canvas_fill_rect`, `print_num`) directly to `VEG_OP_CALL_BUILTIN` opcodes in `Veg-VM` without AST overhead.
+
+### 6. X11/macOS Window & Audio Parity, Textured Khel-3D Quads & Khel-AI
+- Dynamic `dlopen("libX11.so.6")` X11 window creation/Blit/poll on Linux plus non-blocking `aplay`/`paplay`/`afplay` audio (`game_platform_info`).
+- Perspective-correct UV-sampled textured quad rasterization (`khel3d_add_quad`, `khel3d_set_texture`).
+- Pure-C99 2D grid A* pathfinding (`pathfind_astar` / `khel_ai_path_shodh` / `ખેલ_એઆઈ_પથ_શોધ`).
+
+### 7. Starter Kits 41–42 & Test Coverage
+- New starter kits `--kit=ws-coop` and `--kit=wasm-game` (`gujarati kit:ws-coop`, `gujarati kit:wasm-game`), updated docs & VS Code `5.2.0`, and **33 new `v520_*` CTest suites** bringing total suite coverage to **1,479 / 1,479 passing tests**.
+
+---
+
 # GujaratiLang v5.1.0: Khel-Jivant & Underbash-Setu — Real 2D/3D Game Engine, Gati v2 Physics, Niyantran v2 ECS, Dhwani-SFX, Khel-Web HTML5 Game Bundler, Khel-3D Software Rasterizer & Underbash 3D Live Runtime Bridge (ખેલ-જીવંત અને અંડરબેશ-સેતુ)
 
 GujaratiLang **v5.1.0** is officially released! Reaching **1,446 Automated Tests (100% Pass Rate)** across 7 phases in 100% pure ANSI C99 with zero external dependencies:

@@ -1,13 +1,14 @@
 # GujaratiLang Visual Studio Code Extension
 
-Official syntax highlighting, rich autocomplete snippets, and language tooling for GujaratiLang source files (`.gj`, `.gjc`) in Visual Studio Code, updated for **GujaratiLang v5.1.0: Khel-Jivant Game Engine & Underbash-Setu**
+Official syntax highlighting, rich autocomplete snippets, and language tooling for GujaratiLang source files (`.gj`, `.gjc`) in Visual Studio Code, updated for **GujaratiLang v5.2.0: Khel-Net, Veg-WASM & Modular C99 Core**
 
-Highlights Gujarati Unicode keywords, lowercase Romanized Gujarati keywords, and English keywords, comments, strings, numbers, operators, and 2,750+ standard library functions. Includes 255+ starter snippets covering foundational control flow, post-quantum HTTPS, 3D Blender scripting, GGUF LLM inference, and all computational domains.
+Highlights Gujarati Unicode keywords, lowercase Romanized Gujarati keywords, and English keywords, comments, strings, numbers, operators, and 2,800+ standard library functions. Includes 258+ starter snippets covering foundational control flow, RFC 6455 WebSockets, WebAssembly game compilation, Underbash online co-op, post-quantum HTTPS, 3D Blender scripting, GGUF LLM inference, and all computational domains.
 
 ## Features
 
 - 🌈 **Complete Trilingual Parity**: Highlights all language constructs in native Gujarati (`જો`, `નહિતર`, `છાપો`, `કાર્ય`), Romanized Gujarati (`jo`, `nahi_to`, `chhapo`, `kary`), and English (`if`, `else`, `print`, `fn`).
-- ⚡ **2,750+ Standard Library Built-ins**: Full syntax recognition for:
+- ⚡ **2,800+ Standard Library Built-ins**: Full syntax recognition for:
+  - **Khel-Net, Veg-WASM & Modular C99 Core (v5.2.0)**: `Tarang-WS v2` RFC 6455 WebSockets (`ws_accept_key`, `ws_frame_encode`, `ws_frame_decode`, `ws_serve`, `ws_accept`, `ws_connect`, `ws_send`, `ws_recv`, `ws_close`), Underbash 3D Online Co-op & Studio (`ub_serve_multi`, `ub_server_stop`, `ub_backend_dispatch`, `ub_studio_export`), `Veg-WASM` `.gj` -> `.wasm` compiler (`wasm_compile_game`, `wasm_game_bundle`), `Veg-VM v4` native `OP_CALL_BUILTIN` dispatch, Linux X11/macOS window & audio parity (`game_platform_info`), textured Khel-3D quads (`khel3d_add_quad`, `khel3d_set_texture`), and `Khel-AI` A* pathfinding (`pathfind_astar`).
   - **Khel-Jivant Game Engine & Underbash-Setu (v5.1.0)**: Real Win32/Headless game window & input loop (`game_window_open`, `game_window_present`, `input_key_down`), Khel-2D sprites/tilemaps/camera/particles (`sprite_create`, `canvas_blit`, `tilemap_create`, `particle_emit`), Gati v2 physics & Niyantran v2 ECS (`physics_world`, `physics_step`, `ecs_create`, `ecs_spawn`), Dhwani-SFX & Khel-Web (`sfx_play`, `sfx_mix_wav`, `game_bundle_html`), Khel-3D software rasterizer (`khel3d_render_canvas`), and Underbash-Setu (`ub_arena_create`, `ub_export_levels_js`, `ub_replay_verify`, `ub_serve_once`, `ub_coop_sync`).
   - **Vajra-HTTPS & Sovereign Ecosystem (v5.0.0)**: Post-Quantum X25519+ML-KEM TLS 1.3 auditor & zero-trust proxy (`pq_https_handshake`, `pq_https_seal`, `pq_https_open`, `pq_https_verify`, `pq_audit_url`, `pq_https_serve_once`), `gjx` & Kosh v2 (`gjx_exec`, `kosh_run_script`, `kosh_add_dependency`, `kosh_cache_list`), developer tooling (`gj_format_code`, `gj_test_run`, `web_bundle_html`), Veg-VM v3 calls & disassembler (`vm_disasm`), Chalachitra v2 3D text/orbit/engine/audio (`blender_add_text3d`, `blender_camera_orbit`, `blender_set_engine`, `blender_audio_sync`), and Satya-GGUF v3 token generation (`gguf_generate_tokens`).
   - **Jivant-Net, Veg-VM v2, Satya-Core & Chalachitra 3D (v4.9.0)**: Live TCP relays & Collection CI runner (`api_run_collection`, `http_live_serve_once`), Veg-VM control flow & `.gjbc` persistence (`vm_save_bc`, `vm_load_bc`), GGUF metadata & Q4_0/Q8_0 inference (`gguf_read_metadata`), WAV audio + BMP24 screen hooks (`audio_play_pcm`, `vision_capture_screen`), and Zero-UI Code-to-Blender 3D animation studio (`blender_prompt_to_scene`, `blender_export_script`).
@@ -41,7 +42,7 @@ To try the extension locally, package it from this directory with:
 
 ```powershell
 npx @vscode/vsce package --no-git-tag-version
-code --install-extension .\gujarati-5.1.0.vsix
+code --install-extension .\gujarati-5.2.0.vsix
 ```
 
 ## Extension Release Workflow

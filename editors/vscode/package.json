@@ -1,8 +1,8 @@
 {
   "name": "gujarati",
   "displayName": "GujaratiLang",
-  "description": "Syntax highlighting, autocomplete snippets, and language tooling for GujaratiLang source files (v5.1.0 Khel-Jivant Game Engine & Underbash-Setu — Khel-Window, Khel-2D, Gati v2, Niyantran v2, Dhwani-SFX, Khel-Web, Khel-3D & Underbash 3D Bridge).",
-  "version": "5.1.0",
+  "description": "Syntax highlighting, autocomplete snippets, and language tooling for GujaratiLang source files (v5.2.0 Khel-Net, Veg-WASM & Modular C99 Core — Tarang-WS v2 RFC 6455 WebSockets, Underbash 3D Online Co-op & Persistent Backend, Veg-WASM .gj-to-.wasm Compiler, Veg-VM v4 Native Built-ins, X11/macOS Window & Audio Parity, Khel-AI A* Pathfinding).",
+  "version": "5.2.0",
   "main": "./extension.js",
   "activationEvents": [
     "onLanguage:gujarati"

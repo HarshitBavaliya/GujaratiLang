@@ -1,3 +1,12 @@
+## [5.2.0] - 2026-12-11
+
+### Major Release — Synchronized with GujaratiLang v5.2.0 (Khel-Net, Veg-WASM & Modular C99 Core)
+
+- **Tarang-WS v2 Syntax & Snippets**: Added syntax highlighting and hover documentation for RFC 6455 WebSocket functions (`ws_accept_key`, `ws_frame_encode`, `ws_frame_decode`, `ws_serve`, `ws_accept`, `ws_connect`, `ws_send`, `ws_recv`, `ws_close` and trilingual `tarang_ws2_*` / `તરંગ_ડબલ્યુએસ૨_*` aliases).
+- **Underbash 3D Online Co-op & Studio**: Added highlighting, hover docs, and snippets for `ub_serve_multi`, `ub_server_stop`, `ub_backend_dispatch`, and `ub_studio_export`.
+- **Veg-WASM `.gj` -> `.wasm` Game Compiler**: Added highlighting and snippets for `wasm_compile_game` / `wasm_game_bundle` (`veg_wasm_khel_*` / `વેગ_વોસમ_ખેલ_*`).
+- **Khel-AI & Khel-3D Quads**: Added highlighting and snippets for `pathfind_astar` (`khel_ai_path_shodh` / `ખેલ_એઆઈ_પથ_શોધ`), `khel3d_add_quad`, `khel3d_set_texture`, and `game_platform_info`.
+
 ## [5.1.0] - 2026-12-11
 
 ### Major Release — Synchronized with GujaratiLang v5.1.0 (Khel-Jivant Game Engine & Underbash-Setu)

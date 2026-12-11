@@ -1,7 +1,7 @@
 # GujaratiLang project handoff
 
 Use this file to resume work on GujaratiLang in a later session or with another
-coding assistant. It summarizes the project state as of **2026-12-11 (v5.1.0 built & verified locally)**.
+coding assistant. It summarizes the project state as of **2026-12-11 (v5.2.0 built & verified locally)**.
 Recheck `git status`, `CMakeLists.txt`, and Marketplace status before acting
 because versions and workflow status can change.
 
@@ -10,20 +10,35 @@ because versions and workflow status can change.
 - **Repository:** <https://github.com/HarshitBavaliya/GujaratiLang>
 - **Default branch:** `main`
 - **Local workspace:** `D:\gujaratilang`
-- **Core architecture:** Single-compilation-unit pure ANSI C99 interpreter, AOT compiler, WebAssembly emitter, and multi-domain runtime in [src/main.c](file:///D:/gujaratilang/src/main.c) (~51.7k lines, zero external C dependencies).
+- **Core architecture:** Modular zero-dependency pure ANSI C99 interpreter, AOT compiler, WebAssembly emitter, and multi-domain runtime split across [src/gj_internal.h](file:///D:/gujaratilang/src/gj_internal.h) and 9 compilation units ([src/lexer.c](file:///D:/gujaratilang/src/lexer.c), [src/parser.c](file:///D:/gujaratilang/src/parser.c), [src/vm.c](file:///D:/gujaratilang/src/vm.c), [src/game.c](file:///D:/gujaratilang/src/game.c), [src/net.c](file:///D:/gujaratilang/src/net.c), [src/ai.c](file:///D:/gujaratilang/src/ai.c), [src/underbash.c](file:///D:/gujaratilang/src/underbash.c), [src/builtins_legacy.c](file:///D:/gujaratilang/src/builtins_legacy.c), [src/main.c](file:///D:/gujaratilang/src/main.c)).
 - **Trilingual parity:** Programs (`.gj`) support **Native Gujarati Unicode** (`આવો`, `છાપો`, `જો`, `કાર્ય`), **Romanized Gujarati** (`aavo`, `chhapo`, `jo`, `kary`), and **English** (`start`, `print`, `if`, `function`) keywords interchangeably.
 
 ---
 
-## Current state (v5.1.0 built & verified locally)
+## Current state (v5.2.0 built & verified locally)
 
-- **Build version:** `5.1.0` in [CMakeLists.txt](file:///D:/gujaratilang/CMakeLists.txt#L5) and [src/main.c](file:///D:/gujaratilang/src/main.c), with **1,446 CTest cases** (`1,434` unit/feature + `12` example tests).
-- **VS Code extension:** Updated to `v5.1.0` ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js`, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`).
-- **Website & docs:** Added [docs/GAME_DEV.md](file:///D:/gujaratilang/docs/GAME_DEV.md) and updated [docs/GETTING_STARTED.md](file:///D:/gujaratilang/docs/GETTING_STARTED.md), [README.md](file:///D:/gujaratilang/README.md), and [release/RELEASE_NOTES.md](file:///D:/gujaratilang/release/RELEASE_NOTES.md) for `v5.1.0`.
+- **Build version:** `5.2.0` in [CMakeLists.txt](file:///D:/gujaratilang/CMakeLists.txt#L5) and [src/main.c](file:///D:/gujaratilang/src/main.c), with **1,479 CTest cases** (`1,467` unit/feature + `12` example tests).
+- **VS Code extension:** Updated to `v5.2.0` ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js`, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`).
+- **Website & docs:** Updated [docs/GAME_DEV.md](file:///D:/gujaratilang/docs/GAME_DEV.md), [docs/GETTING_STARTED.md](file:///D:/gujaratilang/docs/GETTING_STARTED.md), [README.md](file:///D:/gujaratilang/README.md), and [release/RELEASE_NOTES.md](file:///D:/gujaratilang/release/RELEASE_NOTES.md) for `v5.2.0`.
   ```powershell
   code --install-extension HarshitBavaliya.gujarati
   ```
 - **Website & docs:** Official portal & playground at <https://gujaratilang.hp-square.com/>; developer docs in [docs/](file:///D:/gujaratilang/docs) (`GETTING_STARTED.md`, `GAME_DEV.md`, `LANGUAGE_REFERENCE.md`, `ARCHITECTURE.md`, `DEVELOPER_GUIDE.md`, `LOCAL_LLM_RAG.md`, `SARTHI_JARVIS.md`, `VEGA_DOOT_HPAPICLIENT.md`, `CHALACHITRA_BLENDER.md`, `TEMPLATES_WEB.md`, `TEMPLATES_DESKTOP.md`, `TEMPLATES_ANDROID.md`, `tutorial.md`).
+
+---
+
+## Completed in v5.2.0
+
+**Theme:** *Khel-Net, Veg-WASM & Modular C99 Core* — Modular 9-File C99 Architecture, Real RFC 6455 WebSockets (`Tarang-WS v2`), Underbash 3D Online Co-op & Persistent Backend, `.gj` -> `.wasm` Game Compiler, `Veg-VM v4` Native Built-in Dispatch, X11/macOS Window & Audio Parity, Textured `Khel-3D` Quads & `Khel-AI` A* Pathfinding  
+**Scope:** 7-Phase Release | **Test Suite Size:** 1,479 Automated Tests (`33` new `v520_*` suites)
+
+- **Phase 1 — Modular C99 Refactor:** Split monolithic `src/main.c` into [src/gj_internal.h](file:///D:/gujaratilang/src/gj_internal.h) + 9 clean compilation units (`src/lexer.c`, `src/parser.c`, `src/vm.c`, `src/game.c`, `src/net.c`, `src/ai.c`, `src/underbash.c`, `src/builtins_legacy.c`, `src/main.c`) wired in [CMakeLists.txt](file:///D:/gujaratilang/CMakeLists.txt).
+- **Phase 2 — `Tarang-WS v2` (Real RFC 6455 WebSockets):** SHA-1 + `258EAFA5-E914-47DA-95CA-C5AB0DC85B11` + Base64 handshake, masked/unmasked RFC 6455 frames, loopback server/client (`ws_accept_key`, `ws_frame_encode`, `ws_frame_decode`, `ws_serve`, `ws_accept`, `ws_connect`, `ws_send`, `ws_recv`, `ws_close` with `tarang_ws2_*` / `તરંગ_ડબલ્યુએસ૨_*`).
+- **Phase 3 — Underbash 3D Online Co-op & Persistent Backend:** Multi-route HTTP + `/ws/coop` WebSocket server (`ub_serve_multi`, `ub_server_stop`, `ub_backend_dispatch`, CLI `gujarati underbash:serve`) with optional JSON disk persistence (`/api/health`, `/api/auth/register`, `/api/auth/login`, `/api/progress/save`, `/api/progress/load`, `/api/leaderboard`, `/levels.json`, `/ws/coop` `P1 Aria` / `P2 Kael` sync) plus interactive studio exporter (`ub_studio_export`, `gujarati underbash:studio`).
+- **Phase 4 — `Veg-WASM` (`.gj` -> `.wasm` Game Compiler):** Emits standalone WebAssembly 1.0 binaries (`\0asm` v1) importing canvas/input/SFX hooks and bundles playable HTML5 `<canvas>` + WebAudio runners (`wasm_compile_game`, `wasm_game_bundle`, CLI `gujarati wasm:game`).
+- **Phase 5 — `Veg-VM v4` Native Built-in Dispatch (`OP_CALL_BUILTIN`):** Direct VM bytecode opcode dispatch for hot game/math/physics/canvas built-ins (`abs`, `sqrt`, `sin`, `cos`, `min`, `max`, `clamp`, `floor`, `ceil`, `pow`, `time_delta`, `input_key_down`, `aabb_overlap`, `canvas_clear`, `canvas_fill_rect`, `print_num`) with `builtins_dispatched` counter & disassembler support.
+- **Phase 6 — Linux X11 / macOS Window & Audio Parity + `Khel-AI` + Textured Quads:** Dynamic `dlopen("libX11.so.6")` window backend & non-blocking `aplay`/`afplay` SFX parity (`game_platform_info`), pure-C99 A* grid pathfinding (`pathfind_astar` / `khel_ai_path_shodh` / `ખેલ_એઆઈ_પથ_શોધ`), and perspective-correct UV textured quads (`khel3d_add_quad`, `khel3d_set_texture`).
+- **Phase 7 — Starter Kits 41–42, Docs, VS Code & Tests:** `--kit=ws-coop`, `--kit=wasm-game`, `33` `v520_*` CTest suites (**1,479 total**), updated docs, VS Code `5.2.0`, and `RELEASE_NOTES.md`.
 
 ---
 
@@ -42,18 +57,9 @@ because versions and workflow status can change.
 
 ---
 
-## Planned Multi-Release Roadmap (`v5.2.0` – `v5.4.0`)
+## Planned Multi-Release Roadmap (`v5.3.0` – `v5.4.0`)
 
-### `v5.2.0` — *Khel-Net, Veg-WASM & Modular C99 Core* (Next Release)
-- **Modular C99 Refactor (Split `src/main.c`):** Break the ~51.7k-line single-file `src/main.c` into clean, zero-dependency C99 compilation units (`src/lexer.c`, `src/parser.c`, `src/vm.c`, `src/game.c`, `src/net.c`, `src/ai.c`, `src/underbash.c`, `src/main.c`, plus internal headers) wired via `CMakeLists.txt` for fast parallel compilation.
-- **Real RFC 6455 WebSockets (`Tarang-WS v2`):** Pure-C99 WebSocket handshake + binary/text frame server/client (`ws_serve`, `ws_send`, `ws_recv`).
-- **Underbash 3D Online Co-op & Persistent Backend:** Multi-route HTTP + WebSocket server in `underbash:serve` (`/api/health`, `/api/auth/*`, `/api/progress/save`, `/api/leaderboard`, `/ws/coop`) + live `P1 Aria` / `P2 Kael` online co-op rooms & `gujarati underbash:studio` arena editor.
-- **True `.gj` → WebAssembly (`.wasm`) Game Compiler:** Compile `.gj` game loops into real `.wasm` bytecode running on HTML5 `<canvas>` + WebAudio.
-- **`Veg-VM v4` Native Built-in Dispatch (`OP_CALL_BUILTIN`):** Fast 60 FPS bytecode frame loops without AST tree-walking overhead.
-- **Linux X11 / macOS Window & Audio Parity + `Khel-AI`:** Dynamic `dlopen("libX11.so")` windowing, `aplay`/`afplay` non-blocking SFX, A* pathfinding (`pathfind_astar`), and textured `Khel-3D` quads.
-- **Starter Kits & Tests:** `--kit=ws-coop`, `--kit=wasm-game`, `v520_*` CTest suites, docs, and VS Code `5.2.0`.
-
-### `v5.3.0` — *Veg-VM v4 Full Coverage, Vidya-IDE v2 & AOT Native Stdlib*
+### `v5.3.0` — *Veg-VM v5 Full Coverage, Vidya-IDE v2 & AOT Native Stdlib* (Next Release)
 - **Full `Veg-VM` Coverage:** Dicts, lists, classes, and closures compiled to bytecode with `--vm` as default fast execution path.
 - **`Vidya-IDE v2` (`Vidya-LSP`):** Live autocomplete, signature help, go-to-definition, and real-time diagnostics in VS Code (`editors/vscode/extension.js`).
 - **Upgraded `--aot` Native Compiler:** Transpile full standard library (`canvas`, `physics`, `http`, `pq_https`) into standalone native executables.

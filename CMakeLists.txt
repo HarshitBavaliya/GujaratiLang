@@ -2,11 +2,21 @@ cmake_minimum_required(VERSION 3.16)
 if(POLICY CMP0091)
     cmake_policy(SET CMP0091 NEW)
 endif()
-project(gujaratilang VERSION 5.1.0 LANGUAGES C)
+project(gujaratilang VERSION 5.2.0 LANGUAGES C)
 
 include(CTest)
 
-add_executable(gujarati src/main.c)
+add_executable(gujarati
+    src/main.c
+    src/lexer.c
+    src/parser.c
+    src/vm.c
+    src/game.c
+    src/net.c
+    src/ai.c
+    src/underbash.c
+    src/builtins_legacy.c
+)
 if(WIN32)
     target_link_libraries(gujarati PRIVATE ws2_32 user32 gdi32)
 endif()
@@ -1458,7 +1468,40 @@ if(BUILD_TESTING)
             v510_kit_underbash_run
             v510_cli_underbash_serve_once
             v510_trilingual_underbash_roman
-            v510_trilingual_underbash_gujarati)
+            v510_trilingual_underbash_gujarati
+            v520_version_cli_520
+            v520_ws_accept_key_rfc6455
+            v520_ws_frame_encode_decode
+            v520_ws_binary_frame_codec
+            v520_ws_loopback_handshake_echo
+            v520_ws_manual_accept_send_recv
+            v520_trilingual_ws_roman
+            v520_trilingual_ws_gujarati
+            v520_ub_backend_routes_auth_save_lb
+            v520_ub_serve_multi_ws_coop
+            v520_ub_studio_export_html
+            v520_cli_underbash_studio
+            v520_trilingual_ub52_roman
+            v520_trilingual_ub52_gujarati
+            v520_wasm_compile_game_valid_binary
+            v520_wasm_compile_game_write_file
+            v520_wasm_game_bundle_html
+            v520_cli_wasm_game
+            v520_trilingual_wasm_game_roman
+            v520_trilingual_wasm_game_gujarati
+            v520_vm_v4_compile_builtin_math
+            v520_vm_v4_canvas_game_loop_60fps
+            v520_vm_v4_disasm_call_builtin
+            v520_vm_v4_gjbc_roundtrip
+            v520_khel_ai_astar_grid
+            v520_khel_ai_astar_diagonal_and_blocked
+            v520_khel3d_textured_quad
+            v520_game_platform_info
+            v520_trilingual_khel_ai_roman
+            v520_trilingual_khel_ai_gujarati
+            v520_kit_ws_coop_run
+            v520_kit_wasm_game_run
+            v520_cli_kit_ws_coop_dry)
         add_test(
             NAME ${test_case}
             COMMAND "${CMAKE_COMMAND}"

@@ -21,6 +21,18 @@ Whether you are writing applications in GujaratiLang or contributing to the C99 
 
 ## Current features
 
+### What's New in v5.2.0: Khel-Net, Veg-WASM & Modular C99 Core (1,479 Automated Tests Milestone)
+
+GujaratiLang **v5.2.0** builds on the v5.1.0 game engine with a **Modular 9-File C99 Core** and **1,479 Automated Tests (100% Pass Rate)** across 7 phases with zero external dependencies ([docs/GAME_DEV.md](docs/GAME_DEV.md)):
+
+- **Modular C99 Refactor (`src/gj_internal.h` + 9 `.c` units)**: Split monolithic `main.c` into `lexer.c`, `parser.c`, `vm.c`, `game.c`, `net.c`, `ai.c`, `underbash.c`, `builtins_legacy.c`, and `main.c` wired in `CMakeLists.txt`.
+- **Tarang-WS v2 (Real RFC 6455 WebSockets)**: Pure-C99 SHA-1/Base64 handshake, masked/unmasked framing, and threaded/manual server & client (`ws_accept_key`, `ws_frame_encode`, `ws_frame_decode`, `ws_serve`, `ws_accept`, `ws_connect`, `ws_send`, `ws_recv`, `ws_close`).
+- **Underbash 3D Online Co-op & Persistent Backend**: Multi-route HTTP + `/ws/coop` WebSocket server (`ub_serve_multi`, `ub_server_stop`, `ub_backend_dispatch`, `gujarati underbash:serve`) supporting `/api/health`, `/api/auth/*`, `/api/progress/*`, `/api/leaderboard`, `/levels.json`, and `P1 Aria` / `P2 Kael` rooms, plus interactive HTML5 editor `ub_studio_export` (`gujarati underbash:studio`).
+- **Veg-WASM (`.gj` -> `.wasm` Game Compiler)**: Emit standalone WebAssembly 1.0 game binaries and playable HTML5 Canvas + WebAudio bundles (`wasm_compile_game`, `wasm_game_bundle`, CLI `gujarati wasm:game`).
+- **Veg-VM v4 Native Built-in Dispatch (`VEG_OP_CALL_BUILTIN`)**: Direct bytecode opcode dispatch for inner-loop math, physics, input, timing, and canvas built-ins.
+- **Linux X11 / macOS Window & Audio Parity, Textured Quads & `Khel-AI`**: Dynamic `dlopen("libX11.so.6")` + `aplay`/`afplay` parity (`game_platform_info`), textured `Khel-3D` quads (`khel3d_add_quad`, `khel3d_set_texture`), and A* pathfinding (`pathfind_astar`).
+- **Starter Kits 41–42**: `--kit=ws-coop` and `--kit=wasm-game`.
+
 ### What's New in v5.1.0: Khel-Jivant Game Engine & Underbash-Setu (1,446 Automated Tests Milestone)
 
 GujaratiLang **v5.1.0** delivers a **7-Phase Game Development Engine** reaching **1,446 Automated Tests (100% Pass Rate)** with zero external dependencies ([docs/GAME_DEV.md](docs/GAME_DEV.md)):
