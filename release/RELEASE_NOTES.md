@@ -1,3 +1,37 @@
+# GujaratiLang v5.0.0: Vajra-HTTPS, GJX, Bhasha-Live, Veg-VM v3, Chalachitra v2 & Satya-GGUF v3 — Post-Quantum HTTPS Proxy & Auditor, Instant `gjx` Runner, Formatter/Tester/HTML5 Web Bundler, VM Functions, 3D Text & Camera Orbit, and Full `.gguf` Generation (વજ્ર-એચટીટીપીએસ અને સાર્વભૌમ પરિસર)
+
+GujaratiLang **v5.0.0** is officially released! This **100-Point Sovereign Flagship Release** spans 6 phases and reaches **1,402 Automated Tests (100% Pass Rate)** in 100% pure ANSI C99 with zero external dependencies:
+
+### 1. Vajra-HTTPS (વજ્ર-એચટીટીપીએસ) — Post-Quantum & Zero-Trust Encrypted HTTP
+- **Hybrid Post-Quantum & Zero-Trust Envelopes:** `pq_https_handshake` (`X25519MLKEM768` / `ML-KEM-1024`), `pq_https_seal` / `pq_https_open` (HMAC-SHA256 authenticated SHA256-CTR AEAD + ML-DSA-65 signatures), and `pq_https_verify` with trilingual aliases (`vajra_sandhi` / `વજ્ર_સંધિ`, etc.).
+- **Live Pure-C99 TLS 1.3 Wire Probe & Auditor:** `pq_audit_url` & CLI `gujarati pq:audit <url> [--live]` inspect live TLS servers (`ClientHello` key share extension `0x11EC` for `X25519MLKEM768` vs classical `X25519`), cipher posture, and quantum safety score (`0-100`).
+- **Local PQ Proxy & Loopback Server:** `pq_https_serve_once` & CLI `gujarati pq:proxy <port> [--once]` serve signed, encrypted envelopes over TCP loopback sockets.
+
+### 2. `gjx` Instant Runner & Kosh v2 (જીજેએક્સ અને કોષ ૨)
+- **Zero-Install Runner:** `gjx <target>` / `gujarati x <target>` & `gjx_exec` execute local `.gj` files, `gujarati_modules/<pkg>` entries (`bin` / `main` / `index.gj` / `<pkg>.gj`), `.gjx_cache/` scripts, and remote HTTPS URLs.
+- **Kosh v2 Package & Script Workflows:** `kosh_run_script` / `gujarati run <script>`, `kosh_add_dependency`, `kosh_cache_list`, and upgraded `pkg:init` / `pkg:add` manifest + `gujarati.lock` SHA-256 tracking.
+
+### 3. `gjfmt`, `gjtest` & `web:bundle` (ભાષા-લાઇવ)
+- **Code Formatter:** `gj_format_code` (`gujarati fmt <file.gj> [--write|--check]`) with trilingual block-indent normalization.
+- **Native Test Runner:** `gj_test_run` (`gujarati test <file.gj|dir>`) executing `test "..." { ... }` blocks with native `assert(...)` / `assert_true(...)` support.
+- **Bhasha-Live Standalone Web Bundler:** `web_bundle_html` (`gujarati web:bundle <app.gj> -o app.html [--title "..."]`) compiles any `.gj` app into a zero-dependency interactive HTML5 bundle.
+
+### 4. Veg-VM v3 (વેગ-વીએમ ૩) — User Functions & Disassembler
+- **Native Function Calls:** Stack bytecode compilation & execution for user-defined functions with `VEG_OP_CALL` / `VEG_OP_RET`, recursion, parameters, and local frames.
+- **Bytecode Disassembler & Direct Execution:** `vm_disasm` (`gujarati vm:disasm <file.gj|file.gjbc>`) and direct `.gjbc` execution (`gujarati app.gjbc`).
+
+### 5. Chalachitra v2 (ચલચિત્ર ૨) — Pro Code-to-Blender 3D Studio
+- `blender_add_text3d` (`chalachitra_akshar3d` / `ચલચિત્ર_અક્ષર3ડી`), `blender_camera_orbit` (`chalachitra_camera_parikrama` / `ચલચિત્ર_કેમેરા_પરિક્રમા`), `blender_set_engine` (`BLENDER_EEVEE_NEXT` / `CYCLES`), `blender_audio_sync`, and automatic host `blender.exe` / `Blender.app` discovery (`docs/CHALACHITRA_BLENDER.md`).
+
+### 6. Satya-GGUF v3 & Production Starter Kits 32–35
+- **Multi-Token Autoregressive GGUF Generation:** `gguf_generate_tokens` (`gguf_shabd_sarjan` / `જીજીયુએફ_શબ્દ_સર્જન`) supporting `F32`, `Q8_0`, and `Q4_0` weights.
+- 🎁 **Starter Kit 32 (`--kit=pq-api`):** Vajra-HTTPS Post-Quantum Encrypted API & Security Auditor.
+- 🎁 **Starter Kit 33 (`--kit=gjx-cli`):** Kosh v2 + GJX Instant CLI Package Tool.
+- 🎁 **Starter Kit 34 (`--kit=blender-logo`):** Chalachitra v2 3D Typography + Orbit Studio.
+- 🎁 **Starter Kit 35 (`--kit=web-bundle`):** Bhasha-Live Interactive Browser Web App.
+
+---
+
 # GujaratiLang v4.9.0: Jivant-Net, Veg-VM v2, Satya-Core & Chalachitra — Live TCP Relays, Control-Flow Bytecode, Q4/Q8 GGUF, WAV/Screen & Zero-UI Code-to-Blender 3D Studio (જીવંત-નેટ, વેગ-વીએમ ૨, સત્ય-કોર અને ચલચિત્ર)
 
 GujaratiLang **v4.9.0** is officially released! This **65-Point Mega-Milestone** ships live Winsock/POSIX TCP relays, automated HPApiClient CI collection execution, `while`/`if`/`else` bytecode compilation with `.gjbc` disk persistence, GGUF metadata + Q4_0/Q8_0 dequantized forward execution, real WAV/BMP24 audio & screen hooks, and **Chalachitra** — a zero-UI code-to-Blender 3D animation & MP4 video generator built for beginners, reaching **1,292 Automated Tests (100% Pass Rate)**:

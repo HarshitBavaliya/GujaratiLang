@@ -1,7 +1,7 @@
 # GujaratiLang project handoff
 
 Use this file to resume work on GujaratiLang in a later session or with another
-coding assistant. It summarizes the project state as of **2026-12-06 (v4.9.0 built & verified locally)**.
+coding assistant. It summarizes the project state as of **2026-12-06 (v5.0.0 built & verified locally)**.
 Recheck `git status`, `CMakeLists.txt`, and Marketplace status before acting
 because versions and workflow status can change.
 
@@ -10,20 +10,34 @@ because versions and workflow status can change.
 - **Repository:** <https://github.com/HarshitBavaliya/GujaratiLang>
 - **Default branch:** `main`
 - **Local workspace:** `D:\gujaratilang`
-- **Core architecture:** Single-compilation-unit pure ANSI C99 interpreter, AOT compiler, WebAssembly emitter, and multi-domain runtime in [src/main.c](file:///D:/gujaratilang/src/main.c) (~46.9k lines, zero external C dependencies).
+- **Core architecture:** Single-compilation-unit pure ANSI C99 interpreter, AOT compiler, WebAssembly emitter, and multi-domain runtime in [src/main.c](file:///D:/gujaratilang/src/main.c) (~49.2k lines, zero external C dependencies).
 - **Trilingual parity:** Programs (`.gj`) support **Native Gujarati Unicode** (`આવો`, `છાપો`, `જો`, `કાર્ય`), **Romanized Gujarati** (`aavo`, `chhapo`, `jo`, `kary`), and **English** (`start`, `print`, `if`, `function`) keywords interchangeably.
 
 ---
 
-## Current state (v4.9.0 built & verified locally)
+## Current state (v5.0.0 built & verified locally)
 
-- **Build version:** `4.9.0` in [CMakeLists.txt](file:///D:/gujaratilang/CMakeLists.txt#L5) and [src/main.c](file:///D:/gujaratilang/src/main.c), passing **1,292 / 1,292 CTest cases (100% pass rate)**.
-- **VS Code extension:** Updated to `v4.9.0` ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js`, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`) and packaged locally as `editors/vscode/gujarati-4.9.0.vsix`.
-- **Website & docs:** Updated [website/index.html](file:///D:/gujaratilang/website/index.html), [website/history.html](file:///D:/gujaratilang/website/history.html), [website/docs.html](file:///D:/gujaratilang/website/docs.html), [docs/CHALACHITRA_BLENDER.md](file:///D:/gujaratilang/docs/CHALACHITRA_BLENDER.md), [README.md](file:///D:/gujaratilang/README.md), and [release/RELEASE_NOTES.md](file:///D:/gujaratilang/release/RELEASE_NOTES.md) for `v4.9.0`. Ready to push/deploy when requested.
+- **Build version:** `5.0.0` in [CMakeLists.txt](file:///D:/gujaratilang/CMakeLists.txt#L5) and [src/main.c](file:///D:/gujaratilang/src/main.c), with **1,402 CTest cases** (`1,390` unit/feature + `12` example tests).
+- **VS Code extension:** Updated to `v5.0.0` ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js`, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`) and packaged locally as `editors/vscode/gujarati-5.0.0.vsix`.
+- **Website & docs:** Updated [website/index.html](file:///D:/gujaratilang/website/index.html), [website/history.html](file:///D:/gujaratilang/website/history.html), [website/docs.html](file:///D:/gujaratilang/website/docs.html), [docs/GETTING_STARTED.md](file:///D:/gujaratilang/docs/GETTING_STARTED.md), [docs/LANGUAGE_REFERENCE.md](file:///D:/gujaratilang/docs/LANGUAGE_REFERENCE.md), [docs/CHALACHITRA_BLENDER.md](file:///D:/gujaratilang/docs/CHALACHITRA_BLENDER.md), [README.md](file:///D:/gujaratilang/README.md), and [release/RELEASE_NOTES.md](file:///D:/gujaratilang/release/RELEASE_NOTES.md) for `v5.0.0`.
   ```powershell
   code --install-extension HarshitBavaliya.gujarati
   ```
-- **Website & docs:** Official portal & playground at <https://gujaratilang.hp-square.com/>; developer docs in [docs/](file:///D:/gujaratilang/docs) (`GETTING_STARTED.md`, `LANGUAGE_REFERENCE.md`, `ARCHITECTURE.md`, `DEVELOPER_GUIDE.md`, `LOCAL_LLM_RAG.md`, `SARTHI_JARVIS.md`, `TEMPLATES_WEB.md`, `TEMPLATES_DESKTOP.md`, `TEMPLATES_ANDROID.md`, `tutorial.md`).
+- **Website & docs:** Official portal & playground at <https://gujaratilang.hp-square.com/>; developer docs in [docs/](file:///D:/gujaratilang/docs) (`GETTING_STARTED.md`, `LANGUAGE_REFERENCE.md`, `ARCHITECTURE.md`, `DEVELOPER_GUIDE.md`, `LOCAL_LLM_RAG.md`, `SARTHI_JARVIS.md`, `VEGA_DOOT_HPAPICLIENT.md`, `CHALACHITRA_BLENDER.md`, `TEMPLATES_WEB.md`, `TEMPLATES_DESKTOP.md`, `TEMPLATES_ANDROID.md`, `tutorial.md`).
+
+---
+
+## Completed in v5.0.0
+
+**Theme:** *Vajra-HTTPS, GJX, Bhasha-Live, Veg-VM v3 & Chalachitra v2* — Post-Quantum End-to-End Encrypted HTTP & Live TLS 1.3 Wire Auditor, `gjx` (`npx`-style Runner), `gjfmt`/`gjtest`/`web:bundle`, Function-Capable `--vm` & `.gjbc`, Audio-Synced 3D Studio & Full `.gguf` Token Generation  
+**Scope:** 100-Point Sovereign Flagship Milestone (6 Phases) | **Test Suite Size:** 1,402 Automated Tests (`110` new `v500_*` suites)
+
+- **Phase 1 — `Vajra-HTTPS` (વજ્ર-એચટીટીપીએસ, 22 pts):** Post-quantum end-to-end encrypted HTTP envelopes (`X25519+ML-KEM-768` / `ML-KEM-1024` + `ML-DSA-65` + HMAC-authenticated `SHA256-CTR` AEAD via `pq_https_handshake`, `pq_https_seal`, `pq_https_open`, `pq_https_verify`), live TLS 1.3 + `X25519MLKEM768` wire auditor (`pq_audit_url`, `gujarati pq:audit`), and PQ loopback proxy/middleware (`pq_https_serve_once`, `gujarati pq:proxy`).
+- **Phase 2 — `gjx` & `Kosh v2` (જીજેએક્સ અને કોષ ૨, 18 pts):** `gjx` / `gujarati x <pkg|url|script>` instant runner (`gjx_exec`, `.gjx_cache/`), `gujarati.json` `"scripts"`/`"bin"` (`gujarati run`, `kosh_run_script`), cache listing (`kosh_cache_list`), and upgraded `pkg:add`/`kosh_add_dependency` with remote HTTP/HTTPS fetch, manifest dependency updates & `gujarati.lock` SHA-256 verification.
+- **Phase 3 — `gjfmt`, `gjtest` & `web:bundle` (ભાષા-લાઇવ, 18 pts):** Built-in trilingual formatter (`gj_format_code`, `gujarati fmt`), native unit test runner (`gj_test_run`, `gujarati test`, `assert`), and single-file interactive HTML5 web bundler (`web_bundle_html`, `gujarati web:bundle <app.gj> -o app.html`).
+- **Phase 4 — `Veg-VM v3` (વેગ-વીએમ ૩, 14 pts):** User-defined function compilation & calls (`VEG_OP_CALL`, `VEG_OP_RET`), bytecode disassembler (`vm_disasm`, `gujarati vm:disasm`), and direct `.gjbc` execution (`gujarati app.gjbc`).
+- **Phase 5 — `Chalachitra v2` (ચલચિત્ર ૨, 16 pts):** `blender_add_text3d`, `blender_camera_orbit`, `blender_set_engine` (`BLENDER_EEVEE_NEXT` / `CYCLES`), `blender_audio_sync`, and automatic `Blender Foundation\blender.exe` / `/Applications/Blender.app` discovery.
+- **Phase 6 — `Satya-GGUF v3`, Starter Kits 32–35 & Release (12 pts):** Multi-token autoregressive `.gguf` generation (`gguf_generate_tokens`), kits (`pq-api`, `gjx-cli`, `blender-logo`, `web-bundle`), 110 `v500_*` CTest suites (**1,402 total**), VS Code `5.0.0` (`.vsix`), docs, and website updates.
 
 ---
 
@@ -118,7 +132,7 @@ ctest --test-dir build --build-config Release --output-on-failure
 ```
 
 On Linux/macOS, run the built interpreter as `./build/gujarati ./examples/string_utils.gj`.
-The current `v4.9.0` test suite has **1,292 test cases** (`1,280` unit/feature + `12` example tests).
+The current `v5.0.0` test suite has **1,402 test cases** (`1,390` unit/feature + `12` example tests).
 
 ---
 

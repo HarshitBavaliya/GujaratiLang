@@ -20,6 +20,17 @@ Whether you are writing applications in GujaratiLang or contributing to the C99 
 
 ## Current features
 
+### What's New in v5.0.0: Vajra-HTTPS, GJX, Bhasha-Live, Veg-VM v3, Chalachitra v2 & Satya-GGUF v3 (1,402 Automated Tests Milestone)
+
+GujaratiLang **v5.0.0** delivers a **100-Point Sovereign Flagship Milestone** across 6 phases reaching **1,402 Automated Tests (100% Pass Rate)** with zero external dependencies:
+
+- **Vajra-HTTPS (Post-Quantum & Zero-Trust Encrypted HTTP)**: Hybrid X25519+ML-KEM-768 / ML-KEM-1024 + ML-DSA-65 + HMAC-SHA256 authenticated SHA256-CTR AEAD envelopes (pq_https_handshake, pq_https_seal, pq_https_open, pq_https_verify), pure-C99 live TLS 1.3 X25519MLKEM768 wire auditor (pq_audit_url, CLI pq:audit), and loopback proxy (pq_https_serve_once, CLI pq:proxy).
+- **gjx Instant Runner & Kosh v2**: Zero-install script & package execution (gjx <target>, gujarati x <target>, gjx_exec, .gjx_cache/), gujarati.json scripts (gujarati run <script>, kosh_run_script), cache listing (kosh_cache_list), and upgraded pkg:add/kosh_add_dependency with remote HTTPS fetch & gujarati.lock SHA-256 verification.
+- **gjfmt, gjtest & Bhasha-Live Web Bundler**: Native code formatter (gj_format_code, CLI mt), native test runner (gj_test_run, CLI 	est, ssert), and single-file interactive HTML5 bundler (web_bundle_html, CLI web:bundle <app.gj> -o app.html).
+- **Veg-VM v3 (Functions & Disassembler)**: User-defined function compilation and calls (VEG_OP_CALL, VEG_OP_RET), bytecode disassembler (m_disasm, CLI m:disasm), and direct .gjbc execution (gujarati app.gjbc).
+- **Chalachitra v2 (Pro Blender 3D Studio)**: Extruded 3D typography (lender_add_text3d), 360-degree camera orbit (lender_camera_orbit), Cycles/EEVEE Next engine control (lender_set_engine), audio-reactive keyframes (lender_audio_sync), and automatic host lender.exe/Blender.app discovery ([docs/CHALACHITRA_BLENDER.md](docs/CHALACHITRA_BLENDER.md)).
+- **Satya-GGUF v3 & Starter Kits 32–35**: Autoregressive multi-token GGUF generation (gguf_generate_tokens) and 4 new starter kits (--kit=pq-api, --kit=gjx-cli, --kit=blender-logo, --kit=web-bundle).
+
 ### What's New in v4.9.0: Jivant-Net, Veg-VM v2, Satya-Core & Chalachitra — Live TCP Relays, Control-Flow Bytecode, Q4/Q8 GGUF, WAV/Screen & Zero-UI Code-to-Blender 3D Studio (1,292 Automated Tests Milestone)
 
 GujaratiLang v4.9.0 delivers a **65-Point Mega-Milestone** across 6 phases reaching **1,292 Automated Tests (100% Pass Rate)** with zero external dependencies:

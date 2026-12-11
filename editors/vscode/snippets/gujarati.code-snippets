@@ -3160,5 +3160,69 @@
       "print(\"CI Passed: \" + lakhan(res[\"passed\"]) + \"/\" + lakhan(res[\"total\"]));"
     ],
     "description": "Execute an API collection against HPApiClient/local endpoints with CI status verification."
+  },
+  "Vajra-HTTPS Post-Quantum Envelope (v5.0.0)": {
+    "prefix": [
+      "vajra_pq_https",
+      "pq_https"
+    ],
+    "body": [
+      "// Hybrid X25519 + ML-KEM-768 + ChaCha20-Poly1305 AEAD & ML-DSA-65 HTTPS payload protection",
+      "peer = pq_https_handshake(\"${1:X25519MLKEM768}\");",
+      "hs = pq_https_handshake(\"${1:X25519MLKEM768}\", peer[\"kem_public_hex\"], peer[\"sig_public_hex\"]);",
+      "pkt = pq_https_seal(\"${2:POST /api/transfer}\", hs[\"session_key_hex\"], hs[\"sig_private_hex\"]);",
+      "res = pq_https_open(pkt, hs[\"session_key_hex\"]);",
+      "print(\"Verified: \" + lakhan(res[\"ok\"]) + \" | Suite: \" + res[\"suite\"]);"
+    ],
+    "description": "Create a post-quantum hybrid X25519+ML-KEM-768+ChaCha20-Poly1305 encrypted HTTPS envelope."
+  },
+  "GJX Instant Script & Package Runner (v5.0.0)": {
+    "prefix": [
+      "gjx_run",
+      "gjx_exec"
+    ],
+    "body": [
+      "res = gjx_exec(\"${1:hello}\");",
+      "print(\"Source: \" + res[\"source\"] + \" | Executed: \" + lakhan(res[\"executed\"]));"
+    ],
+    "description": "Execute a GujaratiLang file, local gujarati_modules tool, or cached script with gjx."
+  },
+  "Bhasha-Live Standalone HTML Web Bundle (v5.0.0)": {
+    "prefix": [
+      "web_bundle",
+      "bhasha_live"
+    ],
+    "body": [
+      "src = \"start\\nprint \\\"Hello from GujaratiLang Web\\\";\\nend\\n\";",
+      "res = web_bundle_html(src, \"${1:app.html}\", \"${2:GujaratiLang App}\");",
+      "print(\"Bundled: \" + res[\"output_path\"] + \" (\" + lakhan(res[\"bytes\"]) + \" bytes)\");"
+    ],
+    "description": "Bundle GujaratiLang source into a self-contained runnable HTML web app."
+  },
+  "Chalachitra v2 3D Text Logo & Camera Orbit (v5.0.0)": {
+    "prefix": [
+      "blender_logo",
+      "chalachitra_v2"
+    ],
+    "body": [
+      "sc = blender_scene_create(\"${1:LogoStudio}\", 30, 120);",
+      "sc = blender_set_engine(sc, \"${2:BLENDER_EEVEE_NEXT}\", 64);",
+      "sc = blender_add_text3d(sc, \"${3:GujaratiLang}\", 0.25);",
+      "sc = blender_camera_orbit(sc, 6.0, 2.0, 360);",
+      "out = blender_export_script(sc, \"${4:logo_studio.py}\", \"${5:logo.mp4}\");",
+      "print(\"Exported: \" + out[\"script_path\"]);"
+    ],
+    "description": "Scaffold a Chalachitra v2 3D extruded typography + orbiting camera Blender script."
+  },
+  "Satya-GGUF v3 Autoregressive Token Generation (v5.0.0)": {
+    "prefix": [
+      "gguf_generate",
+      "gguf_gen"
+    ],
+    "body": [
+      "gen = gguf_generate_tokens(\"${1:model.gguf}\", \"${2:Namaste}\", ${3:8}, 0.7, \"${4:Q4_0}\");",
+      "print(\"Generated tokens: \" + lakhan(gen[\"generated_count\"]) + \" | \" + gen[\"text\"]);"
+    ],
+    "description": "Generate multi-token autoregressive sequences from a GGUF v3 binary model."
   }
 }

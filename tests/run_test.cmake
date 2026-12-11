@@ -3189,7 +3189,7 @@ p = platform_nam();
 chhapo (p == "windows" || p == "linux" || p == "macos");
 aavjo
 ]=])
-    set(expected_stdout "4.9.0\n1\n")
+    set(expected_stdout "5.0.0\n1\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "builtin_env")
@@ -3604,7 +3604,7 @@ chhapo 1;
 aavjo
 ]=])
     set(program_arguments "-v")
-    set(expected_stdout "4.9.0\n")
+    set(expected_stdout "5.0.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v120_url_and_static_web")
@@ -3963,7 +3963,7 @@ tr = debug_trace(0);
 chhapo tr;
 aavjo
 ]=])
-    set(expected_stdout "4.9.0\n1\n0\n")
+    set(expected_stdout "5.0.0\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
@@ -3987,7 +3987,7 @@ elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
 છાપો મેમ["version"];
 આવજો
 ]=])
-    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n4.9.0\n")
+    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n5.0.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -4907,7 +4907,7 @@ ver = bhasha_avrutti();
 print ver;
 end
 ]=])
-    set(expected_stdout "4.9.0\n1\n1\n4.9.0\n")
+    set(expected_stdout "5.0.0\n1\n1\n5.0.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
@@ -4955,7 +4955,7 @@ elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
 છાપો ખોટું_મૂલ્ય;
 આવજો
 ]=])
-    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n4.9.0\n1\n1\n0\n")
+    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n5.0.0\n1\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5212,7 +5212,7 @@ connected
 હર્ષિત
 ખાતા
 નમસ્તે, ગુજરાતી!
-4.9.0
+5.0.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5354,7 +5354,7 @@ Android
 હર્ષિત
 નમસ્તે ભારત
 દબાવો
-4.9.0
+5.0.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5453,7 +5453,7 @@ elseif(TEST_CASE STREQUAL "v230_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n4.9.0\n")
+    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n5.0.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5563,7 +5563,7 @@ elseif(TEST_CASE STREQUAL "v240_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n4.9.0\n")
+    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n5.0.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5578,7 +5578,7 @@ end
 ]=])
     set(expected_stdout "1
 1
-4.9.0
+5.0.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5828,7 +5828,7 @@ elseif(TEST_CASE STREQUAL "v250_gujarati_syntax")
 મોકલેલ
 1
 ગુપ્ત_૧૨૩
-4.9.0
+5.0.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -8015,7 +8015,7 @@ print 1;
 end
 ]=])
     set(program_arguments "--version")
-    set(expected_stdout [=[4.9.0
+    set(expected_stdout [=[5.0.0
 ]=])
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -18677,25 +18677,28 @@ elseif(TEST_CASE STREQUAL "v490_cli_help_v490")
     set(source "start\nend\n")
     set(program_arguments "--help")
     set(expected_stdout [=[
-GujaratiLang v4.9.0 — The Sovereign Gujarati Programming Language
+GujaratiLang v5.0.0 — The Sovereign Gujarati Programming Language
 Usage:
-  gujarati <file.gj>                       Run a GujaratiLang program
-  gujarati --vm <file.gj>                  Run via Veg-VM v2 bytecode engine
+  gujarati <file.gj|file.gjbc>             Run a GujaratiLang program or .gjbc bytecode
+  gujarati --vm <file.gj>                  Run via Veg-VM v3 bytecode engine
   gujarati --repl                          Start interactive REPL
   gujarati -v, --version                   Show version information
   gujarati -h, --help                      Show this help message
 
 Tooling & Subcommands:
-  gujarati compile:bc / vm:bench           Veg-VM bytecode compiler & benchmark
+  gujarati compile:bc / vm:bench / vm:disasm  Veg-VM bytecode compiler, bench & disasm
+  gujarati fmt / test / web:bundle         Formatter, unit runner & HTML web bundler
   gujarati sarthi:hud [--listen]           Jivant-Sarthi live Web HUD & assistant
   gujarati gguf:run <model.gguf>           Satya-GGUF binary forward pass runner
   gujarati api:bridge / api:mock [--listen]  Vega-Doot HPApiClient live TCP relays
   gujarati api:run <collection.json>       Vega-Doot HPApiClient CI collection runner
+  gujarati pq:audit / pq:proxy             Vajra-HTTPS post-quantum auditor & tunnel
+  gujarati x / run <pkg|script>            GJX instant runner & Kosh script executor
   gujarati blender:check / blender:render  Chalachitra zero-UI Blender 3D studio
   gujarati lsp [--check]                   Start Vidya-LSP JSON-RPC language server
   gujarati pkg:init / pkg:add / pkg:verify Kosh-Prabandhak package manager
   gujarati llm:infer / llm:finetune / llm:serve [--listen]  Local LLM inference & server
-  gujarati new <name> [--kit=<kit>]        Scaffold starter kit (blender, api-ci, hpapi, sarthi)
+  gujarati new <name> [--kit=<kit>]        Scaffold starter kit (pq-api, gjx-cli, blender-logo, web-bundle)
   gujarati docs [topic]                    Display built-in language documentation
 ]=])
     set(expected_stderr "")
@@ -19156,6 +19159,1545 @@ elseif(TEST_CASE STREQUAL "v490_trilingual_chalachitra_gujarati")
 આવજો
 ]=])
     set(expected_stdout "1\n90\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_pq_handshake_defaults")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+s1 = pq_https_handshake();
+s2 = pq_https_handshake();
+print s1["protocol"];
+print s1["kem"];
+print s1["sig_alg"];
+print s1["quantum_bits"];
+print s1["status"];
+print (s1["session_id"] != s2["session_id"]);
+end
+]=])
+    set(expected_stdout "Vajra-HTTPS/1.0\nX25519+ML-KEM-768\nML-DSA-65\n256\nestablished\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_pq_handshake_custom_peer")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+s = pq_https_handshake("api.hp-square.com", "ML-KEM-1024");
+print s["peer"];
+print s["kem"];
+print (lambai(s["enc_key"]) == 64);
+print (lambai(s["mac_key"]) == 64);
+print (lambai(s["sig_key"]) == 64);
+end
+]=])
+    set(expected_stdout "api.hp-square.com\nML-KEM-1024\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_pq_seal_and_open_roundtrip")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+s = pq_https_handshake("payments.local");
+msg = "{\"amount\":4200,\"currency\":\"INR\"}";
+env = pq_https_seal(s, "POST", "/v1/pay", msg, "tenant-42");
+dec = pq_https_open(s, env, "tenant-42");
+print env["sealed"];
+print (env["ciphertext"] != msg);
+print env["headers"]["X-Vajra-KEM"];
+print dec["ok"];
+print dec["verified"];
+print (dec["plaintext"] == msg);
+print dec["path"];
+end
+]=])
+    set(expected_stdout "1\n1\nX25519+ML-KEM-768\n1\n1\n1\n/v1/pay\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_pq_seal_unique_nonce_per_call")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+s = pq_https_handshake("nonce-test");
+e1 = pq_https_seal(s, "POST", "/x", "same-secret-payload", "aad");
+e2 = pq_https_seal(s, "POST", "/x", "same-secret-payload", "aad");
+print (lambai(e1["nonce"]) == 24);
+print (e1["nonce"] != e2["nonce"]);
+print (e1["ciphertext"] != e2["ciphertext"]);
+end
+]=])
+    set(expected_stdout "1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_pq_open_rejects_tampered_ciphertext")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+s = pq_https_handshake("tamper-ct");
+env = pq_https_seal(s, "POST", "/pay", "transfer=100", "ctx");
+env["ciphertext"] = "deadbeefdeadbeef";
+dec = pq_https_open(s, env, "ctx");
+print dec["ok"];
+print dec["verified"];
+print dec["error"];
+print (dec["plaintext"] == "");
+end
+]=])
+    set(expected_stdout "0\n0\nauth_tag_mismatch\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_pq_open_rejects_tampered_tag")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+s = pq_https_handshake("tamper-tag");
+env = pq_https_seal(s, "GET", "/me", "secret", "ctx");
+env["tag"] = "0000000000000000000000000000000000000000000000000000000000000000";
+dec = pq_https_open(s, env, "ctx");
+print dec["ok"];
+print dec["error"];
+end
+]=])
+    set(expected_stdout "0\nauth_tag_mismatch\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_pq_open_rejects_wrong_aad")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+s = pq_https_handshake("wrong-aad");
+env = pq_https_seal(s, "POST", "/v1", "hello", "tenant-A");
+dec = pq_https_open(s, env, "tenant-B");
+print dec["ok"];
+print dec["verified"];
+end
+]=])
+    set(expected_stdout "0\n0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_pq_open_rejects_wrong_session")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+s1 = pq_https_handshake("peer-1");
+s2 = pq_https_handshake("peer-2");
+env = pq_https_seal(s1, "POST", "/v1", "secret-msg", "aad");
+dec = pq_https_open(s2, env, "aad");
+print dec["ok"];
+print dec["verified"];
+end
+]=])
+    set(expected_stdout "0\n0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_pq_open_rejects_tampered_signature")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+s = pq_https_handshake("tamper-sig");
+env = pq_https_seal(s, "POST", "/v1", "signed-msg", "aad");
+env["signature"] = "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
+dec = pq_https_open(s, env, "aad");
+print dec["ok"];
+print dec["error"];
+end
+]=])
+    set(expected_stdout "0\nauth_tag_mismatch\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_pq_verify_valid_and_tampered")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+s = pq_https_handshake("verify-api");
+env = pq_https_seal(s, "PUT", "/item/7", "{\"qty\":5}", "prod");
+print pq_https_verify(s, env, "prod");
+print pq_https_verify(s, env, "staging");
+env["method"] = "DELETE";
+print pq_https_verify(s, env, "prod");
+end
+]=])
+    set(expected_stdout "1\n0\n0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_pq_audit_url_https_offline")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+aud = pq_audit_url("https://gujaratilang.hp-square.com/docs.html");
+print aud["scheme"];
+print aud["port"];
+print aud["https_enabled"];
+print aud["vajra_recommended"];
+print aud["score"];
+print aud["grade"];
+end
+]=])
+    set(expected_stdout "https\n443\n1\n1\n60\nC\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_pq_audit_url_http_insecure")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+aud = pq_audit_url("http://127.0.0.1:8080/login");
+print aud["scheme"];
+print aud["port"];
+print aud["https_enabled"];
+print aud["score"];
+print aud["grade"];
+end
+]=])
+    set(expected_stdout "http\n8080\n0\n15\nF\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_pq_serve_once_loopback")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+s = pq_https_handshake("loopback-srv");
+srv = pq_https_serve_once(0, s, "{\"balance\":999}", 10);
+dec = pq_https_open(s, srv["envelope"], "vajra-srv");
+print srv["bound"];
+print (srv["port"] > 0);
+print srv["kem"];
+print srv["status"];
+print dec["ok"];
+print dec["plaintext"];
+end
+]=])
+    set(expected_stdout "1\n1\nX25519+ML-KEM-768\nvajra_listening\n1\n{\"balance\":999}\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_pq_audit")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "pq:audit" "https://api.example.com/v1")
+    set(expected_stdout [=[
+[Vajra-HTTPS Post-Quantum Auditor v5.0.0] Target: https://api.example.com:443/v1
+  HTTPS: yes | Live Probed: no | TLS 1.3: unknown | PQC Group: none | Score: 60/100
+  Recommendation: Wrap sensitive API payloads with pq_https_seal() (X25519+ML-KEM-768 + ML-DSA-65).
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_pq_proxy_once")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "pq:proxy" "0" "--once")
+    set(expected_stdout [=[
+[Vajra-HTTPS Quantum-Safe Tunnel v5.0.0] Loopback Port: 4843 | Suite: X25519+ML-KEM-768 + ML-DSA-65
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_trilingual_vajra_roman")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+aavo
+s = vajra_sandhi("roman-peer");
+env = vajra_bandho(s, "POST", "/dhan", "namaste-vajra", "guj");
+ok = vajra_chakasani(s, env, "guj");
+dec = vajra_kholo(s, env, "guj");
+aud = vajra_tapas("https://gujaratilang.hp-square.com/");
+chhapo ok;
+chhapo dec["plaintext"];
+chhapo aud["https_enabled"];
+aavjo
+]=])
+    set(expected_stdout "1\nnamaste-vajra\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_trilingual_vajra_gujarati")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+આવો
+સ = વજ્ર_સંધિ("gu-peer");
+લિફાફો = વજ્ર_બાંધો(સ, "POST", "/ધન", "જય-ગુજરાત", "સુરક્ષા");
+સાચું = વજ્ર_ચકાસણી(સ, લિફાફો, "સુરક્ષા");
+ખુલ્લું = વજ્ર_ખોલો(સ, લિફાફો, "સુરક્ષા");
+તપાસ = વજ્ર_તપાસ("https://gujaratilang.hp-square.com/");
+છાપો સાચું;
+છાપો ખુલ્લું["plaintext"];
+છાપો તપાસ["vajra_recommended"];
+આવજો
+]=])
+    set(expected_stdout "1\nજય-ગુજરાત\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_pq_empty_payload_roundtrip")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+s = pq_https_handshake("empty-test");
+env = pq_https_seal(s, "GET", "/ping", "", "hdr");
+dec = pq_https_open(s, env, "hdr");
+print env["plaintext_bytes"];
+print dec["ok"];
+print (dec["plaintext"] == "");
+end
+]=])
+    set(expected_stdout "0\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_gjx_exec_direct_file")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+file_lakho("v50_direct_tool.gj", "start\nprint \"gjx_direct_ok\";\nend\n");
+r = gjx_exec("v50_direct_tool.gj");
+print r["resolved"];
+print r["source"];
+print r["executed"];
+print r["exit_code"];
+print (lambai(r["sha256"]) == 64);
+end
+]=])
+    set(expected_stdout "gjx_direct_ok\n1\nfile\n1\n0\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_gjx_exec_local_module_bin")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+project_scaffold_write("gujarati_modules/v50bin2", "breeze");
+file_lakho("gujarati_modules/v50bin2/gujarati.json", "{\"name\":\"v50bin2\",\"version\":\"1.0.0\",\"bin\":{\"v50bin2\":\"cli.gj\"}}");
+file_lakho("gujarati_modules/v50bin2/cli.gj", "start\nprint \"bin_cli_ran\";\nend\n");
+r = gjx_exec("v50bin2");
+print r["resolved"];
+print r["source"];
+print r["executed"];
+end
+]=])
+    set(expected_stdout "bin_cli_ran\n1\nlocal_module\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_gjx_exec_caches_and_reuses")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+file_lakho("v50_seed.gj", "start\nend\n");
+gjx_exec("v50_seed.gj", {"dry_run": 1});
+file_lakho(".gjx_cache/v50_cached_pkg.gj", "start\nprint \"from_gjx_cache\";\nend\n");
+r = gjx_exec("v50_cached_pkg");
+print r["resolved"];
+print r["source"];
+print r["executed"];
+end
+]=])
+    set(expected_stdout "from_gjx_cache\n1\ncache\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_gjx_exec_missing_target")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = gjx_exec("nonexistent_pkg_xyz_999");
+print r["resolved"];
+print r["source"];
+print r["executed"];
+end
+]=])
+    set(expected_stdout "0\nmissing\n0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_kosh_add_dependency_manifest_and_lock")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+file_lakho("v50_manifest.json", "{\"name\":\"demo\",\"version\":\"1.0.0\",\"dependencies\":{}}");
+res = kosh_add_dependency("v50_math", "^2.1.0", "v50_manifest.json");
+m = file_vancho("v50_manifest.json");
+lk = file_vancho("gujarati.lock");
+print res["added"];
+print (lambai(res["sha256"]) == 64);
+print (shodho(m, "v50_math") >= 0);
+print (shodho(lk, "v50_math") >= 0);
+end
+]=])
+    set(expected_stdout "1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_kosh_run_script_dry_run")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = kosh_run_script("build", "{\"name\":\"app\",\"scripts\":{\"start\":\"gujarati app.gj\",\"build\":\"gujarati build.gj\"}}", 1);
+print r["found"];
+print r["script"];
+print r["command"];
+print r["executed"];
+end
+]=])
+    set(expected_stdout "1\nbuild\ngujarati build.gj\n0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_kosh_run_script_exec_gj")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+file_lakho("v50_task.gj", "start\nprint \"script_task_done\";\nend\n");
+file_lakho("v50_scripts.json", "{\"name\":\"app\",\"scripts\":{\"dev\":\"gujarati v50_task.gj\"}}");
+r = kosh_run_script("dev", "v50_scripts.json", 0);
+print r["found"];
+print r["executed"];
+print r["exit_code"];
+end
+]=])
+    set(expected_stdout "script_task_done\n1\n1\n0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_kosh_run_script_missing")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = kosh_run_script("deploy", "{\"name\":\"app\",\"scripts\":{\"start\":\"gujarati app.gj\"}}", 1);
+print r["found"];
+print r["executed"];
+end
+]=])
+    set(expected_stdout "0\n0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_kosh_cache_list_entries")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+file_lakho("v50_list_seed.gj", "start\nend\n");
+gjx_exec("v50_list_seed.gj", {"dry_run": 1});
+file_lakho(".gjx_cache/v50_listed.gj", "start\nend\n");
+c = kosh_cache_list(".gjx_cache");
+print c["dir"];
+print (c["count"] >= 1);
+end
+]=])
+    set(expected_stdout ".gjx_cache\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_gjx_file_run")
+    set(source_path "${TEST_BINARY_DIR}/v50_cli_gjx_target.gj")
+    set(source "start\nprint \"cli_gjx_executed\";\nend\n")
+    set(program_arguments "x" "${TEST_BINARY_DIR}/v50_cli_gjx_target.gj")
+    set(expected_stdout "cli_gjx_executed\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_gjx_dry_run_module")
+    set(source_path "${TEST_BINARY_DIR}/v50_cli_dry.gj")
+    set(source "start\nprint \"should_not_run\";\nend\n")
+    string(REGEX REPLACE "[^A-Za-z0-9_-]" "_" dry_cache_name "${source_path}")
+    set(program_arguments "x" "${source_path}" "--dry-run")
+    set(expected_stdout "[GJX v5.0.0] Resolved '${source_path}' (file) -> ${source_path} | Cache: .gjx_cache/${dry_cache_name}.gj\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_kosh_run_script")
+    set(source_path "${TEST_BINARY_DIR}/v50_cli_scripts.json")
+    set(source "{\"name\":\"cli-demo\",\"scripts\":{\"start\":\"gujarati main.gj\"}}\n")
+    set(program_arguments "run" "start" "--manifest" "${source_path}" "--dry-run")
+    set(expected_stdout "[Kosh v5.0.0] Running script 'start': gujarati main.gj\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_pkg_add_v5")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "pkg:add" "v50_cli_pkg" "^1.2.0")
+    set(expected_stdout "[Kosh-Prabandhak v5.0.0] Added 'v50_cli_pkg' (^1.2.0) -> gujarati_modules/v50_cli_pkg/v50_cli_pkg.gj\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_trilingual_gjx_kosh_roman")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+aavo
+dep = kosh_umero_pkg("roman_tool", "^1.0.0", "v50_roman_man.json");
+r = gjx_chalavo("roman_tool", {"dry_run": 1});
+sc = kosh_script_chalavo("start", "{\"scripts\":{\"start\":\"gujarati main.gj\"}}", 1);
+yc = kosh_cache_yadi(".gjx_cache");
+chhapo dep["added"];
+chhapo r["resolved"];
+chhapo sc["found"];
+chhapo (yc["count"] >= 1);
+aavjo
+]=])
+    set(expected_stdout "1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_trilingual_gjx_kosh_gujarati")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+આવો
+પ = કોષ_ઉમેરો_પેકેજ("gu_tool", "^1.0.0", "v50_gu_man.json");
+ર = જીજેએક્સ_ચલાવો("gu_tool", {"dry_run": 1});
+ક = કોષ_સ્ક્રિપ્ટ_ચલાવો("start", "{\"scripts\":{\"start\":\"gujarati main.gj\"}}", 1);
+ય = કોષ_કેશ_યાદી(".gjx_cache");
+છાપો પ["added"];
+છાપો ર["resolved"];
+છાપો ક["found"];
+છાપો (ય["count"] >= 1);
+આવજો
+]=])
+    set(expected_stdout "1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_gjx_exec_no_cache_option")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+file_lakho("v50_nocache.gj", "start\nprint \"nocache_ok\";\nend\n");
+r = gjx_exec("v50_nocache.gj", {"no_cache": 1});
+print r["resolved"];
+print r["executed"];
+end
+]=])
+    set(expected_stdout "nocache_ok\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_fmt_basic_indent")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = gj_format_code("start\n  x = 1;   \nif (x == 1) {\nprint x;\n}\nend");
+print r["changed"];
+print (shodho(r["formatted"], "    x = 1;") >= 0);
+print (shodho(r["formatted"], "        print x;") >= 0);
+end
+]=])
+    set(expected_stdout "1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_fmt_gujarati_aavo")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = gj_format_code("aavo\nchhapo 42;\naavjo");
+print (shodho(r["formatted"], "    chhapo 42;") >= 0);
+end
+]=])
+    set(expected_stdout "1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_fmt_trailing_spaces")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = gj_format_code("start\nx = 1;    \nend\n");
+print r["changed"];
+print (shodho(r["formatted"], "    \n") == -1);
+end
+]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_fmt_preserves_strings")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = gj_format_code("start\nprint \"{hello}\";\nend\n");
+print (shodho(r["formatted"], "\"{hello}\"") >= 0);
+end
+]=])
+    set(expected_stdout "1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_fmt_no_change_clean")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = gj_format_code("start\n    x = 1;\nend\n");
+print r["changed"];
+end
+]=])
+    set(expected_stdout "0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_fmt_custom_indent_2")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = gj_format_code("start\nx = 5;\nend\n", 2);
+print (shodho(r["formatted"], "  x = 5;") >= 0);
+end
+]=])
+    set(expected_stdout "1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_fmt_empty_lines_collapsed")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = gj_format_code("start\nx = 1;\n\n\n\nprint x;\nend\n");
+print (shodho(r["formatted"], "\n\n\n") == -1);
+end
+]=])
+    set(expected_stdout "1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_fmt_stdout")
+    set(source_path "${TEST_BINARY_DIR}/v50_fmt_cli.gj")
+    set(source "start\nx = 7;\nend\n")
+    set(program_arguments "fmt" "${source_path}")
+    set(expected_stdout "start\n    x = 7;\nend\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_fmt_check_fail")
+    set(source_path "${TEST_BINARY_DIR}/v50_fmt_bad.gj")
+    set(source "start\nx = 7;\nend\n")
+    set(program_arguments "fmt" "${source_path}" "--check")
+    set(expected_stdout "[GJFmt v5.0.0] ${source_path}: needs formatting\n")
+    set(expected_stderr "")
+    set(expect_failure TRUE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_fmt_write_clean")
+    set(source_path "${TEST_BINARY_DIR}/v50_fmt_wr.gj")
+    set(source "start\n    x = 7;\nend\n")
+    set(program_arguments "fmt" "${source_path}" "--check")
+    set(expected_stdout "[GJFmt v5.0.0] ${source_path}: clean\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_test_run_blocks_pass")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+spec = "test \"math\" {\n x = 2 + 3;\n assert(x == 5, \"math\");\n}\ntest \"str\" {\n assert(\"hi\" == \"hi\", \"str\");\n}\n";
+r = gj_test_run(spec);
+print r["total"];
+print r["passed"];
+print r["failed"];
+print r["all_passed"];
+end
+]=])
+    set(expected_stdout "2\n2\n0\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_test_run_blocks_fail")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+spec = "test \"ok\" {\n x = 1;\n}\ntest \"bad\" {\n x = undefined_var_xyz;\n}\n";
+r = gj_test_run(spec);
+print r["total"];
+print r["passed"];
+print r["failed"];
+print r["all_passed"];
+end
+]=])
+    set(expected_stdout "2\n1\n1\n0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_test_run_single_program")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = gj_test_run("start\nx = 10;\nend\n");
+print r["total"];
+print r["passed"];
+print r["all_passed"];
+end
+]=])
+    set(expected_stdout "1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_test_gj_file")
+    set(source_path "${TEST_BINARY_DIR}/v50_unit_spec.gj")
+    set(source "test \"one\" {\n a = 1 + 1;\n}\ntest \"two\" {\n b = 2 * 3;\n}\n")
+    set(program_arguments "test" "${source_path}")
+    set(expected_stdout "[GJTest v5.0.0] File: '${source_path}' | Passed: 2/2 | Failed: 0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_web_bundle_inline")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+b = web_bundle_html("start\nprint 10 + 20;\nend\n", "", "InlineApp");
+print b["bundled"];
+print (shodho(b["html"], "<title>InlineApp</title>") >= 0);
+print (shodho(b["html"], "runGJ()") >= 0);
+end
+]=])
+    set(expected_stdout "1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_web_bundle_write_file")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+b = web_bundle_html("start\nprint \"Hi\";\nend\n", "v50_app.html", "DiskApp");
+html = file_vancho("v50_app.html");
+print b["bundled"];
+print (shodho(html, "DiskApp") >= 0);
+end
+]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_web_bundle_escapes_html")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+b = web_bundle_html("start\nprint \"<script>\";\nend\n", "", "EscTest");
+print (shodho(b["html"], "&lt;script&gt;") >= 0);
+end
+]=])
+    set(expected_stdout "1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_web_bundle")
+    set(source_path "${TEST_BINARY_DIR}/v50_web_src.gj")
+    set(source "start\nprint 42;\nend\n")
+    set(program_arguments "web:bundle" "${source_path}" "${TEST_BINARY_DIR}/v50_web_out.html" "CLIWeb")
+    set(expected_stdout "[Bhasha-Live Web Bundle v5.0.0] ${source_path} -> ${TEST_BINARY_DIR}/v50_web_out.html (ready)\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_trilingual_bhasha_live_roman")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+aavo
+f = bhasha_format("start\nx=1;\nend");
+t = bhasha_pariksha("test \"r\" {\n a = 2;\n}\n");
+w = web_bundle_bnavo("start\nchhapo 7;\nend\n", "", "RomanWeb");
+chhapo (shodho(f["formatted"], "    x=1;") >= 0);
+chhapo t["all_passed"];
+chhapo w["bundled"];
+aavjo
+]=])
+    set(expected_stdout "1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_trilingual_bhasha_live_gujarati")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+આવો
+ફ = ભાષા_ફોર્મેટ("start\nx=1;\nend");
+પ = ભાષા_પરીક્ષા("test \"g\" {\n a = 3;\n}\n");
+વ = વેબ_બંડલ_બનાવો("start\nછાપો 9;\nend\n", "", "GuWeb");
+છાપો ફ["changed"];
+છાપો પ["all_passed"];
+છાપો વ["bundled"];
+આવજો
+]=])
+    set(expected_stdout "1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_vm_v3_function_call_ret")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+bc = vm_compile("fn fortytwo() {\nreturn 42;\n}\nx = fortytwo();\nreturn x;\n");
+res = vm_exec(bc);
+print bc["version"];
+print bc["has_functions"];
+print res["result"];
+end
+]=])
+    set(expected_stdout "3\n1\n42\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_vm_v3_function_with_param")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+bc = vm_compile("fn dbl(n) {\nr = n * 2;\nreturn r;\n}\nans = dbl(21);\nreturn ans;\n");
+res = vm_exec(bc);
+print res["result"];
+end
+]=])
+    set(expected_stdout "42\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_vm_v3_function_plus_arith")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+bc = vm_compile("fn add10(v) {\ny = v + 10;\nreturn y;\n}\na = add10(5);\nb = a * 3;\nreturn b;\n");
+res = vm_exec(bc);
+print res["result"];
+end
+]=])
+    set(expected_stdout "45\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_vm_v3_multiple_functions")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+bc = vm_compile("fn f1(x) {\ny = x + 5;\nreturn y;\n}\nfn f2(z) {\nw = z * 4;\nreturn w;\n}\na = f1(3);\nb = f2(a);\nreturn b;\n");
+res = vm_exec(bc);
+print res["result"];
+end
+]=])
+    set(expected_stdout "32\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_vm_v3_version_flag_3")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+bc = vm_compile("kary sq(n) {\nr = n * n;\nparat r;\n}\nout = sq(9);\nchhapo out;\n");
+res = vm_exec(bc);
+print bc["version"];
+print res["result"];
+end
+]=])
+    set(expected_stdout "3\n81\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_vm_v3_save_load_exec_gjbc")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+bc = vm_compile("a = 7 * 8;\nreturn a;\n");
+sv = vm_save_bc(bc, "v50_test_exec.gjbc");
+ld = vm_load_bc("v50_test_exec.gjbc");
+ex = vm_exec(ld);
+print sv["saved"];
+print ld["loaded"];
+print ex["result"];
+end
+]=])
+    set(expected_stdout "1\n1\n56\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_vm_disasm_inline_bc")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+bc = vm_compile("a = 10 + 5;\nreturn a;\n");
+d = vm_disasm(bc);
+print (d["instructions"] >= 4);
+print (shodho(d["disassembly"], "CONST") >= 0);
+print (shodho(d["disassembly"], "ADD") >= 0);
+print (shodho(d["disassembly"], "HALT") >= 0);
+end
+]=])
+    set(expected_stdout "1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_vm_disasm_gj_file")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+file_lakho("v50_dis_src.gj", "x = 3 * 9;\nreturn x;\n");
+d = vm_disasm("v50_dis_src.gj");
+print (shodho(d["disassembly"], "MUL") >= 0);
+print (shodho(d["disassembly"], "STORE") >= 0);
+end
+]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_vm_disasm_gjbc_file")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+bc = vm_compile("x = 9 - 4;\nreturn x;\n");
+vm_save_bc(bc, "v50_dis_bin.gjbc");
+d = vm_disasm("v50_dis_bin.gjbc");
+print (shodho(d["disassembly"], "SUB") >= 0);
+end
+]=])
+    set(expected_stdout "1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_vm_disasm_ctrl_flow")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+bc = vm_compile("i = 0;\nwhile i < 3\ni = i + 1;\nendwhile\nreturn i;\n");
+d = vm_disasm(bc);
+print (shodho(d["disassembly"], "JMP_IF_FALSE") >= 0);
+print (shodho(d["disassembly"], "JMP") >= 0);
+end
+]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_vm_disasm_function_call")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+bc = vm_compile("fn inc(x) {\ny = x + 1;\nreturn y;\n}\nz = inc(4);\nreturn z;\n");
+d = vm_disasm(bc);
+print (shodho(d["disassembly"], "CALL") >= 0);
+print (shodho(d["disassembly"], "RET") >= 0);
+end
+]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_vm_disasm")
+    set(source_path "${TEST_BINARY_DIR}/v50_cli_dis.gj")
+    set(source "x = 6 + 7;\nreturn x;\n")
+    set(program_arguments "vm:disasm" "${source_path}")
+    set(expected_stdout "[Veg-VM v3 Disassembler v5.0.0] ${source_path}\n0000: CONST 0 (6)\n0002: CONST 1 (7)\n0004: ADD\n0005: STORE 0\n0007: LOAD 0\n0009: HALT\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_gjbc_direct_exec")
+    set(source_path "${TEST_BINARY_DIR}/v50_gen_gjbc.gj")
+    set(source [=[
+start
+bc = vm_compile("x = 12 * 12;\nreturn x;\n");
+vm_save_bc(bc, "v50_direct_bin.gjbc");
+end
+]=])
+    set(expected_stdout "")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_trilingual_vm_disasm_roman")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+aavo
+bc = veg_vm_sankalan("x = 5 + 6;\nparat x;\n");
+d = veg_vm_disasm(bc);
+chhapo (shodho(d["disassembly"], "ADD") >= 0);
+aavjo
+]=])
+    set(expected_stdout "1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_trilingual_vm_disasm_gujarati")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+આવો
+બ = વેગ_વીએમ_સંકલન("x = 4 * 5;\nparat x;\n");
+વ = વેગ_વીએમ_વર્ણન(બ);
+છાપો (shodho(વ["disassembly"], "MUL") >= 0);
+આવજો
+]=])
+    set(expected_stdout "1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_vm_v3_nested_if_and_fn")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+bc = vm_compile("fn tri(v) {\nr = v + 1;\nreturn r;\n}\na = 10;\nif a > 5\nb = tri(a);\nelse\nb = 0;\nendif\nreturn b;\n");
+res = vm_exec(bc);
+print res["result"];
+end
+]=])
+    set(expected_stdout "11\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_vm_v3_while_loop_sum")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+bc = vm_compile("s = 0;\ni = 1;\nwhile i < 5\ns = s + i;\ni = i + 1;\nendwhile\nreturn s;\n");
+res = vm_exec(bc);
+print res["result"];
+end
+]=])
+    set(expected_stdout "10\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_vm_v3_zero_div_safe")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+bc = vm_compile("x = 10 / 0;\nreturn x;\n");
+res = vm_exec(bc);
+print res["result"];
+end
+]=])
+    set(expected_stdout "0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_blender_add_text3d_gold")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create("Logo", 30, 120);
+blender_add_text3d(sc, "HeroText", "GujaratiLang", 0, 0, 1.5, "gold");
+print sc["object_count"];
+print sc["objects"][0]["kind"];
+print sc["objects"][0]["text"];
+end
+]=])
+    set(expected_stdout "1\ntext3d\nGujaratiLang\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_blender_add_text3d_hex")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create("HexTxt", 24, 48);
+blender_add_text3d(sc, "Sign", "v5.0.0", 0, 0, 2, "#10b981");
+print sc["objects"][0]["color"];
+end
+]=])
+    set(expected_stdout "#10b981\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_blender_export_text3d_bpy")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create("TxtExport", 30, 90);
+blender_add_text3d(sc, "Title", "NAMASTE", 0, 0, 1, "gold");
+blender_export_script(sc, "v50_txt3d.py", "v50_txt3d.mp4");
+py = file_vancho("v50_txt3d.py");
+print (shodho(py, "text_add") >= 0);
+print (shodho(py, "NAMASTE") >= 0);
+print (shodho(py, "extrude = 0.18") >= 0);
+end
+]=])
+    set(expected_stdout "1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_blender_set_engine_cycles")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create();
+blender_set_engine(sc, "cycles", 128);
+print sc["engine"];
+print sc["samples"];
+end
+]=])
+    set(expected_stdout "CYCLES\n128\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_blender_set_engine_eevee")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create();
+blender_set_engine(sc, "eevee", 24);
+print sc["engine"];
+print sc["samples"];
+end
+]=])
+    set(expected_stdout "BLENDER_EEVEE_NEXT\n24\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_blender_export_engine_bpy")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create("CyclesTest", 30, 60);
+blender_set_engine(sc, "CYCLES", 64);
+blender_export_script(sc, "v50_cycles.py", "v50_cycles.mp4");
+py = file_vancho("v50_cycles.py");
+print (shodho(py, "scene.render.engine = 'CYCLES'") >= 0);
+print (shodho(py, "cycles.samples = 64") >= 0);
+end
+]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_blender_camera_orbit_setup")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create("Orb", 30, 120);
+blender_camera_orbit(sc, 12, 5, 1, 120, "Logo");
+print sc["camera_orbit"]["radius"];
+print sc["camera_orbit"]["end_frame"];
+print sc["camera"]["target"];
+end
+]=])
+    set(expected_stdout "12\n120\nLogo\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_blender_export_orbit_bpy")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create("OrbExp", 30, 120);
+blender_add_object(sc, "cube", "Box", 0, 0, 0, "gold");
+blender_camera_orbit(sc, 8, 4, 1, 120, "Box");
+blender_export_script(sc, "v50_orb.py", "v50_orb.mp4");
+py = file_vancho("v50_orb.py");
+print (shodho(py, "OrbitPivot") >= 0);
+print (shodho(py, "cam.parent = piv") >= 0);
+end
+]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_blender_audio_sync_beats")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create("Beat", 30, 120);
+blender_add_object(sc, "sphere", "Orb", 0, 0, 0, "cyan");
+blender_audio_sync(sc, "Orb", "", 1, 120, 0.5);
+print sc["audio_synced"];
+print sc["keyframe_count"];
+end
+]=])
+    set(expected_stdout "1\n8\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_blender_audio_sync_wav_file")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+audio_play_pcm(440, 100, "v50_sync_beat.wav");
+sc = blender_scene_create("WavSync", 30, 90);
+blender_add_object(sc, "cube", "PulseCube", 0, 0, 0, "red");
+blender_audio_sync(sc, "PulseCube", "v50_sync_beat.wav", 1, 90, 0.8);
+print sc["audio_synced"];
+print (sc["keyframe_count"] == 8);
+end
+]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_blender_full_logo_studio")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create("LogoFull", 60, 180, 1920, 1080);
+blender_set_engine(sc, "CYCLES", 48);
+blender_add_text3d(sc, "Brand", "GJ 5.0", 0, 0, 1, "gold");
+blender_audio_sync(sc, "Brand", "", 1, 180, 0.4);
+blender_camera_orbit(sc, 10, 4, 1, 180, "Brand");
+ex = blender_export_script(sc, "v50_logo_full.py", "v50_logo_full.mp4");
+print ex["exported"];
+print ex["object_count"];
+print ex["keyframe_count"];
+end
+]=])
+    set(expected_stdout "1\n1\n8\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_blender_scene_engine_defaults")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create();
+print sc["engine"];
+print sc["samples"];
+end
+]=])
+    set(expected_stdout "BLENDER_EEVEE_NEXT\n32\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_blender_text3d_gujarati_body")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create();
+blender_add_text3d(sc, "GuText", "નમસ્તે", 0, 0, 1, "blue");
+print sc["objects"][0]["text"];
+end
+]=])
+    set(expected_stdout "નમસ્તે\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_blender_audio_sync_scale_keys")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+sc = blender_scene_create();
+blender_audio_sync(sc, "Speaker", "", 1, 120, 0.5);
+print sc["keyframes"][0]["prop"];
+print (sc["keyframes"][0]["x"] > 1.0);
+end
+]=])
+    set(expected_stdout "scale\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_kit_blender_logo")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "kit:blender-logo" "my_logo" "--dry-run")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 34] Scaffolding 'Chalachitra v2 3D Text Logo Studio' into './my_logo'...
+  ✓ Created main.gj (3D Extruded Title + Orbital Camera + Audio Sync)
+  ✓ Run with: gujarati ./my_logo/main.gj
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_trilingual_chalachitra_v2_roman")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+aavo
+dr = chalachitra_drashya_banavo("Rom2", 30, 90, 1280, 720);
+chalachitra_engine_set(dr, "CYCLES", 32);
+chalachitra_akshar3d(dr, "Title", "GUJARATI", 0, 0, 1, "gold");
+chalachitra_dhvani_gati(dr, "Title", "", 1, 90, 0.3);
+chalachitra_camera_parikrama(dr, 9, 4, 1, 90, "Title");
+chhapo dr["engine"];
+chhapo dr["audio_synced"];
+aavjo
+]=])
+    set(expected_stdout "CYCLES\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_trilingual_chalachitra_v2_gujarati")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+આવો
+દ = ચલચિત્ર_દ્રશ્ય_બનાવો("Gu2", 30, 90, 1280, 720);
+ચલચિત્ર_એન્જિન_સેટ(દ, "CYCLES", 16);
+ચલચિત્ર_અક્ષર3ડી(દ, "શીર્ષક", "નમસ્તે", 0, 0, 1, "gold");
+ચલચિત્ર_ધ્વનિ_ગતિ(દ, "શીર્ષક", "", 1, 90, 0.3);
+ચલચિત્ર_કેમેરા_પરિક્રમા(દ, 9, 4, 1, 90, "શીર્ષક");
+છાપો દ["engine"];
+છાપો દ["audio_synced"];
+આવજો
+]=])
+    set(expected_stdout "CYCLES\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_blender_render_dry_v5")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "blender:render" "logo_reveal.py" "logo_reveal.mp4" "--dry-run")
+    set(expected_stdout [=[
+[Chalachitra Blender Render v4.9.0] Scene: 'logo_reveal.py' -> Video: 'logo_reveal.mp4'
+  ✓ Blender CLI Command: blender --background --python "logo_reveal.py"
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_gguf_generate_tokens_f32")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+gguf_write_synthetic("v50_gen_f32.gguf", 4, 6);
+g = gguf_generate_tokens("v50_gen_f32.gguf", [0.4, 0.8, 0.2, 0.9], 5, "F32");
+print g["file_verified"];
+print g["token_count"];
+print g["status"];
+end
+]=])
+    set(expected_stdout "1\n5\ngenerated\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_gguf_generate_tokens_q8")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+gguf_write_synthetic("v50_gen_q8.gguf", 4, 6);
+g = gguf_generate_tokens("v50_gen_q8.gguf", [0.2, 0.5, 0.7, 0.1], 4, "Q8_0");
+print g["file_verified"];
+print g["token_count"];
+end
+]=])
+    set(expected_stdout "1\n4\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_gguf_generate_tokens_q4")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+gguf_write_synthetic("v50_gen_q4.gguf", 4, 6);
+g = gguf_generate_tokens("v50_gen_q4.gguf", [0.5, 0.5, 0.5, 0.5], 3, "Q4_0");
+print g["file_verified"];
+print g["token_count"];
+end
+]=])
+    set(expected_stdout "1\n3\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_gguf_generate_tokens_max_cap")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+gguf_write_synthetic("v50_gen_cap.gguf", 4, 4);
+g = gguf_generate_tokens("v50_gen_cap.gguf", [1, 1, 1, 1], 100, "F32");
+print g["token_count"];
+end
+]=])
+    set(expected_stdout "32\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_gguf_generate_tokens_trilingual_roman")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+aavo
+gguf_namuno_lakho("v50_gen_rom.gguf", 4, 4);
+g = gguf_shabd_sarjan("v50_gen_rom.gguf", [0.3, 0.6, 0.9, 0.2], 4, "F32");
+chhapo g["token_count"];
+aavjo
+]=])
+    set(expected_stdout "4\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_gguf_generate_tokens_trilingual_gujarati")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+આવો
+જીજીયુએફ_નમૂનો_લખો("v50_gen_gu.gguf", 4, 4);
+ગ = જીજીયુએફ_શબ્દ_સર્જન("v50_gen_gu.gguf", [0.3, 0.6, 0.9, 0.2], 4, "F32");
+છાપો ગ["token_count"];
+આવજો
+]=])
+    set(expected_stdout "4\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_kit_pq_api_scaffold")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = project_scaffold_write("v50_kit_pq", "pq-api");
+m = file_vancho("v50_kit_pq/main.gj");
+print (r["files_created"] >= 2);
+print (shodho(m, "pq_https_handshake") >= 0);
+end
+]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_kit_gjx_cli_scaffold")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = project_scaffold_write("v50_kit_gjx", "gjx-cli");
+c = file_vancho("v50_kit_gjx/bin/cli.gj");
+print (r["files_created"] >= 3);
+print (shodho(c, "GJX CLI Package") >= 0);
+end
+]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_kit_blender_logo_scaffold")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = project_scaffold_write("v50_kit_blogo", "blender-logo");
+m = file_vancho("v50_kit_blogo/main.gj");
+print (r["files_created"] >= 2);
+print (shodho(m, "blender_add_text3d") >= 0);
+end
+]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_kit_web_bundle_scaffold")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+r = project_scaffold_write("v50_kit_web", "web-bundle");
+m = file_vancho("v50_kit_web/main.gj");
+print (r["files_created"] >= 2);
+print (shodho(m, "web_bundle_html") >= 0);
+end
+]=])
+    set(expected_stdout "1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_kit_pq_api_dry")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "kit:pq-api" "my_pq" "--dry-run")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 32] Scaffolding 'Vajra-HTTPS Quantum-Safe API' into './my_pq'...
+  ✓ Created main.gj (ML-KEM-768 + ML-DSA-65 End-to-End Encrypted HTTP)
+  ✓ Run with: gujarati ./my_pq/main.gj
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_kit_gjx_cli_dry")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "kit:gjx-cli" "my_cli" "--dry-run")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 33] Scaffolding 'GJX + Kosh v2 CLI Package' into './my_cli'...
+  ✓ Created gujarati.json + bin/cli.gj (Ready for gujarati x & gujarati run)
+  ✓ Run with: gujarati ./my_cli/bin/cli.gj
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_kit_web_bundle_dry")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "kit:web-bundle" "my_web" "--dry-run")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 35] Scaffolding 'Bhasha-Live Standalone Web App' into './my_web'...
+  ✓ Created main.gj (Bundles into Zero-Install Single-File app.html)
+  ✓ Run with: gujarati ./my_web/main.gj
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_new_pq_api_run")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "new:pq-api" "my_pq2" "--dry-run")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 32] Scaffolding 'Vajra-HTTPS Quantum-Safe API' into './my_pq2'...
+  ✓ Created main.gj (ML-KEM-768 + ML-DSA-65 End-to-End Encrypted HTTP)
+  ✓ Run with: gujarati ./my_pq2/main.gj
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_new_gjx_cli_run")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "new:gjx-cli" "my_cli2" "--dry-run")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 33] Scaffolding 'GJX + Kosh v2 CLI Package' into './my_cli2'...
+  ✓ Created gujarati.json + bin/cli.gj (Ready for gujarati x & gujarati run)
+  ✓ Run with: gujarati ./my_cli2/bin/cli.gj
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_new_blender_logo_run")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "new:blender-logo" "my_logo2" "--dry-run")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 34] Scaffolding 'Chalachitra v2 3D Text Logo Studio' into './my_logo2'...
+  ✓ Created main.gj (3D Extruded Title + Orbital Camera + Audio Sync)
+  ✓ Run with: gujarati ./my_logo2/main.gj
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_cli_new_web_bundle_run")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source "start\nend\n")
+    set(program_arguments "new:web-bundle" "my_web2" "--dry-run")
+    set(expected_stdout [=[
+[GujaratiLang Starter Kit 35] Scaffolding 'Bhasha-Live Standalone Web App' into './my_web2'...
+  ✓ Created main.gj (Bundles into Zero-Install Single-File app.html)
+  ✓ Run with: gujarati ./my_web2/main.gj
+]=])
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_pq_handshake_mlkem1024")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+s = pq_https_handshake("bank.in", "X25519+ML-KEM-1024");
+print s["kem"];
+print s["quantum_bits"];
+end
+]=])
+    set(expected_stdout "X25519+ML-KEM-1024\n256\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_pq_audit_wss_scheme")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+aud = pq_audit_url("wss://stream.hp-square.com/ws");
+print aud["https_enabled"];
+print aud["port"];
+print aud["score"];
+end
+]=])
+    set(expected_stdout "1\n443\n60\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v500_gjx_exec_gujarati_modules_index")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[
+start
+project_scaffold_write("gujarati_modules/v50idx2", "breeze");
+file_lakho("gujarati_modules/v50idx2/index.gj", "start\nprint \"idx_entry\";\nend\n");
+r = gjx_exec("v50idx2");
+print r["resolved"];
+print r["source"];
+end
+]=])
+    set(expected_stdout "idx_entry\n1\nlocal_module\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 

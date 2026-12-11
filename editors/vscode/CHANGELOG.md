@@ -1,3 +1,15 @@
+## [5.0.0] - 2026-12-06
+
+### Major Release — Synchronized with GujaratiLang v5.0.0 (Vajra-HTTPS & Sovereign Ecosystem)
+This 100-point flagship release adds full trilingual syntax highlighting and starter snippets across all **6 phases** (1,402 tests):
+
+- **Vajra-HTTPS (Phase 1 — Post-Quantum & Zero-Trust Encrypted HTTP)**: `pq_https_handshake`, `pq_https_seal`, `pq_https_open`, `pq_https_verify`, `pq_audit_url` (with live pure-C99 TLS 1.3 `X25519MLKEM768` ClientHello probe), `pq_https_serve_once`, and CLI `pq:audit` / `pq:proxy`.
+- **`gjx` & Kosh v2 (Phase 2)**: `gjx_exec`, `kosh_run_script`, `kosh_add_dependency`, `kosh_cache_list`, `gjx` / `gujarati x` zero-install runner & `.gjx_cache/`, plus `gujarati run <script>`.
+- **Formatter, Test Runner & Bhasha-Live Web (Phase 3)**: `gj_format_code` (`gujarati fmt`), `gj_test_run` (`gujarati test`), `assert`, and `web_bundle_html` (`gujarati web:bundle`).
+- **Veg-VM v3 Functions & Disassembler (Phase 4)**: `VEG_OP_CALL`/`VEG_OP_RET` user functions, `vm_disasm` (`gujarati vm:disasm`), and direct `.gjbc` execution (`gujarati app.gjbc`).
+- **Chalachitra v2 Pro Blender 3D Studio (Phase 5)**: `blender_add_text3d`, `blender_camera_orbit`, `blender_set_engine`, `blender_audio_sync`, and host `blender.exe` auto-detection.
+- **Satya-GGUF v3 & Starter Kits 32–35 (Phase 6)**: `gguf_generate_tokens` and `--kit=pq-api`, `--kit=gjx-cli`, `--kit=blender-logo`, `--kit=web-bundle`.
+
 ## [4.9.0] - 2026-12-06
 
 ### Major Release — Synchronized with GujaratiLang v4.9.0 (Jivant-Net, Veg-VM v2, Satya-Core & Chalachitra 3D)

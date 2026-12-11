@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 if(POLICY CMP0091)
     cmake_policy(SET CMP0091 NEW)
 endif()
-project(gujaratilang VERSION 4.9.0 LANGUAGES C)
+project(gujaratilang VERSION 5.0.0 LANGUAGES C)
 
 include(CTest)
 
@@ -1304,7 +1304,117 @@ if(BUILD_TESTING)
             v490_cli_kit_blender
             v490_cli_kit_chalachitra_alias
             v490_trilingual_chalachitra_roman
-            v490_trilingual_chalachitra_gujarati)
+            v490_trilingual_chalachitra_gujarati
+            v500_pq_handshake_defaults
+            v500_pq_handshake_custom_peer
+            v500_pq_seal_and_open_roundtrip
+            v500_pq_seal_unique_nonce_per_call
+            v500_pq_open_rejects_tampered_ciphertext
+            v500_pq_open_rejects_tampered_tag
+            v500_pq_open_rejects_wrong_aad
+            v500_pq_open_rejects_wrong_session
+            v500_pq_open_rejects_tampered_signature
+            v500_pq_verify_valid_and_tampered
+            v500_pq_audit_url_https_offline
+            v500_pq_audit_url_http_insecure
+            v500_pq_serve_once_loopback
+            v500_cli_pq_audit
+            v500_cli_pq_proxy_once
+            v500_trilingual_vajra_roman
+            v500_trilingual_vajra_gujarati
+            v500_pq_empty_payload_roundtrip
+            v500_gjx_exec_direct_file
+            v500_gjx_exec_local_module_bin
+            v500_gjx_exec_caches_and_reuses
+            v500_gjx_exec_missing_target
+            v500_kosh_add_dependency_manifest_and_lock
+            v500_kosh_run_script_dry_run
+            v500_kosh_run_script_exec_gj
+            v500_kosh_run_script_missing
+            v500_kosh_cache_list_entries
+            v500_cli_gjx_file_run
+            v500_cli_gjx_dry_run_module
+            v500_cli_kosh_run_script
+            v500_cli_pkg_add_v5
+            v500_trilingual_gjx_kosh_roman
+            v500_trilingual_gjx_kosh_gujarati
+            v500_gjx_exec_no_cache_option
+            v500_fmt_basic_indent
+            v500_fmt_gujarati_aavo
+            v500_fmt_trailing_spaces
+            v500_fmt_preserves_strings
+            v500_fmt_no_change_clean
+            v500_fmt_custom_indent_2
+            v500_fmt_empty_lines_collapsed
+            v500_cli_fmt_stdout
+            v500_cli_fmt_check_fail
+            v500_cli_fmt_write_clean
+            v500_test_run_blocks_pass
+            v500_test_run_blocks_fail
+            v500_test_run_single_program
+            v500_cli_test_gj_file
+            v500_web_bundle_inline
+            v500_web_bundle_write_file
+            v500_web_bundle_escapes_html
+            v500_cli_web_bundle
+            v500_trilingual_bhasha_live_roman
+            v500_trilingual_bhasha_live_gujarati
+            v500_vm_v3_function_call_ret
+            v500_vm_v3_function_with_param
+            v500_vm_v3_function_plus_arith
+            v500_vm_v3_multiple_functions
+            v500_vm_v3_version_flag_3
+            v500_vm_v3_save_load_exec_gjbc
+            v500_vm_disasm_inline_bc
+            v500_vm_disasm_gj_file
+            v500_vm_disasm_gjbc_file
+            v500_vm_disasm_ctrl_flow
+            v500_vm_disasm_function_call
+            v500_cli_vm_disasm
+            v500_cli_gjbc_direct_exec
+            v500_trilingual_vm_disasm_roman
+            v500_trilingual_vm_disasm_gujarati
+            v500_vm_v3_nested_if_and_fn
+            v500_vm_v3_while_loop_sum
+            v500_vm_v3_zero_div_safe
+            v500_blender_add_text3d_gold
+            v500_blender_add_text3d_hex
+            v500_blender_export_text3d_bpy
+            v500_blender_set_engine_cycles
+            v500_blender_set_engine_eevee
+            v500_blender_export_engine_bpy
+            v500_blender_camera_orbit_setup
+            v500_blender_export_orbit_bpy
+            v500_blender_audio_sync_beats
+            v500_blender_audio_sync_wav_file
+            v500_blender_full_logo_studio
+            v500_blender_scene_engine_defaults
+            v500_blender_text3d_gujarati_body
+            v500_blender_audio_sync_scale_keys
+            v500_cli_kit_blender_logo
+            v500_trilingual_chalachitra_v2_roman
+            v500_trilingual_chalachitra_v2_gujarati
+            v500_blender_render_dry_v5
+            v500_gguf_generate_tokens_f32
+            v500_gguf_generate_tokens_q8
+            v500_gguf_generate_tokens_q4
+            v500_gguf_generate_tokens_max_cap
+            v500_gguf_generate_tokens_trilingual_roman
+            v500_gguf_generate_tokens_trilingual_gujarati
+            v500_kit_pq_api_scaffold
+            v500_kit_gjx_cli_scaffold
+            v500_kit_blender_logo_scaffold
+            v500_kit_web_bundle_scaffold
+            v500_cli_kit_pq_api_dry
+            v500_cli_kit_gjx_cli_dry
+            v500_cli_kit_web_bundle_dry
+            v500_cli_new_pq_api_run
+            v500_cli_new_gjx_cli_run
+            v500_cli_new_blender_logo_run
+            v500_cli_new_web_bundle_run
+            v500_pq_handshake_mlkem1024
+            v500_pq_audit_wss_scheme
+            v500_gjx_exec_gujarati_modules_index)
         add_test(
             NAME ${test_case}
             COMMAND "${CMAKE_COMMAND}"
