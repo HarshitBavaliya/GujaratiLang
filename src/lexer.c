@@ -3294,6 +3294,22 @@ static int is_builtin_v39(Parser *parser, Token name)
 }
 
 
+/* === GujaratiLang v5.4.0: Satya-GGUF v4, S.A.R.T.H.I. v2 & HPApiClient v2 === */
+static int is_builtin_v54(Parser *parser, Token name)
+{
+    if (token_matches(parser, name, "gguf_write_model") || token_matches(parser, name, "satya_gguf4_namuno") || token_matches(parser, name, "સત્ય_જીજીયુએફ૪_નમૂનો")) return 1;
+    if (token_matches(parser, name, "gguf_load_model") || token_matches(parser, name, "satya_gguf4_lavo") || token_matches(parser, name, "સત્ય_જીજીયુએફ૪_લાવો")) return 1;
+    if (token_matches(parser, name, "gguf_kv_infer") || token_matches(parser, name, "satya_gguf4_anumana") || token_matches(parser, name, "સત્ય_જીજીયુએફ૪_અનુમાન")) return 1;
+    if (token_matches(parser, name, "llm_serve_sse_step") || token_matches(parser, name, "llm_sse_seva") || token_matches(parser, name, "એલએલએમ_એસએસઈ_સેવા")) return 1;
+    if (token_matches(parser, name, "sarthi_mic_capture") || token_matches(parser, name, "sarthi_dhvani_pakdo") || token_matches(parser, name, "સારથી_ધ્વનિ_પકડો")) return 1;
+    if (token_matches(parser, name, "sarthi_vision_analyze") || token_matches(parser, name, "sarthi_drashya_vishleshan") || token_matches(parser, name, "સારથી_દ્રશ્ય_વિશ્લેષણ")) return 1;
+    if (token_matches(parser, name, "sarthi_agent_loop") || token_matches(parser, name, "sarthi_swayam_chakra") || token_matches(parser, name, "સારથી_સ્વયં_ચક્ર")) return 1;
+    if (token_matches(parser, name, "api_generate_tests") || token_matches(parser, name, "api_parikshan_banavo") || token_matches(parser, name, "એપીઆઈ_પરીક્ષણ_બનાવો")) return 1;
+    if (token_matches(parser, name, "api_live_suite") || token_matches(parser, name, "api_jivanta_parikshan") || token_matches(parser, name, "એપીઆઈ_જીવંત_પરીક્ષણ")) return 1;
+    if (token_matches(parser, name, "api_sync_encrypt") || token_matches(parser, name, "api_surakshit_samay") || token_matches(parser, name, "એપીઆઈ_સુરક્ષિત_સમન્વય")) return 1;
+    return 0;
+}
+
 /* === GujaratiLang v5.3.0: Veg-VM v5, Vidya-IDE v2 & AOT Native Stdlib === */
 static int is_builtin_v53(Parser *parser, Token name)
 {
@@ -4101,6 +4117,7 @@ static int is_builtin_v40(Parser *parser, Token name)
 
 int is_builtin_function_name(Parser *parser, Token name)
 {
+    if (is_builtin_v54(parser, name)) return 1;
     if (is_builtin_v53(parser, name)) return 1;
     if (is_builtin_v52(parser, name)) return 1;
     if (is_builtin_v51(parser, name)) return 1;

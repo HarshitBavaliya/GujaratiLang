@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 if(POLICY CMP0091)
     cmake_policy(SET CMP0091 NEW)
 endif()
-project(gujaratilang VERSION 5.3.0 LANGUAGES C)
+project(gujaratilang VERSION 5.4.0 LANGUAGES C)
 
 include(CTest)
 
@@ -1515,7 +1515,23 @@ if(BUILD_TESTING)
             v530_trilingual_vm_aot_lsp_gujarati
             v530_kit_vm_oop_run
             v530_kit_aot_native_run
-            v530_cli_kit_vm_oop_dry)
+            v530_cli_kit_vm_oop_dry
+            v540_version_cli_540
+            v540_gguf_v4_model_and_kv_infer
+            v540_gguf_v4_sse_chat_serve
+            v540_cli_llm_sse
+            v540_sarthi_v2_mic_vad
+            v540_sarthi_v2_vision_and_loop
+            v540_cli_sarthi_agent
+            v540_hpapi_v2_openapi_testgen
+            v540_hpapi_v2_live_ws_grpc_graphql
+            v540_hpapi_v2_encrypted_sync
+            v540_cli_api_test
+            v540_trilingual_v540_roman
+            v540_trilingual_v540_gujarati
+            v540_kit_gguf_chat_run
+            v540_kit_sarthi_agent_run
+            v540_kit_hpapi_v2_run)
         add_test(
             NAME ${test_case}
             COMMAND "${CMAKE_COMMAND}"

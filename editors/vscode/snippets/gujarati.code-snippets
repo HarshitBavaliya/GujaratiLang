@@ -3312,5 +3312,41 @@
       "print(\"AOT Status: \" + res[\"status\"] + \" | C bytes: \" + lakhan(res[\"c_bytes\"]));"
     ],
     "description": "Transpile GujaratiLang + full stdlib (canvas, physics, http, pq_https) to native C99 executable."
+  },
+  "Satya-GGUF v4 KV-Cache Inference (v5.4.0)": {
+    "prefix": [
+      "gguf_kv_infer",
+      "satya_gguf4"
+    ],
+    "body": [
+      "gguf_write_model(\"${1:model.gguf}\", {\"architecture\": \"qwen2\", \"dim\": 16, \"heads\": 2});",
+      "m = gguf_load_model(\"${1:model.gguf}\");",
+      "res = gguf_kv_infer(m, \"${2:Namaste}\", {\"max_tokens\": 4});",
+      "print(res[\"text\"]);"
+    ],
+    "description": "Load a GGUF v3 model and run autoregressive KV-cache inference in Satya-GGUF v4."
+  },
+  "S.A.R.T.H.I. v2 Voice & Vision Agent (v5.4.0)": {
+    "prefix": [
+      "sarthi_agent_loop",
+      "sarthi_v2"
+    ],
+    "body": [
+      "res = sarthi_agent_loop(\"${1:inspect_workspace}\", {\"dry_run\": 1, \"max_steps\": 3});",
+      "print(\"Steps: \" + lakhan(res[\"steps_executed\"]) + \" | Verified: \" + lakhan(res[\"verified\"]));"
+    ],
+    "description": "Run the S.A.R.T.H.I. v2 voice VAD + desktop vision automation agent loop."
+  },
+  "HPApiClient v2 Multi-Protocol & Sync (v5.4.0)": {
+    "prefix": [
+      "api_live_suite",
+      "hpapi_v2"
+    ],
+    "body": [
+      "suite = api_live_suite(\"${1:http://127.0.0.1:8080/graphql}\", \"all\", {\"loopback\": 1});",
+      "enc = api_sync_encrypt(suite, \"${2:sync-secret}\", {\"mode\": \"seal\"});",
+      "print(\"Live passed: \" + lakhan(suite[\"all_passed\"]) + \" | KEM: \" + enc[\"kem\"]);"
+    ],
+    "description": "Run HPApiClient v2 WebSocket/gRPC/GraphQL live tests and Vajra-HTTPS encrypted sync."
   }
 }

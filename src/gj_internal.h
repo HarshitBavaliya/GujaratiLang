@@ -1286,4 +1286,12 @@ Value parse_v530_ai_builtins(Parser *parser, Token name, Value *arguments, size_
 Value parse_v530_aot_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
 int run_cli_aot_v53(const char *src_file, const char *out_file, const char *emit_c_file);
 
+/* === GujaratiLang v5.4.0 Shared Prototypes (Satya-GGUF v4, S.A.R.T.H.I. v2, HPApiClient v2) === */
+Value parse_v540_ai_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+Value parse_v540_net_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+int run_cli_llm_sse(const char *model_path, const char *prompt_str, const char *port_str, int once_mode, int listen_mode);
+int run_cli_sarthi_agent(const char *goal_str, int dry_run, const char *out_bmp);
+int run_cli_api_test(const char *target, const char *proto);
+int run_cli_api_sync(const char *col_path, const char *secret, const char *endpoint);
+
 #endif /* GJ_INTERNAL_H */

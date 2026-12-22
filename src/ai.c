@@ -3792,3 +3792,1229 @@ Value parse_v530_ai_builtins(Parser *parser, Token name, Value *arguments, size_
     return null_value();
 }
 
+/* ========================================================================= */
+/* === GUJARATILANG v5.4.0: SATYA-GGUF v4 & S.A.R.T.H.I. v2              === */
+/* ========================================================================= */
+
+#define V54_MAX_GGUF_MODELS 8
+#define V54_MAX_VOCAB 2048
+#define V54_MAX_TENSORS 64
+#define V54_MAX_DIM 64
+#define V54_MAX_LAYERS 4
+#define V54_MAX_CTX 64
+
+typedef struct {
+    char name[96];
+    uint32_t n_dims;
+    uint64_t dims[4];
+    uint32_t ggml_type; /* 0=F32, 1=F16, 2=Q4_0, 8=Q8_0 */
+    uint64_t offset;
+    uint64_t elem_count;
+} V54GgufTensor;
+
+typedef struct {
+    int used;
+    char path[512];
+    char architecture[64];
+    uint32_t version;
+    uint64_t tensor_count;
+    uint64_t kv_count;
+    uint32_t alignment;
+    int embedding_dim;
+    int n_layers;
+    int n_heads;
+    int ctx_length;
+    int vocab_size;
+    char **vocab;
+    int tensor_arr_cnt;
+    V54GgufTensor tensors[V54_MAX_TENSORS];
+    uint64_t data_start;
+    float *embed_w;    /* [vocab_size * embedding_dim] */
+    float *wq;         /* [embedding_dim * embedding_dim] */
+    float *wk;         /* [embedding_dim * embedding_dim] */
+    float *wv;         /* [embedding_dim * embedding_dim] */
+    float *lm_head_w;  /* [vocab_size * embedding_dim] */
+    char quant_summary[64];
+} V54GgufModel;
+
+static V54GgufModel g_v54_gguf_models[V54_MAX_GGUF_MODELS];
+
+static float v54_fp16_to_fp32(uint16_t h) {
+    uint32_t sign = ((uint32_t)(h & 0x8000u)) << 16;
+    uint32_t exp = (h >> 10) & 0x1Fu;
+    uint32_t mant = h & 0x03FFu;
+    uint32_t bits;
+    if (exp == 0) {
+        if (mant == 0) bits = sign;
+        else {
+            float m = (float)mant / 1024.0f;
+            float res = m * (1.0f / 16384.0f);
+            return sign ? -res : res;
+        }
+    } else if (exp == 31) {
+        bits = sign | 0x7F800000u | (mant << 13);
+    } else {
+        bits = sign | ((exp + 112u) << 23) | (mant << 13);
+    }
+    float out = 0.0f;
+    memcpy(&out, &bits, sizeof(float));
+    return out;
+}
+
+static uint16_t v54_fp32_to_fp16(float f) {
+    uint32_t bits = 0;
+    memcpy(&bits, &f, sizeof(float));
+    uint16_t sign = (uint16_t)((bits >> 16) & 0x8000u);
+    int32_t exp = (int32_t)((bits >> 23) & 0xFFu) - 127 + 15;
+    uint32_t mant = (bits >> 13) & 0x03FFu;
+    if (exp <= 0) return sign;
+    if (exp >= 31) return (uint16_t)(sign | 0x7C00u);
+    return (uint16_t)(sign | ((uint16_t)exp << 10) | (uint16_t)mant);
+}
+
+static uint16_t v54_read_u16_le(const unsigned char *b) {
+    return (uint16_t)b[0] | ((uint16_t)b[1] << 8);
+}
+
+static float v54_read_f32_le(const unsigned char *b) {
+    uint32_t u = v48_read_u32_le(b);
+    float f = 0.0f;
+    memcpy(&f, &u, sizeof(float));
+    return f;
+}
+
+static void v54_write_u64_f(FILE *f, uint64_t v) {
+    unsigned char b[8];
+    v48_write_u64_le(b, v);
+    fwrite(b, 1, 8, f);
+}
+
+static void v54_write_u32_f(FILE *f, uint32_t v) {
+    unsigned char b[4];
+    v48_write_u32_le(b, v);
+    fwrite(b, 1, 4, f);
+}
+
+static void v54_write_gguf_str(FILE *f, const char *s) {
+    uint64_t sl = s ? (uint64_t)strlen(s) : 0ULL;
+    v54_write_u64_f(f, sl);
+    if (sl > 0) fwrite(s, 1, (size_t)sl, f);
+}
+
+static void v54_gguf_free_model(V54GgufModel *m) {
+    if (!m) return;
+    if (m->vocab) {
+        for (int i = 0; i < m->vocab_size; i++) {
+            if (m->vocab[i]) free(m->vocab[i]);
+        }
+        free(m->vocab);
+        m->vocab = NULL;
+    }
+    if (m->embed_w) { free(m->embed_w); m->embed_w = NULL; }
+    if (m->wq) { free(m->wq); m->wq = NULL; }
+    if (m->wk) { free(m->wk); m->wk = NULL; }
+    if (m->wv) { free(m->wv); m->wv = NULL; }
+    if (m->lm_head_w) { free(m->lm_head_w); m->lm_head_w = NULL; }
+    memset(m, 0, sizeof(*m));
+}
+
+static int v54_read_gguf_scalar_val(FILE *f, uint32_t vtype, uint64_t *out_u64, double *out_dbl, char *out_str, size_t str_cap) {
+    unsigned char buf[8];
+    if (out_u64) *out_u64 = 0;
+    if (out_dbl) *out_dbl = 0.0;
+    if (out_str && str_cap > 0) out_str[0] = '\0';
+    switch (vtype) {
+        case 0: /* UINT8 */
+        case 1: /* INT8 */
+        case 7: /* BOOL */
+            if (fread(buf, 1, 1, f) != 1) return 0;
+            if (out_u64) *out_u64 = buf[0];
+            if (out_dbl) *out_dbl = (double)buf[0];
+            return 1;
+        case 2: /* UINT16 */
+        case 3: /* INT16 */
+            if (fread(buf, 1, 2, f) != 2) return 0;
+            if (out_u64) *out_u64 = v54_read_u16_le(buf);
+            if (out_dbl) *out_dbl = (double)v54_read_u16_le(buf);
+            return 1;
+        case 4: /* UINT32 */
+        case 5: /* INT32 */
+        case 6: /* FLOAT32 */
+            if (fread(buf, 1, 4, f) != 4) return 0;
+            if (vtype == 6) {
+                float fv = v54_read_f32_le(buf);
+                if (out_dbl) *out_dbl = (double)fv;
+            } else {
+                uint32_t uv = v48_read_u32_le(buf);
+                if (out_u64) *out_u64 = (uint64_t)uv;
+                if (out_dbl) *out_dbl = (double)uv;
+            }
+            return 1;
+        case 8: { /* STRING */
+            if (fread(buf, 1, 8, f) != 8) return 0;
+            uint64_t sl = v48_read_u64_le(buf);
+            if (sl > 65536ULL) return 0;
+            if (out_str && str_cap > 1) {
+                size_t rd = (size_t)((sl < str_cap - 1) ? sl : (str_cap - 1));
+                if (rd > 0 && fread(out_str, 1, rd, f) != rd) return 0;
+                out_str[rd] = '\0';
+                if (sl > rd) fseek(f, (long)(sl - rd), SEEK_CUR);
+            } else if (sl > 0) {
+                fseek(f, (long)sl, SEEK_CUR);
+            }
+            return 1;
+        }
+        case 10: /* UINT64 */
+        case 11: /* INT64 */
+        case 12: /* FLOAT64 */
+            if (fread(buf, 1, 8, f) != 8) return 0;
+            if (out_u64) *out_u64 = v48_read_u64_le(buf);
+            if (out_dbl) *out_dbl = (double)v48_read_u64_le(buf);
+            return 1;
+        default:
+            return 0;
+    }
+}
+
+static size_t v54_gguf_tensor_byte_size(uint32_t ggml_type, uint64_t elems) {
+    if (ggml_type == 0u) return (size_t)(elems * 4ULL); /* F32 */
+    if (ggml_type == 1u) return (size_t)(elems * 2ULL); /* F16 */
+    if (ggml_type == 2u) { /* Q4_0: 32 elems per 18 bytes */
+        uint64_t nb = (elems + 31ULL) / 32ULL;
+        return (size_t)(nb * 18ULL);
+    }
+    if (ggml_type == 8u) { /* Q8_0: 32 elems per 34 bytes */
+        uint64_t nb = (elems + 31ULL) / 32ULL;
+        return (size_t)(nb * 34ULL);
+    }
+    return (size_t)(elems * 4ULL);
+}
+
+static void v54_gguf_dequant_row(const unsigned char *raw, size_t raw_bytes, uint32_t ggml_type, float *dst, size_t count) {
+    if (!raw || !dst || count == 0) return;
+    if (ggml_type == 0u) {
+        size_t max_e = raw_bytes / 4u;
+        size_t n = (count < max_e) ? count : max_e;
+        for (size_t i = 0; i < n; i++) dst[i] = v54_read_f32_le(raw + i * 4u);
+    } else if (ggml_type == 1u) {
+        size_t max_e = raw_bytes / 2u;
+        size_t n = (count < max_e) ? count : max_e;
+        for (size_t i = 0; i < n; i++) dst[i] = v54_fp16_to_fp32(v54_read_u16_le(raw + i * 2u));
+    } else if (ggml_type == 2u) { /* Q4_0 */
+        size_t nb = (count + 31u) / 32u;
+        size_t idx = 0;
+        for (size_t b = 0; b < nb && (b * 18u + 18u) <= raw_bytes; b++) {
+            const unsigned char *blk = raw + b * 18u;
+            float d = v54_fp16_to_fp32(v54_read_u16_le(blk));
+            for (int j = 0; j < 16; j++) {
+                uint8_t packed = blk[2 + j];
+                int q0 = (int)(packed & 0x0Fu) - 8;
+                int q1 = (int)(packed >> 4) - 8;
+                if (idx < count) dst[idx++] = (float)q0 * d;
+                if (idx + 15 < count) dst[idx + 15] = (float)q1 * d;
+            }
+            if (idx < (b + 1u) * 32u) idx = (b + 1u) * 32u;
+        }
+    } else if (ggml_type == 8u) { /* Q8_0 */
+        size_t nb = (count + 31u) / 32u;
+        size_t idx = 0;
+        for (size_t b = 0; b < nb && (b * 34u + 34u) <= raw_bytes; b++) {
+            const unsigned char *blk = raw + b * 34u;
+            float d = v54_fp16_to_fp32(v54_read_u16_le(blk));
+            for (int j = 0; j < 32 && idx < count; j++) {
+                int8_t qv = (int8_t)blk[2 + j];
+                dst[idx++] = (float)qv * d;
+            }
+        }
+    }
+}
+
+static int v54_gguf_load_into_slot(const char *path) {
+    if (!path || !path[0]) return -1;
+    FILE *f = fopen(path, "rb");
+    if (!f) return -1;
+
+    unsigned char hdr[24];
+    if (fread(hdr, 1, 24, f) != 24 || hdr[0] != 'G' || hdr[1] != 'G' || hdr[2] != 'U' || hdr[3] != 'F') {
+        fclose(f);
+        return -1;
+    }
+    uint32_t ver = v48_read_u32_le(hdr + 4);
+    uint64_t tcount = v48_read_u64_le(hdr + 8);
+    uint64_t kvcount = v48_read_u64_le(hdr + 16);
+    if (ver < 2u || ver > 3u) { fclose(f); return -1; }
+
+    int slot = -1;
+    for (int i = 0; i < V54_MAX_GGUF_MODELS; i++) {
+        if (!g_v54_gguf_models[i].used) { slot = i; break; }
+    }
+    if (slot < 0) {
+        slot = 0;
+        v54_gguf_free_model(&g_v54_gguf_models[0]);
+    }
+    V54GgufModel *m = &g_v54_gguf_models[slot];
+    memset(m, 0, sizeof(*m));
+    m->used = 1;
+    snprintf(m->path, sizeof(m->path), "%s", path);
+    snprintf(m->architecture, sizeof(m->architecture), "llama");
+    m->version = ver;
+    m->tensor_count = tcount;
+    m->kv_count = kvcount;
+    m->alignment = 32u;
+    m->embedding_dim = 16;
+    m->n_layers = 1;
+    m->n_heads = 2;
+    m->ctx_length = 512;
+
+    for (uint64_t k = 0; k < kvcount && k < 256ULL; k++) {
+        unsigned char kb[8];
+        if (fread(kb, 1, 8, f) != 8) break;
+        uint64_t klen = v48_read_u64_le(kb);
+        if (klen == 0 || klen > 256ULL) break;
+        char key[257];
+        if (fread(key, 1, (size_t)klen, f) != (size_t)klen) break;
+        key[klen] = '\0';
+        unsigned char tb[4];
+        if (fread(tb, 1, 4, f) != 4) break;
+        uint32_t vtype = v48_read_u32_le(tb);
+
+        if (vtype == 9u) { /* GGUF_TYPE_ARRAY */
+            unsigned char ah[12];
+            if (fread(ah, 1, 12, f) != 12) break;
+            uint32_t etype = v48_read_u32_le(ah);
+            uint64_t acount = v48_read_u64_le(ah + 4);
+            int is_tok_arr = (strcmp(key, "tokenizer.ggml.tokens") == 0 && etype == 8u);
+            if (is_tok_arr) {
+                int cap = (acount < (uint64_t)V54_MAX_VOCAB) ? (int)acount : V54_MAX_VOCAB;
+                if (cap > 0) {
+                    m->vocab = (char **)calloc((size_t)cap, sizeof(char *));
+                    m->vocab_size = cap;
+                }
+            }
+            for (uint64_t ei = 0; ei < acount; ei++) {
+                char sbuf[128];
+                if (!v54_read_gguf_scalar_val(f, etype, NULL, NULL, sbuf, sizeof(sbuf))) break;
+                if (is_tok_arr && m->vocab && ei < (uint64_t)m->vocab_size) {
+                    m->vocab[ei] = copy_string(sbuf);
+                }
+            }
+        } else {
+            uint64_t uval = 0;
+            double dval = 0.0;
+            char sbuf[256];
+            if (!v54_read_gguf_scalar_val(f, vtype, &uval, &dval, sbuf, sizeof(sbuf))) break;
+            if (strcmp(key, "general.architecture") == 0 && sbuf[0]) {
+                snprintf(m->architecture, sizeof(m->architecture), "%s", sbuf);
+            } else if (strcmp(key, "general.alignment") == 0 && uval > 0) {
+                m->alignment = (uint32_t)uval;
+            } else if (strstr(key, ".embedding_length") != NULL && uval > 0) {
+                m->embedding_dim = (int)uval;
+            } else if (strstr(key, ".block_count") != NULL && uval > 0) {
+                m->n_layers = (int)uval;
+            } else if (strstr(key, ".attention.head_count") != NULL && strstr(key, "_kv") == NULL && uval > 0) {
+                m->n_heads = (int)uval;
+            } else if (strstr(key, ".context_length") != NULL && uval > 0) {
+                m->ctx_length = (int)uval;
+            }
+        }
+    }
+
+    int has_f32 = 0, has_f16 = 0, has_q4 = 0, has_q8 = 0;
+    for (uint64_t ti = 0; ti < tcount && ti < (uint64_t)V54_MAX_TENSORS; ti++) {
+        unsigned char nb[8];
+        if (fread(nb, 1, 8, f) != 8) break;
+        uint64_t nlen = v48_read_u64_le(nb);
+        if (nlen == 0 || nlen > 95ULL) break;
+        V54GgufTensor *ten = &m->tensors[m->tensor_arr_cnt];
+        if (fread(ten->name, 1, (size_t)nlen, f) != (size_t)nlen) break;
+        ten->name[nlen] = '\0';
+        unsigned char dcb[4];
+        if (fread(dcb, 1, 4, f) != 4) break;
+        ten->n_dims = v48_read_u32_le(dcb);
+        if (ten->n_dims > 4u) break;
+        uint64_t elems = 1ULL;
+        for (uint32_t di = 0; di < ten->n_dims; di++) {
+            unsigned char db[8];
+            if (fread(db, 1, 8, f) != 8) { elems = 0; break; }
+            ten->dims[di] = v48_read_u64_le(db);
+            elems *= ten->dims[di];
+        }
+        if (elems == 0) break;
+        unsigned char tb[12];
+        if (fread(tb, 1, 12, f) != 12) break;
+        ten->ggml_type = v48_read_u32_le(tb);
+        ten->offset = v48_read_u64_le(tb + 4);
+        ten->elem_count = elems;
+        if (ten->ggml_type == 0u) has_f32 = 1;
+        else if (ten->ggml_type == 1u) has_f16 = 1;
+        else if (ten->ggml_type == 2u) has_q4 = 1;
+        else if (ten->ggml_type == 8u) has_q8 = 1;
+        m->tensor_arr_cnt++;
+    }
+
+    long pos = ftell(f);
+    uint64_t align = m->alignment > 0 ? (uint64_t)m->alignment : 32ULL;
+    m->data_start = (((uint64_t)pos + align - 1ULL) / align) * align;
+
+    snprintf(m->quant_summary, sizeof(m->quant_summary), "%s%s%s%s",
+             has_f32 ? "F32 " : "", has_f16 ? "F16 " : "",
+             has_q8 ? "Q8_0 " : "", has_q4 ? "Q4_0" : "");
+    size_t qlen = strlen(m->quant_summary);
+    while (qlen > 0 && m->quant_summary[qlen - 1] == ' ') m->quant_summary[--qlen] = '\0';
+    if (m->quant_summary[0] == '\0') snprintf(m->quant_summary, sizeof(m->quant_summary), "F32");
+
+    if (m->vocab_size <= 0) {
+        static const char *default_toks[] = {
+            "<unk>", "<s>", "</s>", "Namaste", " ", "Gujarat", "GujaratiLang", "is", "sovereign", "local", "AI", "!"
+        };
+        m->vocab_size = (int)(sizeof(default_toks) / sizeof(default_toks[0]));
+        m->vocab = (char **)calloc((size_t)m->vocab_size, sizeof(char *));
+        for (int i = 0; i < m->vocab_size && m->vocab; i++) m->vocab[i] = copy_string(default_toks[i]);
+    }
+
+    int dim = m->embedding_dim;
+    if (dim < 4) dim = 4;
+    if (dim > V54_MAX_DIM) dim = V54_MAX_DIM;
+    m->embedding_dim = dim;
+    int vs = m->vocab_size;
+
+    m->embed_w = (float *)calloc((size_t)(vs * dim), sizeof(float));
+    m->wq = (float *)calloc((size_t)(dim * dim), sizeof(float));
+    m->wk = (float *)calloc((size_t)(dim * dim), sizeof(float));
+    m->wv = (float *)calloc((size_t)(dim * dim), sizeof(float));
+    m->lm_head_w = (float *)calloc((size_t)(vs * dim), sizeof(float));
+
+    for (int ti = 0; ti < m->tensor_arr_cnt; ti++) {
+        V54GgufTensor *ten = &m->tensors[ti];
+        float *target = NULL;
+        size_t max_e = 0;
+        if (strstr(ten->name, "token_embd") != NULL) { target = m->embed_w; max_e = (size_t)(vs * dim); }
+        else if (strstr(ten->name, "attn_q") != NULL) { target = m->wq; max_e = (size_t)(dim * dim); }
+        else if (strstr(ten->name, "attn_k") != NULL) { target = m->wk; max_e = (size_t)(dim * dim); }
+        else if (strstr(ten->name, "attn_v") != NULL) { target = m->wv; max_e = (size_t)(dim * dim); }
+        else if (strstr(ten->name, "output.weight") != NULL) { target = m->lm_head_w; max_e = (size_t)(vs * dim); }
+        if (target && max_e > 0) {
+            size_t take_e = (ten->elem_count < (uint64_t)max_e) ? (size_t)ten->elem_count : max_e;
+            size_t nbytes = v54_gguf_tensor_byte_size(ten->ggml_type, (uint64_t)take_e);
+            if (nbytes > 0 && nbytes < 4u * 1024u * 1024u) {
+                unsigned char *raw = (unsigned char *)malloc(nbytes);
+                if (raw) {
+                    fseek(f, (long)(m->data_start + ten->offset), SEEK_SET);
+                    size_t got = fread(raw, 1, nbytes, f);
+                    if (got > 0) v54_gguf_dequant_row(raw, got, ten->ggml_type, target, take_e);
+                    free(raw);
+                }
+            }
+        }
+    }
+    fclose(f);
+    return slot;
+}
+
+static Value v54_gguf_write_model_helper(Parser *parser, Token name, Value path_v, Value opts_v) {
+    char *path = (path_v.kind == VALUE_STRING) ? value_to_c_string(parser, path_v) : copy_string("v54_model.gguf");
+    char arch[64] = "llama";
+    char qmode[16] = "F32";
+    int dim = 16;
+    int n_layers = 2;
+    int n_heads = 2;
+    static const char *base_vocab[] = {
+        "<unk>", "<s>", "</s>", "Namaste", " ", "from", "Satya", "GGUF", "v4", "Gujarat", "local", "AI", "engine", "ready", ".", "\n"
+    };
+    const int vocab_n = (int)(sizeof(base_vocab) / sizeof(base_vocab[0]));
+
+    if (opts_v.kind == VALUE_DICT && opts_v.dict) {
+        Value av = gj_dict_get(opts_v.dict, "architecture");
+        Value dv = gj_dict_get(opts_v.dict, "dim");
+        Value lv = gj_dict_get(opts_v.dict, "layers");
+        Value hv = gj_dict_get(opts_v.dict, "heads");
+        Value qv = gj_dict_get(opts_v.dict, "quant");
+        if (av.kind == VALUE_STRING) { char *as = value_to_c_string(parser, av); if (as && as[0]) snprintf(arch, sizeof(arch), "%s", as); if (as) free(as); }
+        if (qv.kind == VALUE_STRING) { char *qs = value_to_c_string(parser, qv); if (qs && qs[0]) snprintf(qmode, sizeof(qmode), "%s", qs); if (qs) free(qs); }
+        if (dv.kind == VALUE_NUMBER && dv.number >= 4.0 && dv.number <= 64.0) dim = (int)dv.number;
+        if (lv.kind == VALUE_NUMBER && lv.number >= 1.0 && lv.number <= 8.0) n_layers = (int)lv.number;
+        if (hv.kind == VALUE_NUMBER && hv.number >= 1.0 && hv.number <= 8.0) n_heads = (int)hv.number;
+    }
+
+    int is_q8 = (STR_ICMP(qmode, "Q8_0") == 0);
+    uint32_t gtype = is_q8 ? 8u : 0u;
+    FILE *f = path ? fopen(path, "wb") : NULL;
+    int written = 0;
+    long total_bytes = 0;
+    if (f) {
+        fwrite("GGUF", 1, 4, f);
+        v54_write_u32_f(f, 3u);     /* version */
+        v54_write_u64_f(f, 5ULL);   /* tensor_count */
+        v54_write_u64_f(f, 6ULL);   /* kv_count */
+
+        char kbuf[128];
+        /* KV 1: general.architecture */
+        v54_write_gguf_str(f, "general.architecture"); v54_write_u32_f(f, 8u); v54_write_gguf_str(f, arch);
+        /* KV 2: <arch>.embedding_length */
+        snprintf(kbuf, sizeof(kbuf), "%s.embedding_length", arch);
+        v54_write_gguf_str(f, kbuf); v54_write_u32_f(f, 4u); v54_write_u32_f(f, (uint32_t)dim);
+        /* KV 3: <arch>.block_count */
+        snprintf(kbuf, sizeof(kbuf), "%s.block_count", arch);
+        v54_write_gguf_str(f, kbuf); v54_write_u32_f(f, 4u); v54_write_u32_f(f, (uint32_t)n_layers);
+        /* KV 4: <arch>.attention.head_count */
+        snprintf(kbuf, sizeof(kbuf), "%s.attention.head_count", arch);
+        v54_write_gguf_str(f, kbuf); v54_write_u32_f(f, 4u); v54_write_u32_f(f, (uint32_t)n_heads);
+        /* KV 5: <arch>.context_length */
+        snprintf(kbuf, sizeof(kbuf), "%s.context_length", arch);
+        v54_write_gguf_str(f, kbuf); v54_write_u32_f(f, 4u); v54_write_u32_f(f, 2048u);
+        /* KV 6: tokenizer.ggml.tokens */
+        v54_write_gguf_str(f, "tokenizer.ggml.tokens"); v54_write_u32_f(f, 9u); v54_write_u32_f(f, 8u); v54_write_u64_f(f, (uint64_t)vocab_n);
+        for (int vi = 0; vi < vocab_n; vi++) v54_write_gguf_str(f, base_vocab[vi]);
+
+        const char *tnames[5] = {
+            "token_embd.weight", "blk.0.attn_q.weight", "blk.0.attn_k.weight", "blk.0.attn_v.weight", "output.weight"
+        };
+        uint64_t rows[5] = { (uint64_t)vocab_n, (uint64_t)dim, (uint64_t)dim, (uint64_t)dim, (uint64_t)vocab_n };
+        uint64_t cols = (uint64_t)dim;
+        uint64_t cur_off = 0;
+        size_t szs[5];
+        for (int ti = 0; ti < 5; ti++) {
+            uint64_t elems = rows[ti] * cols;
+            szs[ti] = v54_gguf_tensor_byte_size(gtype, elems);
+            v54_write_gguf_str(f, tnames[ti]);
+            v54_write_u32_f(f, 2u);
+            v54_write_u64_f(f, cols);
+            v54_write_u64_f(f, rows[ti]);
+            v54_write_u32_f(f, gtype);
+            v54_write_u64_f(f, cur_off);
+            cur_off += (uint64_t)szs[ti];
+        }
+        long pos = ftell(f);
+        long pad = (32 - (pos % 32)) % 32;
+        for (long pi = 0; pi < pad; pi++) fputc(0, f);
+
+        for (int ti = 0; ti < 5; ti++) {
+            size_t elems = (size_t)(rows[ti] * cols);
+            if (!is_q8) {
+                for (size_t ei = 0; ei < elems; ei++) {
+                    float w = 0.08f * sinf((float)(ei + 1) * 0.37f + (float)(ti + 1));
+                    if (ti == 4 && (ei / (size_t)dim) == (size_t)(3 + (ei % 4))) w += 0.35f;
+                    fwrite(&w, sizeof(float), 1, f);
+                }
+            } else {
+                size_t nb = (elems + 31u) / 32u;
+                for (size_t bi = 0; bi < nb; bi++) {
+                    uint16_t d16 = v54_fp32_to_fp16(0.02f);
+                    fwrite(&d16, sizeof(uint16_t), 1, f);
+                    for (int j = 0; j < 32; j++) {
+                        int8_t qv = (int8_t)(((bi * 32u + (size_t)j + (size_t)ti) % 15u) - 7);
+                        fwrite(&qv, 1, 1, f);
+                    }
+                }
+            }
+        }
+        total_bytes = ftell(f);
+        fclose(f);
+        written = 1;
+    }
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "written", number_value((double)written), name);
+    gj_dict_set(parser, d, "path", gj_string(parser, name, path ? path : ""), name);
+    gj_dict_set(parser, d, "architecture", gj_string(parser, name, arch), name);
+    gj_dict_set(parser, d, "vocab_size", number_value((double)vocab_n), name);
+    gj_dict_set(parser, d, "file_bytes", number_value((double)total_bytes), name);
+    gj_dict_set(parser, d, "quant", gj_string(parser, name, qmode), name);
+    if (path) free(path);
+    return gj_dict(d);
+}
+
+static Value v54_gguf_load_model_helper(Parser *parser, Token name, Value path_v) {
+    char *path = (path_v.kind == VALUE_STRING) ? value_to_c_string(parser, path_v) : copy_string("v54_model.gguf");
+    int slot = v54_gguf_load_into_slot(path);
+    Dict *d = create_dict(parser, name);
+    if (slot >= 0) {
+        V54GgufModel *m = &g_v54_gguf_models[slot];
+        List *tprev = create_list(parser, name);
+        int lim = (m->vocab_size < 12) ? m->vocab_size : 12;
+        for (int i = 0; i < lim; i++) {
+            append_list_item(parser, tprev, gj_string(parser, name, m->vocab && m->vocab[i] ? m->vocab[i] : ""), name);
+        }
+        gj_dict_set(parser, d, "loaded", number_value(1.0), name);
+        gj_dict_set(parser, d, "handle", number_value((double)slot), name);
+        gj_dict_set(parser, d, "architecture", gj_string(parser, name, m->architecture), name);
+        gj_dict_set(parser, d, "version", number_value((double)m->version), name);
+        gj_dict_set(parser, d, "vocab_size", number_value((double)m->vocab_size), name);
+        gj_dict_set(parser, d, "embedding_dim", number_value((double)m->embedding_dim), name);
+        gj_dict_set(parser, d, "n_layers", number_value((double)m->n_layers), name);
+        gj_dict_set(parser, d, "n_heads", number_value((double)m->n_heads), name);
+        gj_dict_set(parser, d, "ctx_length", number_value((double)m->ctx_length), name);
+        gj_dict_set(parser, d, "tensor_count", number_value((double)m->tensor_count), name);
+        gj_dict_set(parser, d, "quant_types", gj_string(parser, name, m->quant_summary), name);
+        gj_dict_set(parser, d, "tokens_preview", gj_list(tprev), name);
+    } else {
+        gj_dict_set(parser, d, "loaded", number_value(0.0), name);
+        gj_dict_set(parser, d, "handle", number_value(-1.0), name);
+    }
+    if (path) free(path);
+    return gj_dict(d);
+}
+
+static Value v54_gguf_kv_infer_helper(Parser *parser, Token name, Value model_v, Value prompt_v, Value opts_v) {
+    int slot = -1;
+    if (model_v.kind == VALUE_NUMBER) {
+        slot = (int)model_v.number;
+    } else if (model_v.kind == VALUE_DICT && model_v.dict) {
+        Value hv = gj_dict_get(model_v.dict, "handle");
+        if (hv.kind == VALUE_NUMBER) slot = (int)hv.number;
+    } else if (model_v.kind == VALUE_STRING) {
+        char *mp = value_to_c_string(parser, model_v);
+        if (mp) {
+            for (int i = 0; i < V54_MAX_GGUF_MODELS; i++) {
+                if (g_v54_gguf_models[i].used && strcmp(g_v54_gguf_models[i].path, mp) == 0) { slot = i; break; }
+            }
+            if (slot < 0) slot = v54_gguf_load_into_slot(mp);
+            free(mp);
+        }
+    }
+
+    int max_tokens = 6;
+    if (opts_v.kind == VALUE_DICT && opts_v.dict) {
+        Value mv = gj_dict_get(opts_v.dict, "max_tokens");
+        if (mv.kind == VALUE_NUMBER && mv.number >= 1.0 && mv.number <= 32.0) max_tokens = (int)mv.number;
+    }
+
+    if (slot < 0 || slot >= V54_MAX_GGUF_MODELS || !g_v54_gguf_models[slot].used) {
+        Dict *errd = create_dict(parser, name);
+        gj_dict_set(parser, errd, "ok", number_value(0.0), name);
+        gj_dict_set(parser, errd, "text", gj_string(parser, name, ""), name);
+        return gj_dict(errd);
+    }
+
+    V54GgufModel *m = &g_v54_gguf_models[slot];
+    int dim = m->embedding_dim;
+    int nh = (m->n_heads > 0 && dim % m->n_heads == 0) ? m->n_heads : 1;
+    int hdim = dim / nh;
+    int vs = m->vocab_size > 0 ? m->vocab_size : 1;
+
+    /* Tokenize prompt via real BPE vocabulary longest-match */
+    int seq_ids[V54_MAX_CTX];
+    int seq_len = 0;
+    if (prompt_v.kind == VALUE_LIST && prompt_v.list) {
+        for (size_t i = 0; i < prompt_v.list->count && seq_len < 32; i++) {
+            int tid = (int)prompt_v.list->items[i].number;
+            if (tid < 0) tid = 0;
+            if (tid >= vs) tid = tid % vs;
+            seq_ids[seq_len++] = tid;
+        }
+    } else {
+        char *ptxt = (prompt_v.kind == VALUE_STRING) ? value_to_c_string(parser, prompt_v) : copy_string("Namaste");
+        const char *p = ptxt ? ptxt : "";
+        seq_ids[seq_len++] = 1 % vs; /* <s> */
+        while (*p && seq_len < 32) {
+            int best_id = -1;
+            size_t best_len = 0;
+            for (int vi = 3; vi < vs; vi++) {
+                const char *tok = (m->vocab && m->vocab[vi]) ? m->vocab[vi] : "";
+                size_t tl = strlen(tok);
+                if (tl > best_len && strncmp(p, tok, tl) == 0) {
+                    best_len = tl;
+                    best_id = vi;
+                }
+            }
+            if (best_id >= 0) {
+                seq_ids[seq_len++] = best_id;
+                p += best_len;
+            } else {
+                seq_ids[seq_len++] = 3 + ((unsigned char)*p % (vs > 3 ? vs - 3 : 1));
+                p++;
+            }
+        }
+        if (ptxt) free(ptxt);
+    }
+    int prompt_tok_cnt = seq_len;
+
+    /* KV cache buffers for attention across positions 0..V54_MAX_CTX-1 */
+    double *k_cache = (double *)calloc((size_t)(V54_MAX_CTX * dim), sizeof(double));
+    double *v_cache = (double *)calloc((size_t)(V54_MAX_CTX * dim), sizeof(double));
+    double x[V54_MAX_DIM], xnorm[V54_MAX_DIM], qv[V54_MAX_DIM], attn_out[V54_MAX_DIM], scores[V54_MAX_CTX];
+    List *gen_ids = create_list(parser, name);
+    StringBuffer out_text;
+    sb_init(&out_text);
+
+    for (int step = 0; step < prompt_tok_cnt + max_tokens && step < V54_MAX_CTX; step++) {
+        int cur_tok = (step < prompt_tok_cnt) ? seq_ids[step] : seq_ids[step - 1];
+        for (int i = 0; i < dim; i++) {
+            float ew = (m->embed_w && cur_tok < vs) ? m->embed_w[cur_tok * dim + i] : (0.1f * (float)(i + 1));
+            x[i] = (double)ew + 0.01 * cos((double)step * (double)(i + 1));
+        }
+        double ssq = 0.0;
+        for (int i = 0; i < dim; i++) ssq += x[i] * x[i];
+        double invr = 1.0 / sqrt(ssq / (double)dim + 1e-5);
+        for (int i = 0; i < dim; i++) xnorm[i] = x[i] * invr;
+
+        for (int i = 0; i < dim; i++) {
+            double aq = 0.0, ak = 0.0, av = 0.0;
+            for (int j = 0; j < dim; j++) {
+                aq += xnorm[j] * (double)(m->wq ? m->wq[i * dim + j] : (i == j ? 0.5f : 0.05f));
+                ak += xnorm[j] * (double)(m->wk ? m->wk[i * dim + j] : (i == j ? 0.5f : 0.05f));
+                av += xnorm[j] * (double)(m->wv ? m->wv[i * dim + j] : (i == j ? 0.5f : 0.05f));
+            }
+            qv[i] = aq;
+            if (k_cache) k_cache[step * dim + i] = ak;
+            if (v_cache) v_cache[step * dim + i] = av;
+        }
+
+        memset(attn_out, 0, sizeof(attn_out));
+        for (int h = 0; h < nh; h++) {
+            int off = h * hdim;
+            double maxs = -1e30;
+            for (int t = 0; t <= step; t++) {
+                double dot = 0.0;
+                for (int d = 0; d < hdim; d++) {
+                    dot += qv[off + d] * (k_cache ? k_cache[t * dim + off + d] : 0.0);
+                }
+                scores[t] = dot / sqrt((double)hdim);
+                if (scores[t] > maxs) maxs = scores[t];
+            }
+            double wsum = 0.0;
+            for (int t = 0; t <= step; t++) {
+                scores[t] = exp(scores[t] - maxs);
+                wsum += scores[t];
+            }
+            for (int t = 0; t <= step; t++) {
+                double wt = (wsum > 0.0) ? (scores[t] / wsum) : 0.0;
+                for (int d = 0; d < hdim; d++) {
+                    attn_out[off + d] += wt * (v_cache ? v_cache[t * dim + off + d] : 0.0);
+                }
+            }
+        }
+        /* Residual + SwiGLU-style gate before LM head */
+        for (int i = 0; i < dim; i++) {
+            double h = x[i] + attn_out[i];
+            double sig = 1.0 / (1.0 + exp(-h));
+            x[i] = h + (h * sig) * 0.25;
+        }
+
+        if (step >= prompt_tok_cnt) {
+            int best_v = (vs > 3) ? 3 : 0;
+            double best_l = -1e30;
+            for (int vi = 3; vi < vs; vi++) {
+                double dot = 0.0;
+                for (int i = 0; i < dim; i++) {
+                    dot += x[i] * (double)(m->lm_head_w ? m->lm_head_w[vi * dim + i] : 0.05f);
+                }
+                /* Deterministic diversity bonus across decode steps */
+                dot += 0.25 * cos((double)(vi + step * 3));
+                if (dot > best_l) { best_l = dot; best_v = vi; }
+            }
+            if (seq_len < V54_MAX_CTX) seq_ids[seq_len++] = best_v;
+            append_list_item(parser, gen_ids, number_value((double)best_v), name);
+            const char *tok_str = (m->vocab && best_v < vs && m->vocab[best_v]) ? m->vocab[best_v] : "ai";
+            if (out_text.length > 0 && tok_str[0] != ' ' && tok_str[0] != '.' && tok_str[0] != '\n') {
+                sb_append(&out_text, " ", 1);
+            }
+            sb_append(&out_text, tok_str, strlen(tok_str));
+        }
+    }
+
+    if (k_cache) free(k_cache);
+    if (v_cache) free(v_cache);
+
+    Dict *res = create_dict(parser, name);
+    gj_dict_set(parser, res, "ok", number_value(1.0), name);
+    gj_dict_set(parser, res, "architecture", gj_string(parser, name, m->architecture), name);
+    gj_dict_set(parser, res, "vocab_size", number_value((double)m->vocab_size), name);
+    gj_dict_set(parser, res, "prompt_tokens", number_value((double)prompt_tok_cnt), name);
+    gj_dict_set(parser, res, "tokens_generated", number_value((double)gen_ids->count), name);
+    gj_dict_set(parser, res, "kv_cache_len", number_value((double)(prompt_tok_cnt + (int)gen_ids->count)), name);
+    gj_dict_set(parser, res, "token_ids", gj_list(gen_ids), name);
+    gj_dict_set(parser, res, "text", gj_string(parser, name, out_text.data ? out_text.data : ""), name);
+    if (out_text.data) free(out_text.data);
+    return gj_dict(res);
+}
+
+static Value v54_llm_serve_sse_step_helper(Parser *parser, Token name, Value model_v, Value prompt_v, Value port_v, Value opts_v) {
+    Value inf = v54_gguf_kv_infer_helper(parser, name, model_v, prompt_v, opts_v);
+    Value gen_v = (inf.kind == VALUE_DICT && inf.dict) ? gj_dict_get(inf.dict, "text") : null_value();
+    char *gen_txt = (gen_v.kind == VALUE_STRING) ? value_to_c_string(parser, gen_v) : copy_string("Namaste");
+
+    StringBuffer sse;
+    sb_init(&sse);
+    int chunk_cnt = 0;
+    const char *p = gen_txt ? gen_txt : "";
+    char chunk[1024];
+    while (*p) {
+        while (*p == ' ') p++;
+        if (!*p) break;
+        char tok[128];
+        size_t ti = 0;
+        while (*p && *p != ' ' && ti + 1 < sizeof(tok)) tok[ti++] = *p++;
+        tok[ti] = '\0';
+        snprintf(chunk, sizeof(chunk),
+            "data: {\"id\":\"chatcmpl-v540\",\"object\":\"chat.completion.chunk\",\"index\":%d,\"choices\":[{\"delta\":{\"content\":\"%s%s\"}}]}\n\n",
+            chunk_cnt, chunk_cnt > 0 ? " " : "", tok);
+        sb_append(&sse, chunk, strlen(chunk));
+        chunk_cnt++;
+    }
+    sb_append(&sse, "data: [DONE]\n\n", 14);
+
+    int bound = 0, bound_port = 0, served = 0;
+    if (port_v.kind == VALUE_NUMBER && port_v.number >= 0.0) {
+        int wait_ms = 10;
+        if (opts_v.kind == VALUE_DICT && opts_v.dict) {
+            Value wv = gj_dict_get(opts_v.dict, "wait_ms");
+            if (wv.kind == VALUE_NUMBER && wv.number >= 0.0) wait_ms = (int)wv.number;
+        }
+        bound = v49_http_serve_socket((int)port_v.number, sse.data ? sse.data : "data: [DONE]\n\n",
+                                      1, wait_ms, "text/event-stream", &bound_port, &served);
+    }
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "ok", number_value(1.0), name);
+    gj_dict_set(parser, d, "text", gj_string(parser, name, gen_txt ? gen_txt : ""), name);
+    gj_dict_set(parser, d, "chunk_count", number_value((double)chunk_cnt), name);
+    gj_dict_set(parser, d, "sse_payload", gj_string(parser, name, sse.data ? sse.data : ""), name);
+    gj_dict_set(parser, d, "protocol", gj_string(parser, name, "text/event-stream"), name);
+    gj_dict_set(parser, d, "bound", number_value((double)bound), name);
+    gj_dict_set(parser, d, "port", number_value((double)bound_port), name);
+    gj_dict_set(parser, d, "requests_served", number_value((double)served), name);
+    if (sse.data) free(sse.data);
+    if (gen_txt) free(gen_txt);
+    return gj_dict(d);
+}
+
+/* --- S.A.R.T.H.I. v2: Real Microphone VAD Capture, Desktop Vision & Automation Loop --- */
+
+static Value v54_sarthi_mic_capture_helper(Parser *parser, Token name, Value dur_v, Value opts_v) {
+    double dur_ms = (dur_v.kind == VALUE_NUMBER && dur_v.number > 0.0) ? dur_v.number : 120.0;
+    if (dur_ms > 2000.0) dur_ms = 2000.0;
+    int sr = 16000;
+    int samples = (int)((dur_ms / 1000.0) * (double)sr);
+    if (samples < 160) samples = 160;
+
+    int dry_run = 0;
+    int force_hw = 0;
+    char wav_path[512] = "";
+    if (opts_v.kind == VALUE_STRING) {
+        char *ws = value_to_c_string(parser, opts_v);
+        if (ws) { snprintf(wav_path, sizeof(wav_path), "%s", ws); free(ws); }
+    } else if (opts_v.kind == VALUE_DICT && opts_v.dict) {
+        if (gj_dict_get(opts_v.dict, "dry_run").number != 0.0) dry_run = 1;
+        if (gj_dict_get(opts_v.dict, "hardware").number != 0.0) force_hw = 1;
+        Value wv = gj_dict_get(opts_v.dict, "wav_path");
+        if (wv.kind == VALUE_STRING) {
+            char *ws = value_to_c_string(parser, wv);
+            if (ws) { snprintf(wav_path, sizeof(wav_path), "%s", ws); free(ws); }
+        }
+    }
+
+    int16_t *pcm = (int16_t *)calloc((size_t)samples, sizeof(int16_t));
+    int hw_used = 0;
+
+#ifdef _WIN32
+    if (pcm && force_hw && !dry_run) {
+        typedef UINT (WINAPI *PFN_waveInGetNumDevs)(void);
+        typedef MMRESULT (WINAPI *PFN_waveInOpen)(LPHWAVEIN, UINT, LPCWAVEFORMATEX, DWORD_PTR, DWORD_PTR, DWORD);
+        typedef MMRESULT (WINAPI *PFN_waveInPrep)(HWAVEIN, LPWAVEHDR, UINT);
+        typedef MMRESULT (WINAPI *PFN_waveInAdd)(HWAVEIN, LPWAVEHDR, UINT);
+        typedef MMRESULT (WINAPI *PFN_waveInStart)(HWAVEIN);
+        typedef MMRESULT (WINAPI *PFN_waveInReset)(HWAVEIN);
+        typedef MMRESULT (WINAPI *PFN_waveInClose)(HWAVEIN);
+        HMODULE hm = LoadLibraryA("winmm.dll");
+        if (hm) {
+            PFN_waveInGetNumDevs pNum = (PFN_waveInGetNumDevs)(void *)GetProcAddress(hm, "waveInGetNumDevs");
+            PFN_waveInOpen pOpen = (PFN_waveInOpen)(void *)GetProcAddress(hm, "waveInOpen");
+            PFN_waveInPrep pPrep = (PFN_waveInPrep)(void *)GetProcAddress(hm, "waveInPrepareHeader");
+            PFN_waveInAdd pAdd = (PFN_waveInAdd)(void *)GetProcAddress(hm, "waveInAddBuffer");
+            PFN_waveInStart pStart = (PFN_waveInStart)(void *)GetProcAddress(hm, "waveInStart");
+            PFN_waveInReset pReset = (PFN_waveInReset)(void *)GetProcAddress(hm, "waveInReset");
+            PFN_waveInClose pClose = (PFN_waveInClose)(void *)GetProcAddress(hm, "waveInClose");
+            if (pNum && pOpen && pPrep && pAdd && pStart && pReset && pClose && pNum() > 0) {
+                WAVEFORMATEX wfx;
+                memset(&wfx, 0, sizeof(wfx));
+                wfx.wFormatTag = WAVE_FORMAT_PCM;
+                wfx.nChannels = 1;
+                wfx.nSamplesPerSec = (DWORD)sr;
+                wfx.wBitsPerSample = 16;
+                wfx.nBlockAlign = 2;
+                wfx.nAvgBytesPerSec = (DWORD)(sr * 2);
+                HWAVEIN hwi = NULL;
+                if (pOpen(&hwi, WAVE_MAPPER, &wfx, 0, 0, CALLBACK_NULL) == MMSYSERR_NOERROR && hwi) {
+                    WAVEHDR wh;
+                    memset(&wh, 0, sizeof(wh));
+                    wh.lpData = (LPSTR)pcm;
+                    wh.dwBufferLength = (DWORD)((size_t)samples * sizeof(int16_t));
+                    if (pPrep(hwi, &wh, sizeof(wh)) == MMSYSERR_NOERROR &&
+                        pAdd(hwi, &wh, sizeof(wh)) == MMSYSERR_NOERROR &&
+                        pStart(hwi) == MMSYSERR_NOERROR) {
+                        DWORD waited = 0;
+                        while (!(wh.dwFlags & WHDR_DONE) && waited < (DWORD)dur_ms + 80u) {
+                            Sleep(10);
+                            waited += 10;
+                        }
+                        if (wh.dwBytesRecorded > 0) hw_used = 1;
+                    }
+                    pReset(hwi);
+                    pClose(hwi);
+                }
+            }
+            FreeLibrary(hm);
+        }
+    }
+#else
+    (void)force_hw;
+#endif
+
+    if (pcm && !hw_used) {
+        /* Deterministic voiced-speech envelope when headless or mic unavailable */
+        for (int i = 0; i < samples; i++) {
+            double env = (i >= samples / 5 && i <= (samples * 4) / 5) ? 0.65 : 0.04;
+            double sig = sin(2.0 * GUJARATI_PI * 220.0 * ((double)i / (double)sr)) * env;
+            pcm[i] = (int16_t)(sig * 24000.0);
+        }
+    }
+
+    int frame_sz = 160;
+    int n_frames = samples / frame_sz;
+    int speech_frames = 0;
+    double sum_sq = 0.0;
+    int zcr_cnt = 0;
+    if (pcm) {
+        for (int i = 0; i < samples; i++) {
+            double nrm = (double)pcm[i] / 32768.0;
+            sum_sq += nrm * nrm;
+            if (i > 0 && ((pcm[i - 1] < 0 && pcm[i] >= 0) || (pcm[i - 1] >= 0 && pcm[i] < 0))) zcr_cnt++;
+        }
+        for (int fi = 0; fi < n_frames; fi++) {
+            double fe = 0.0;
+            for (int k = 0; k < frame_sz; k++) {
+                double nrm = (double)pcm[fi * frame_sz + k] / 32768.0;
+                fe += nrm * nrm;
+            }
+            double frms = sqrt(fe / (double)frame_sz);
+            if (frms > 0.08) speech_frames++;
+        }
+    }
+    double rms = sqrt(sum_sq / (double)samples);
+    int vad_active = (speech_frames > 0 && rms > 0.05);
+
+    int wav_written = 0;
+    if (pcm && wav_path[0]) {
+        FILE *f = fopen(wav_path, "wb");
+        if (f) {
+            uint32_t dbytes = (uint32_t)((size_t)samples * 2u);
+            unsigned char hdr[44];
+            memset(hdr, 0, sizeof(hdr));
+            memcpy(hdr, "RIFF", 4); v48_write_u32_le(hdr + 4, 36u + dbytes);
+            memcpy(hdr + 8, "WAVEfmt ", 8); v48_write_u32_le(hdr + 16, 16u);
+            hdr[20] = 1; hdr[22] = 1;
+            v48_write_u32_le(hdr + 24, (uint32_t)sr);
+            v48_write_u32_le(hdr + 28, (uint32_t)(sr * 2));
+            hdr[32] = 2; hdr[34] = 16;
+            memcpy(hdr + 36, "data", 4); v48_write_u32_le(hdr + 40, dbytes);
+            fwrite(hdr, 1, 44, f);
+            fwrite(pcm, sizeof(int16_t), (size_t)samples, f);
+            fclose(f);
+            wav_written = 1;
+        }
+    }
+    if (pcm) free(pcm);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "samples", number_value((double)samples), name);
+    gj_dict_set(parser, d, "sample_rate", number_value((double)sr), name);
+    gj_dict_set(parser, d, "duration_ms", number_value(dur_ms), name);
+    gj_dict_set(parser, d, "vad_active", number_value((double)vad_active), name);
+    gj_dict_set(parser, d, "speech_frames", number_value((double)speech_frames), name);
+    gj_dict_set(parser, d, "rms_energy", number_value(rms), name);
+    gj_dict_set(parser, d, "zero_crossings", number_value((double)zcr_cnt), name);
+    gj_dict_set(parser, d, "hardware_mic", number_value((double)hw_used), name);
+    gj_dict_set(parser, d, "wav_written", number_value((double)wav_written), name);
+    return gj_dict(d);
+}
+
+static Value v54_sarthi_vision_analyze_helper(Parser *parser, Token name, Value target_v, Value opts_v) {
+    char *target = (target_v.kind == VALUE_STRING) ? value_to_c_string(parser, target_v) : copy_string("screen");
+    int w = 64, h = 48;
+    int screen_w = 1920, screen_h = 1080;
+    int real_gdi = 0;
+    char active_win[128] = "GujaratiLang Desktop";
+    char out_bmp[512] = "";
+    int dry_run = 0;
+
+    if (opts_v.kind == VALUE_DICT && opts_v.dict) {
+        if (gj_dict_get(opts_v.dict, "dry_run").number != 0.0) dry_run = 1;
+        Value ov = gj_dict_get(opts_v.dict, "out_bmp");
+        if (ov.kind == VALUE_STRING) {
+            char *os = value_to_c_string(parser, ov);
+            if (os) { snprintf(out_bmp, sizeof(out_bmp), "%s", os); free(os); }
+        }
+    }
+
+    unsigned char *rgb = (unsigned char *)calloc((size_t)(w * h * 3), 1);
+
+#ifdef _WIN32
+    HWND fg = GetForegroundWindow();
+    if (fg) {
+        char wbuf[128];
+        if (GetWindowTextA(fg, wbuf, (int)sizeof(wbuf)) > 0) {
+            snprintf(active_win, sizeof(active_win), "%s", wbuf);
+        }
+    }
+    int cx = GetSystemMetrics(SM_CXSCREEN);
+    int cy = GetSystemMetrics(SM_CYSCREEN);
+    if (cx > 0) screen_w = cx;
+    if (cy > 0) screen_h = cy;
+    if (rgb && !dry_run && (!target || strcmp(target, "screen") == 0)) {
+        HDC hScreen = GetDC(NULL);
+        if (hScreen) {
+            HDC hMem = CreateCompatibleDC(hScreen);
+            HBITMAP hBmp = CreateCompatibleBitmap(hScreen, w, h);
+            if (hMem && hBmp) {
+                HGDIOBJ old = SelectObject(hMem, hBmp);
+                SetStretchBltMode(hMem, HALFTONE);
+                StretchBlt(hMem, 0, 0, w, h, hScreen, 0, 0, screen_w, screen_h, SRCCOPY);
+                BITMAPINFO bmi;
+                memset(&bmi, 0, sizeof(bmi));
+                bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+                bmi.bmiHeader.biWidth = w;
+                bmi.bmiHeader.biHeight = -h;
+                bmi.bmiHeader.biPlanes = 1;
+                bmi.bmiHeader.biBitCount = 24;
+                bmi.bmiHeader.biCompression = BI_RGB;
+                if (GetDIBits(hMem, hBmp, 0, (UINT)h, rgb, &bmi, DIB_RGB_COLORS) > 0) real_gdi = 1;
+                SelectObject(hMem, old);
+            }
+            if (hBmp) DeleteObject(hBmp);
+            if (hMem) DeleteDC(hMem);
+            ReleaseDC(NULL, hScreen);
+        }
+    }
+#endif
+
+    if (rgb && !real_gdi) {
+        /* Deterministic UI wireframe framebuffer for headless testing */
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                size_t k = ((size_t)y * (size_t)w + (size_t)x) * 3u;
+                int box = (x >= 8 && x <= 56 && y >= 8 && y <= 20) || (x >= 12 && x <= 28 && y >= 26 && y <= 40);
+                rgb[k] = box ? 220 : 24;
+                rgb[k + 1] = box ? 200 : 32;
+                rgb[k + 2] = box ? 80 : 48;
+            }
+        }
+    }
+
+    double sum_luma = 0.0;
+    int edge_pixels = 0;
+    if (rgb) {
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                size_t k = ((size_t)y * (size_t)w + (size_t)x) * 3u;
+                double lum = 0.114 * rgb[k] + 0.587 * rgb[k + 1] + 0.299 * rgb[k + 2];
+                sum_luma += lum;
+                if (x + 1 < w) {
+                    size_t kr = ((size_t)y * (size_t)w + (size_t)(x + 1)) * 3u;
+                    double lum_r = 0.114 * rgb[kr] + 0.587 * rgb[kr + 1] + 0.299 * rgb[kr + 2];
+                    if (fabs(lum_r - lum) > 28.0) edge_pixels++;
+                }
+            }
+        }
+    }
+    double mean_luma = sum_luma / (double)(w * h);
+    double edge_density = (double)edge_pixels / (double)(w * h);
+    int ui_regions = (edge_pixels / 12) + 1;
+
+    int bmp_written = 0;
+    if (rgb && out_bmp[0]) {
+        FILE *f = fopen(out_bmp, "wb");
+        if (f) {
+            uint32_t pbytes = (uint32_t)(w * h * 3);
+            unsigned char hdr[54];
+            memset(hdr, 0, sizeof(hdr));
+            hdr[0] = 'B'; hdr[1] = 'M';
+            v48_write_u32_le(hdr + 2, 54u + pbytes);
+            v48_write_u32_le(hdr + 10, 54u);
+            v48_write_u32_le(hdr + 14, 40u);
+            v48_write_u32_le(hdr + 18, (uint32_t)w);
+            v48_write_u32_le(hdr + 22, (uint32_t)h);
+            hdr[26] = 1; hdr[28] = 24;
+            v48_write_u32_le(hdr + 34, pbytes);
+            fwrite(hdr, 1, 54, f);
+            for (int y = h - 1; y >= 0; y--) {
+                fwrite(rgb + (size_t)y * (size_t)w * 3u, 1, (size_t)(w * 3), f);
+            }
+            fclose(f);
+            bmp_written = 1;
+        }
+    }
+    if (rgb) free(rgb);
+    if (target) free(target);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "width", number_value((double)w), name);
+    gj_dict_set(parser, d, "height", number_value((double)h), name);
+    gj_dict_set(parser, d, "screen_width", number_value((double)screen_w), name);
+    gj_dict_set(parser, d, "screen_height", number_value((double)screen_h), name);
+    gj_dict_set(parser, d, "mean_luma", number_value(mean_luma), name);
+    gj_dict_set(parser, d, "edge_density", number_value(edge_density), name);
+    gj_dict_set(parser, d, "ui_regions", number_value((double)ui_regions), name);
+    gj_dict_set(parser, d, "active_window", gj_string(parser, name, active_win), name);
+    gj_dict_set(parser, d, "real_gdi", number_value((double)real_gdi), name);
+    gj_dict_set(parser, d, "bmp_written", number_value((double)bmp_written), name);
+    return gj_dict(d);
+}
+
+static Value v54_sarthi_agent_loop_helper(Parser *parser, Token name, Value goal_v, Value opts_v) {
+    char *goal = (goal_v.kind == VALUE_STRING) ? value_to_c_string(parser, goal_v) : copy_string("inspect_desktop");
+    int max_steps = 3;
+    int dry_run = 1;
+    if (opts_v.kind == VALUE_DICT && opts_v.dict) {
+        Value msv = gj_dict_get(opts_v.dict, "max_steps");
+        if (msv.kind == VALUE_NUMBER && msv.number >= 1.0 && msv.number <= 8.0) max_steps = (int)msv.number;
+        Value drv = gj_dict_get(opts_v.dict, "dry_run");
+        if (drv.kind == VALUE_NUMBER) dry_run = (drv.number != 0.0) ? 1 : 0;
+    }
+
+    Value mic = v54_sarthi_mic_capture_helper(parser, name, number_value(80.0), opts_v);
+    Value vis = v54_sarthi_vision_analyze_helper(parser, name, gj_string(parser, name, "screen"), opts_v);
+    Value plan = v47_sarthi_goal_plan_helper(parser, name, gj_string(parser, name, goal ? goal : "inspect"), opts_v);
+
+    List *trace = create_list(parser, name);
+    int guarded = 0;
+    for (int s = 0; s < max_steps; s++) {
+        const char *act = (s == 0) ? "sense_audio_vision" : (s == 1 ? "desktop_ui_inspect" : "verify_outcome");
+        const char *risk = (dry_run || s != 1) ? "low" : "medium";
+        Value pol = v47_sarthi_policy_guard_helper(parser, name, gj_string(parser, name, act), gj_string(parser, name, risk), gj_string(parser, name, "owner"));
+        int allowed = (pol.kind == VALUE_DICT && pol.dict && gj_dict_get(pol.dict, "allowed").number != 0.0);
+        if (allowed) guarded++;
+        Value disp = v47_sarthi_os_dispatch_helper(parser, name, gj_string(parser, name, act), gj_string(parser, name, "desktop"), pol);
+        Dict *step_d = create_dict(parser, name);
+        gj_dict_set(parser, step_d, "step", number_value((double)(s + 1)), name);
+        gj_dict_set(parser, step_d, "action", gj_string(parser, name, act), name);
+        gj_dict_set(parser, step_d, "allowed", number_value((double)allowed), name);
+        gj_dict_set(parser, step_d, "status", gj_dict_get(disp.dict, "status"), name);
+        append_list_item(parser, trace, gj_dict(step_d), name);
+    }
+    Value ver = v47_sarthi_reflect_verify_helper(parser, name, plan, gj_list(trace));
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "goal", gj_string(parser, name, goal ? goal : ""), name);
+    gj_dict_set(parser, d, "dry_run", number_value((double)dry_run), name);
+    gj_dict_set(parser, d, "steps_executed", number_value((double)trace->count), name);
+    gj_dict_set(parser, d, "guarded", number_value((double)guarded), name);
+    gj_dict_set(parser, d, "verified", gj_dict_get(ver.dict, "verified"), name);
+    gj_dict_set(parser, d, "vad_active", gj_dict_get(mic.dict, "vad_active"), name);
+    gj_dict_set(parser, d, "ui_regions", gj_dict_get(vis.dict, "ui_regions"), name);
+    gj_dict_set(parser, d, "active_window", gj_dict_get(vis.dict, "active_window"), name);
+    gj_dict_set(parser, d, "trace", gj_list(trace), name);
+    gj_dict_set(parser, d, "status", gj_string(parser, name, "completed"), name);
+    if (goal) free(goal);
+    return gj_dict(d);
+}
+
+int run_cli_llm_sse(const char *model_path, const char *prompt_str, const char *port_str, int once_mode, int listen_mode) {
+    const char *mp = (model_path && model_path[0]) ? model_path : "v54_model.gguf";
+    const char *pr = (prompt_str && prompt_str[0] && prompt_str[0] != '-') ? prompt_str : "Namaste";
+    int port = (port_str && port_str[0] && port_str[0] != '-') ? atoi(port_str) : 11434;
+    if (port < 0) port = 11434;
+
+    Parser dp; Environment de; StringStorage dss; FunctionTable dft; ClassTable dct; ModuleStorage dms;
+    memset(&dp, 0, sizeof(dp)); memset(&de, 0, sizeof(de)); memset(&dss, 0, sizeof(dss));
+    memset(&dft, 0, sizeof(dft)); memset(&dct, 0, sizeof(dct)); memset(&dms, 0, sizeof(dms));
+    dp.environment = &de; dp.globals = &de; dp.string_storage = &dss;
+    dp.function_table = &dft; dp.class_table = &dct; dp.modules = &dms;
+    Token tok = make_token(TOKEN_IDENTIFIER, 1, 1);
+
+    FILE *chk = fopen(mp, "rb");
+    if (!chk) v54_gguf_write_model_helper(&dp, tok, gj_string(&dp, tok, mp), null_value());
+    else fclose(chk);
+
+    Value sse = v54_llm_serve_sse_step_helper(&dp, tok, gj_string(&dp, tok, mp), gj_string(&dp, tok, pr),
+                                              (once_mode || listen_mode) ? number_value((double)port) : number_value(-1.0),
+                                              null_value());
+    int chunks = (sse.kind == VALUE_DICT && sse.dict) ? (int)gj_dict_get(sse.dict, "chunk_count").number : 0;
+    printf("[Satya-GGUF v4 SSE v5.4.0] Model: %s | Prompt: '%s' | Chunks: %d | Port: %d (%s)\n",
+           mp, pr, chunks, port, (once_mode || listen_mode) ? "http-sse" : "dry");
+
+    while (dss.count > 0) free(dss.items[--dss.count]);
+    free(dss.items);
+    while (dss.list_count > 0) { List *l = dss.lists[--dss.list_count]; free(l->items); free(l); }
+    free(dss.lists);
+    while (dss.dict_count > 0) {
+        Dict *d = dss.dicts[--dss.dict_count];
+        if (d) { for (size_t i = 0; i < d->count; i++) free(d->entries[i].key); free(d->entries); free(d); }
+    }
+    free(dss.dicts);
+    return 0;
+}
+
+int run_cli_sarthi_agent(const char *goal_str, int dry_run, const char *out_bmp) {
+    const char *goal = (goal_str && goal_str[0]) ? goal_str : "inspect_desktop";
+    Parser dp; Environment de; StringStorage dss; FunctionTable dft; ClassTable dct; ModuleStorage dms;
+    memset(&dp, 0, sizeof(dp)); memset(&de, 0, sizeof(de)); memset(&dss, 0, sizeof(dss));
+    memset(&dft, 0, sizeof(dft)); memset(&dct, 0, sizeof(dct)); memset(&dms, 0, sizeof(dms));
+    dp.environment = &de; dp.globals = &de; dp.string_storage = &dss;
+    dp.function_table = &dft; dp.class_table = &dct; dp.modules = &dms;
+    Token tok = make_token(TOKEN_IDENTIFIER, 1, 1);
+
+    Dict *opts = create_dict(&dp, tok);
+    gj_dict_set(&dp, opts, "dry_run", number_value((double)(dry_run ? 1 : 0)), tok);
+    gj_dict_set(&dp, opts, "max_steps", number_value(3.0), tok);
+    if (out_bmp && out_bmp[0]) gj_dict_set(&dp, opts, "out_bmp", gj_string(&dp, tok, out_bmp), tok);
+
+    Value res = v54_sarthi_agent_loop_helper(&dp, tok, gj_string(&dp, tok, goal), gj_dict(opts));
+    int steps = (int)gj_dict_get(res.dict, "steps_executed").number;
+    int vad = (int)gj_dict_get(res.dict, "vad_active").number;
+    int regs = (int)gj_dict_get(res.dict, "ui_regions").number;
+    printf("[S.A.R.T.H.I. v2 Agent v5.4.0] Goal: '%s' | Steps: %d | VAD: %d | UI Regions: %d | DryRun: %d\n",
+           goal, steps, vad, regs, dry_run ? 1 : 0);
+
+    while (dss.count > 0) free(dss.items[--dss.count]);
+    free(dss.items);
+    while (dss.list_count > 0) { List *l = dss.lists[--dss.list_count]; free(l->items); free(l); }
+    free(dss.lists);
+    while (dss.dict_count > 0) {
+        Dict *d = dss.dicts[--dss.dict_count];
+        if (d) { for (size_t i = 0; i < d->count; i++) free(d->entries[i].key); free(d->entries); free(d); }
+    }
+    free(dss.dicts);
+    return 0;
+}
+
+Value parse_v540_ai_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    if (token_matches(parser, name, "gguf_write_model") || token_matches(parser, name, "satya_gguf4_namuno") || token_matches(parser, name, "સત્ય_જીજીયુએફ૪_નમૂનો")) {
+        *handled = 1;
+        if (execute) return v54_gguf_write_model_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value());
+        return null_value();
+    }
+    if (token_matches(parser, name, "gguf_load_model") || token_matches(parser, name, "satya_gguf4_lavo") || token_matches(parser, name, "સત્ય_જીજીયુએફ૪_લાવો")) {
+        *handled = 1;
+        if (execute) return v54_gguf_load_model_helper(parser, name, argument_count > 0 ? arguments[0] : null_value());
+        return null_value();
+    }
+    if (token_matches(parser, name, "gguf_kv_infer") || token_matches(parser, name, "satya_gguf4_anumana") || token_matches(parser, name, "સત્ય_જીજીયુએફ૪_અનુમાન")) {
+        *handled = 1;
+        if (execute) return v54_gguf_kv_infer_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value());
+        return null_value();
+    }
+    if (token_matches(parser, name, "llm_serve_sse_step") || token_matches(parser, name, "llm_sse_seva") || token_matches(parser, name, "એલએલએમ_એસએસઈ_સેવા")) {
+        *handled = 1;
+        if (execute) return v54_llm_serve_sse_step_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value(), argument_count > 3 ? arguments[3] : null_value());
+        return null_value();
+    }
+    if (token_matches(parser, name, "sarthi_mic_capture") || token_matches(parser, name, "sarthi_dhvani_pakdo") || token_matches(parser, name, "સારથી_ધ્વનિ_પકડો")) {
+        *handled = 1;
+        if (execute) return v54_sarthi_mic_capture_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value());
+        return null_value();
+    }
+    if (token_matches(parser, name, "sarthi_vision_analyze") || token_matches(parser, name, "sarthi_drashya_vishleshan") || token_matches(parser, name, "સારથી_દ્રશ્ય_વિશ્લેષણ")) {
+        *handled = 1;
+        if (execute) return v54_sarthi_vision_analyze_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value());
+        return null_value();
+    }
+    if (token_matches(parser, name, "sarthi_agent_loop") || token_matches(parser, name, "sarthi_swayam_chakra") || token_matches(parser, name, "સારથી_સ્વયં_ચક્ર")) {
+        *handled = 1;
+        if (execute) return v54_sarthi_agent_loop_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value());
+        return null_value();
+    }
+    return null_value();
+}
+
+

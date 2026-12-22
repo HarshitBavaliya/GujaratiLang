@@ -3771,7 +3771,7 @@ Value bundle_info_helper(Parser *parser, Token name, Value path_v) {
     gj_dict_set(parser, d, "સ્વતંત્ર", number_value(1.0), name);
     gj_dict_set(parser, d, "entry", gj_string(parser, name, "main.gj"), name);
     gj_dict_set(parser, d, "પ્રવેશ", gj_string(parser, name, "main.gj"), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.3.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.4.0"), name);
     gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "1.7.0"), name);
     gj_dict_set(parser, d, "size", number_value(204800.0), name);
     gj_dict_set(parser, d, "કદ", number_value(204800.0), name);
@@ -5871,8 +5871,8 @@ Value lsp_semantic_tokens_helper(Parser *parser, Token name, Value src_v) {
 
 Value sys_lts_info_helper(Parser *parser, Token name) {
     Dict *d = create_dict(parser, name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.3.0"), name);
-    gj_dict_set(parser, d, "વર્ઝન", gj_string(parser, name, "5.3.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.4.0"), name);
+    gj_dict_set(parser, d, "વર્ઝન", gj_string(parser, name, "5.4.0"), name);
     gj_dict_set(parser, d, "is_lts", number_value(1.0), name);
     gj_dict_set(parser, d, "એલટીએસ", number_value(1.0), name);
     gj_dict_set(parser, d, "support_tier", gj_string(parser, name, "Long-Term Support (LTS) 2026-2031"), name);
@@ -6824,8 +6824,8 @@ static Value android_device_info_helper(Parser *parser, Token name) {
     gj_dict_set(parser, d, "sdk", number_value(34.0), name);
     gj_dict_set(parser, d, "brand", gj_string(parser, name, "GujaratiLang"), name);
     gj_dict_set(parser, d, "model", gj_string(parser, name, "Mobile"), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.3.0"), name);
-    gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "5.3.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.4.0"), name);
+    gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "5.4.0"), name);
     return gj_dict(d);
 }
 
@@ -7700,7 +7700,7 @@ static Value compiler_target_helper(Parser *parser, Token name) {
     gj_dict_set(parser, d, "lts", number_value(1.0), name);
     gj_dict_set(parser, d, "એલટીએસ", number_value(1.0), name);
     gj_dict_set(parser, d, "એઓટી", number_value(1.0), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.3.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.4.0"), name);
     gj_dict_set(parser, d, "લક્ષ્ય", gj_string(parser, name, fmt), name);
     gj_dict_set(parser, d, "આર્કિટેક્ચર", gj_string(parser, name, arch), name);
     gj_dict_set(parser, d, "ઓપરેટિંગ_સિસ્ટમ", gj_string(parser, name, os), name);
@@ -7948,7 +7948,7 @@ static Value android_keystore_read_helper(Parser *parser, Token name, Value key_
 static Value lts_guarantees_helper(Parser *parser, Token name) {
     Dict *d = create_dict(parser, name);
     gj_dict_set(parser, d, "lts", number_value(1.0), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.3.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.4.0"), name);
     gj_dict_set(parser, d, "support_window", gj_string(parser, name, "2026-2031"), name);
     gj_dict_set(parser, d, "enterprise_ready", number_value(1.0), name);
     gj_dict_set(parser, d, "tests_passed", number_value(500.0), name);
@@ -9304,6 +9304,24 @@ int run_cli_new_starter_kit(const char *proj_name, const char *kit_type) {
         printf("[GujaratiLang Starter Kit 44] Scaffolding 'Upgraded --aot Native Stdlib Executable Kit' into './%s'...\n", p);
         printf("  ✓ Created main.gj (C99 Transpiler with Canvas, Physics, HTTP & Vajra-HTTPS)\n");
         printf("  ✓ Run with: gujarati --aot ./%s/main.gj -o app.exe\n", p);
+        return 0;
+    }
+    if (strcmp(k, "gguf-chat") == 0) {
+        printf("[GujaratiLang Starter Kit 45] Scaffolding 'Satya-GGUF v4 Real KV-Cache Inference & SSE Kit' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (GGUF v3 Loader, BPE Vocab Extraction, KV-Cache Attention & SSE)\n");
+        printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
+    if (strcmp(k, "sarthi-agent") == 0) {
+        printf("[GujaratiLang Starter Kit 46] Scaffolding 'S.A.R.T.H.I. v2 Voice VAD + Vision Agent Kit' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (Mic VAD Capture, Desktop Vision Analysis & Guarded Agent Loop)\n");
+        printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
+    if (strcmp(k, "hpapi-v2") == 0) {
+        printf("[GujaratiLang Starter Kit 47] Scaffolding 'HPApiClient v2 OpenAPI, Multi-Proto & Encrypted Sync Kit' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (OpenAPI Testgen, WS/gRPC/GraphQL Runner & Vajra-HTTPS Sync)\n");
+        printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
         return 0;
     }
     if (strcmp(k, "pq-api") == 0) {
@@ -17482,7 +17500,7 @@ Value memory_info_helper(Parser *parser, Token name)
     gj_dict_set(parser, d, "variables_count", number_value((double)(parser->environment ? parser->environment->variable_count : 0)), name);
     gj_dict_set(parser, d, "functions_count", number_value((double)(parser->function_table ? parser->function_table->count : 0)), name);
     gj_dict_set(parser, d, "classes_count", number_value((double)(parser->class_table ? parser->class_table->count : 0)), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.3.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.4.0"), name);
     return gj_dict(d);
 }
 
@@ -18634,6 +18652,34 @@ int v47_scaffold_kit_files(const char *proj_dir, const char *kit_name, int write
             "src = \"start\\ncv = canvas_create(64, 64);\\ncanvas_clear(cv, 0x102030);\\nw = physics_world(9.8);\\nprint 42;\\nend\";\n"
             "t = aot_transpile_c(src, \"\");\n"
             "print \"[AOT Native] Transpiled: \" + lakhan(t[\"transpiled\"]) + \" | Canvas: \" + lakhan(t[\"stdlib_canvas\"]) + \" | Physics: \" + lakhan(t[\"stdlib_physics\"]);\n"
+            "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "gguf-chat") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "gguf_write_model(\"kit45_chat.gguf\", {\"architecture\": \"qwen2\", \"dim\": 16, \"heads\": 2});\n"
+            "m = gguf_load_model(\"kit45_chat.gguf\");\n"
+            "inf = gguf_kv_infer(m, \"Namaste\", {\"max_tokens\": 4});\n"
+            "print \"[Satya-GGUF v4] Arch: \" + m[\"architecture\"] + \" | Vocab: \" + lakhan(m[\"vocab_size\"]) + \" | KV: \" + lakhan(inf[\"kv_cache_len\"]);\n"
+            "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "sarthi-agent") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "res = sarthi_agent_loop(\"check_workspace\", {\"dry_run\": 1, \"max_steps\": 3});\n"
+            "print \"[S.A.R.T.H.I. v2] Steps: \" + lakhan(res[\"steps_executed\"]) + \" | VAD: \" + lakhan(res[\"vad_active\"]) + \" | Regions: \" + lakhan(res[\"ui_regions\"]);\n"
+            "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "hpapi-v2") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "gen = api_generate_tests(\"{\\\"openapi\\\":\\\"3.0.3\\\",\\\"info\\\":{\\\"title\\\":\\\"HP v2\\\"},\\\"paths\\\":{\\\"/health\\\":{\\\"get\\\":{}}}}\", {});\n"
+            "live = api_live_suite(\"http://127.0.0.1:8080/graphql\", \"all\", {\"loopback\": 1});\n"
+            "enc = api_sync_encrypt(gen[\"collection_json\"], \"sync-secret\", {\"mode\": \"seal\"});\n"
+            "print \"[HPApiClient v2] Tests: \" + lakhan(gen[\"test_count\"]) + \" | LivePassed: \" + lakhan(live[\"all_passed\"]) + \" | Sealed: \" + lakhan(enc[\"sealed\"]);\n"
             "end\n");
         if (v47_write_file_text(path, content)) count++;
     } else if (strcmp(kit, "pq-api") == 0) {

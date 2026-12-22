@@ -3189,7 +3189,7 @@ p = platform_nam();
 chhapo (p == "windows" || p == "linux" || p == "macos");
 aavjo
 ]=])
-    set(expected_stdout "5.3.0\n1\n")
+    set(expected_stdout "5.4.0\n1\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "builtin_env")
@@ -3604,7 +3604,7 @@ chhapo 1;
 aavjo
 ]=])
     set(program_arguments "-v")
-    set(expected_stdout "5.3.0\n")
+    set(expected_stdout "5.4.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v120_url_and_static_web")
@@ -3963,7 +3963,7 @@ tr = debug_trace(0);
 chhapo tr;
 aavjo
 ]=])
-    set(expected_stdout "5.3.0\n1\n0\n")
+    set(expected_stdout "5.4.0\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
@@ -3987,7 +3987,7 @@ elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
 છાપો મેમ["version"];
 આવજો
 ]=])
-    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n5.3.0\n")
+    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n5.4.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -4907,7 +4907,7 @@ ver = bhasha_avrutti();
 print ver;
 end
 ]=])
-    set(expected_stdout "5.3.0\n1\n1\n5.3.0\n")
+    set(expected_stdout "5.4.0\n1\n1\n5.4.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
@@ -4955,7 +4955,7 @@ elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
 છાપો ખોટું_મૂલ્ય;
 આવજો
 ]=])
-    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n5.3.0\n1\n1\n0\n")
+    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n5.4.0\n1\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5212,7 +5212,7 @@ connected
 હર્ષિત
 ખાતા
 નમસ્તે, ગુજરાતી!
-5.3.0
+5.4.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5354,7 +5354,7 @@ Android
 હર્ષિત
 નમસ્તે ભારત
 દબાવો
-5.3.0
+5.4.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5453,7 +5453,7 @@ elseif(TEST_CASE STREQUAL "v230_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n5.3.0\n")
+    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n5.4.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5563,7 +5563,7 @@ elseif(TEST_CASE STREQUAL "v240_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n5.3.0\n")
+    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n5.4.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5578,7 +5578,7 @@ end
 ]=])
     set(expected_stdout "1
 1
-5.3.0
+5.4.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5828,7 +5828,7 @@ elseif(TEST_CASE STREQUAL "v250_gujarati_syntax")
 મોકલેલ
 1
 ગુપ્ત_૧૨૩
-5.3.0
+5.4.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -8015,7 +8015,7 @@ print 1;
 end
 ]=])
     set(program_arguments "--version")
-    set(expected_stdout [=[5.3.0
+    set(expected_stdout [=[5.4.0
 ]=])
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -18677,7 +18677,7 @@ elseif(TEST_CASE STREQUAL "v490_cli_help_v490")
     set(source "start\nend\n")
     set(program_arguments "--help")
     set(expected_stdout [=[
-GujaratiLang v5.3.0 — The Sovereign Gujarati Programming Language
+GujaratiLang v5.4.0 — The Sovereign Gujarati Programming Language
 Usage:
   gujarati <file.gj|file.gjbc>             Run via Veg-VM v5 fast execution path
   gujarati --vm <file.gj>                  Run explicitly via Veg-VM v5 bytecode engine
@@ -21277,7 +21277,7 @@ elseif(TEST_CASE STREQUAL "v520_version_cli_520")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.3.0\n")
+    set(expected_stdout "5.4.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -21679,7 +21679,7 @@ elseif(TEST_CASE STREQUAL "v530_version_cli_530")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.3.0\n")
+    set(expected_stdout "5.4.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -21914,6 +21914,211 @@ elseif(TEST_CASE STREQUAL "v530_cli_kit_vm_oop_dry")
 end]=])
     set(program_arguments "new" "v53_dry_vmoop" "--kit=vm-oop" "--dry-run")
     set(expected_stdout "[GujaratiLang Starter Kit 43] Scaffolding 'Veg-VM v5 OOP, Closures, Lists & Dicts Kit' into './v53_dry_vmoop'...\n  ✓ Created main.gj (Veg-VM v5 Bytecode Classes, Closures & Collections)\n  ✓ Run with: gujarati ./v53_dry_vmoop/main.gj\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v540_version_cli_540")
+    set(source [=[start
+end]=])
+    set(program_arguments "--version")
+    set(expected_stdout "5.4.0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v540_gguf_v4_model_and_kv_infer")
+    set(source [=[start
+w = gguf_write_model("${TEST_BINARY_DIR}/v54_qwen.gguf", {"architecture": "qwen2", "dim": 16, "heads": 2, "quant": "Q8_0"});
+print w["written"];
+print w["architecture"];
+m = gguf_load_model("${TEST_BINARY_DIR}/v54_qwen.gguf");
+print m["loaded"];
+print m["architecture"];
+print m["vocab_size"];
+print m["tensor_count"];
+print m["quant_types"];
+inf = gguf_kv_infer(m, "Namaste Satya", {"max_tokens": 4});
+print inf["ok"];
+print inf["tokens_generated"];
+print (inf["kv_cache_len"] > 4);
+print (lambai(inf["text"]) > 0);
+end]=])
+    set(expected_stdout "1\nqwen2\n1\nqwen2\n16\n5\nQ8_0\n1\n4\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v540_gguf_v4_sse_chat_serve")
+    set(source [=[start
+gguf_write_model("${TEST_BINARY_DIR}/v54_sse.gguf", {"architecture": "llama", "dim": 8, "heads": 2});
+s = llm_serve_sse_step("${TEST_BINARY_DIR}/v54_sse.gguf", "Namaste", 0, {"max_tokens": 3, "wait_ms": 5});
+print s["ok"];
+print s["bound"];
+print s["protocol"];
+print (s["chunk_count"] >= 1);
+print (shodho(s["sse_payload"], "data: [DONE]") >= 0);
+end]=])
+    set(expected_stdout "1\n1\ntext/event-stream\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v540_cli_llm_sse")
+    set(source [=[start
+end]=])
+    set(program_arguments "llm:sse" "${TEST_BINARY_DIR}/v54_cli_sse.gguf" "Namaste" "11434")
+    set(expected_stdout "[Satya-GGUF v4 SSE v5.4.0] Model: ${TEST_BINARY_DIR}/v54_cli_sse.gguf | Prompt: 'Namaste' | Chunks: 3 | Port: 11434 (dry)\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v540_sarthi_v2_mic_vad")
+    set(source [=[start
+mc = sarthi_mic_capture(120, {"dry_run": 1, "wav_path": "${TEST_BINARY_DIR}/v54_mic.wav"});
+print mc["samples"];
+print mc["sample_rate"];
+print mc["vad_active"];
+print (mc["speech_frames"] > 0);
+print mc["wav_written"];
+end]=])
+    set(expected_stdout "1920\n16000\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v540_sarthi_v2_vision_and_loop")
+    set(source [=[start
+v = sarthi_vision_analyze("screen", {"dry_run": 1, "out_bmp": "${TEST_BINARY_DIR}/v54_screen.bmp"});
+print v["width"];
+print v["height"];
+print (v["ui_regions"] >= 1);
+print v["bmp_written"];
+ag = sarthi_agent_loop("organize_workspace", {"dry_run": 1, "max_steps": 3});
+print ag["steps_executed"];
+print ag["guarded"];
+print ag["verified"];
+print ag["status"];
+end]=])
+    set(expected_stdout "64\n48\n1\n1\n3\n3\n1\ncompleted\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v540_cli_sarthi_agent")
+    set(source [=[start
+end]=])
+    set(program_arguments "sarthi:agent" "inspect_hud" "--dry-run")
+    set(expected_stdout "[S.A.R.T.H.I. v2 Agent v5.4.0] Goal: 'inspect_hud' | Steps: 3 | VAD: 1 | UI Regions: 5 | DryRun: 1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v540_hpapi_v2_openapi_testgen")
+    set(source [=[start
+spec = "{\"openapi\":\"3.0.3\",\"info\":{\"title\":\"HP Demo\"},\"servers\":[{\"url\":\"http://127.0.0.1:9000\"}],\"paths\":{\"/health\":{\"get\":{\"responses\":{\"200\":{}}}},\"/users\":{\"get\":{\"responses\":{\"200\":{}}},\"post\":{\"responses\":{\"201\":{}}}}}}";
+gen = api_generate_tests(spec, {"out": "${TEST_BINARY_DIR}/v54_gen_col.json"});
+print gen["generated"];
+print gen["title"];
+print gen["test_count"];
+print gen["wrote_file"];
+ci = api_run_collection(gen["tests"]);
+print ci["all_passed"];
+print ci["passed"];
+end]=])
+    set(expected_stdout "1\nHP Demo\n3\n1\n0\n2\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v540_hpapi_v2_live_ws_grpc_graphql")
+    set(source [=[start
+suite = api_live_suite("http://127.0.0.1:8080/graphql", "all", {"loopback": 1});
+print suite["total"];
+print suite["passed"];
+print suite["all_passed"];
+print suite["status"];
+end]=])
+    set(expected_stdout "3\n3\n1\nlive_suite_passed\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v540_hpapi_v2_encrypted_sync")
+    set(source [=[start
+payload = "{\"workspace\":\"hpapi\",\"env\":\"prod\",\"token\":\"ok\"}";
+sealed = api_sync_encrypt(payload, "vault-secret-2026", {"mode": "seal", "out": "${TEST_BINARY_DIR}/v54_sync.vajra"});
+print sealed["sealed"];
+print sealed["wrote_file"];
+print sealed["kem"];
+opened = api_sync_encrypt(sealed, "vault-secret-2026", {"mode": "open"});
+print opened["verified"];
+print opened["plaintext"];
+end]=])
+    set(expected_stdout "1\n1\nX25519+ML-KEM-768\n1\n{\"workspace\":\"hpapi\",\"env\":\"prod\",\"token\":\"ok\"}\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v540_cli_api_test")
+    set(source [=[start
+end]=])
+    set(program_arguments "api:test" "http://127.0.0.1:8080/graphql" "all")
+    set(expected_stdout "[HPApiClient v2 Multi-Protocol Runner v5.4.0] Target: http://127.0.0.1:8080/graphql | Protocol: all | Passed: 3/3\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v540_trilingual_v540_roman")
+    set(source [=[aavo
+w = satya_gguf4_namuno("${TEST_BINARY_DIR}/v54_tr.gguf", {"architecture": "gemma"});
+m = satya_gguf4_lavo("${TEST_BINARY_DIR}/v54_tr.gguf");
+inf = satya_gguf4_anumana(m, "Namaste", {"max_tokens": 2});
+mc = sarthi_dhvani_pakdo(80, {"dry_run": 1});
+vis = sarthi_drashya_vishleshan("screen", {"dry_run": 1});
+gen = api_parikshan_banavo("{\"openapi\":\"3.0.0\",\"info\":{\"title\":\"R\"},\"paths\":{\"/ok\":{\"get\":{}}}}", {});
+enc = api_surakshit_samay("{}", "k", {"mode": "seal"});
+chhapo w["written"];
+chhapo inf["tokens_generated"];
+chhapo mc["vad_active"];
+chhapo (vis["width"] == 64);
+chhapo gen["test_count"];
+chhapo enc["sealed"];
+aavjo]=])
+    set(expected_stdout "1\n2\n1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v540_trilingual_v540_gujarati")
+    set(source [=[આવો
+ન = સત્ય_જીજીયુએફ૪_નમૂનો("${TEST_BINARY_DIR}/v54_tgu.gguf", {"architecture": "llama"});
+મ = સત્ય_જીજીયુએફ૪_લાવો("${TEST_BINARY_DIR}/v54_tgu.gguf");
+અ = સત્ય_જીજીયુએફ૪_અનુમાન(મ, "Namaste", {"max_tokens": 2});
+ધ = સારથી_ધ્વનિ_પકડો(80, {"dry_run": 1});
+દ = સારથી_દ્રશ્ય_વિશ્લેષણ("screen", {"dry_run": 1});
+પ = એપીઆઈ_પરીક્ષણ_બનાવો("{\"openapi\":\"3.0.0\",\"info\":{\"title\":\"G\"},\"paths\":{\"/ok\":{\"get\":{}}}}", {});
+સ = એપીઆઈ_સુરક્ષિત_સમન્વય("{}", "k", {"mode": "seal"});
+છાપો ન["written"];
+છાપો અ["tokens_generated"];
+છાપો ધ["vad_active"];
+છાપો (દ["width"] == 64);
+છાપો પ["test_count"];
+છાપો સ["sealed"];
+આવજો]=])
+    set(expected_stdout "1\n2\n1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+    set(language_args --language gu)
+
+elseif(TEST_CASE STREQUAL "v540_kit_gguf_chat_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:gguf-chat" "${TEST_BINARY_DIR}/v54_kit_gguf" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v54_kit_gguf/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[Satya-GGUF v4] Arch: qwen2 | Vocab: 16 | KV: 6\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v540_kit_sarthi_agent_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:sarthi-agent" "${TEST_BINARY_DIR}/v54_kit_sarthi" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v54_kit_sarthi/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[S.A.R.T.H.I. v2] Steps: 3 | VAD: 1 | Regions: 5\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v540_kit_hpapi_v2_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:hpapi-v2" "${TEST_BINARY_DIR}/v54_kit_hpapi" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v54_kit_hpapi/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[HPApiClient v2] Tests: 1 | LivePassed: 1 | Sealed: 1\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 

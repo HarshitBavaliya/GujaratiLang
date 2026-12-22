@@ -1,8 +1,18 @@
-// Zero-dependency VS Code extension host for GujaratiLang (v5.3.0 Vidya-IDE v2)
+// Zero-dependency VS Code extension host for GujaratiLang (v5.4.0 Vidya-IDE v2)
 const vscode = require("vscode");
 const { spawn } = require("child_process");
 
 const BUILTIN_DOCS = [
+  { name: "gguf_write_model", sig: "gguf_write_model(path, opts)", doc: "Write a real GGUF v3 model file with tokenizer.ggml.tokens and F32/Q8_0 tensors." },
+  { name: "gguf_load_model", sig: "gguf_load_model(path)", doc: "Satya-GGUF v4 loader extracting Llama/Qwen/Gemma architecture, BPE vocab, and weights." },
+  { name: "gguf_kv_infer", sig: "gguf_kv_infer(model, prompt, opts)", doc: "Satya-GGUF v4 autoregressive KV-cache attention decoder returning generated text." },
+  { name: "llm_serve_sse_step", sig: "llm_serve_sse_step(model, prompt, port, opts)", doc: "Stream OpenAI-compatible SSE chat completions powered by Satya-GGUF v4." },
+  { name: "sarthi_mic_capture", sig: "sarthi_mic_capture(duration_ms, opts)", doc: "S.A.R.T.H.I. v2 PCM microphone capture with RMS/ZCR Voice Activity Detection (VAD)." },
+  { name: "sarthi_vision_analyze", sig: "sarthi_vision_analyze(target, opts)", doc: "S.A.R.T.H.I. v2 GDI/headless desktop capture and UI region edge analysis." },
+  { name: "sarthi_agent_loop", sig: "sarthi_agent_loop(goal, opts)", doc: "S.A.R.T.H.I. v2 Sense-Plan-Guard-Act-Verify autonomous desktop automation loop." },
+  { name: "api_generate_tests", sig: "api_generate_tests(openapi_spec, opts)", doc: "HPApiClient v2 OpenAPI 3.x CI test collection generator." },
+  { name: "api_live_suite", sig: "api_live_suite(target, protocol, opts)", doc: "HPApiClient v2 multi-protocol WebSocket/gRPC/GraphQL live test runner." },
+  { name: "api_sync_encrypt", sig: "api_sync_encrypt(data, secret, opts)", doc: "HPApiClient v2 Vajra-HTTPS post-quantum encrypted workspace sync." },
   { name: "vm_run", sig: "vm_run(source)", doc: "Compile and run GujaratiLang code on Veg-VM v5 (lists, dicts, classes, closures)." },
   { name: "vm_compile", sig: "vm_compile(source)", doc: "Compile GujaratiLang source into Veg-VM bytecode." },
   { name: "vm_exec", sig: "vm_exec(bytecode)", doc: "Execute Veg-VM bytecode and return result + timing telemetry." },

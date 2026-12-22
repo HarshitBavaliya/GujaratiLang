@@ -1,7 +1,7 @@
 # GujaratiLang project handoff
 
 Use this file to resume work on GujaratiLang in a later session or with another
-coding assistant. It summarizes the project state as of **2026-12-22 (v5.3.0 built & verified locally)**.
+coding assistant. It summarizes the project state as of **2026-12-22 (v5.4.0 built & verified locally)**.
 Recheck `git status`, `CMakeLists.txt`, and Marketplace status before acting
 because versions and workflow status can change.
 
@@ -15,15 +15,27 @@ because versions and workflow status can change.
 
 ---
 
-## Current state (v5.3.0 built & verified locally)
+## Current state (v5.4.0 built & verified locally)
 
-- **Build version:** `5.3.0` in [CMakeLists.txt](file:///D:/gujaratilang/CMakeLists.txt#L5), [src/main.c](file:///D:/gujaratilang/src/main.c), [src/parser.c](file:///D:/gujaratilang/src/parser.c), and [src/builtins_legacy.c](file:///D:/gujaratilang/src/builtins_legacy.c), with **1,493 CTest cases** (`1,481` unit/feature + `12` example tests).
-- **VS Code extension:** Updated to `v5.3.0` ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js` with Vidya-IDE v2 live LSP/diagnostics/signature help/go-to-definition, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`).
-- **Website & docs:** Updated [docs/GETTING_STARTED.md](file:///D:/gujaratilang/docs/GETTING_STARTED.md), [README.md](file:///D:/gujaratilang/README.md) (cleaned control bytes & collapsed pre-v5.0 history), and [release/RELEASE_NOTES.md](file:///D:/gujaratilang/release/RELEASE_NOTES.md) for `v5.3.0`.
+- **Build version:** `5.4.0` in [CMakeLists.txt](file:///D:/gujaratilang/CMakeLists.txt#L5), [src/main.c](file:///D:/gujaratilang/src/main.c), [src/parser.c](file:///D:/gujaratilang/src/parser.c), and [src/builtins_legacy.c](file:///D:/gujaratilang/src/builtins_legacy.c), with **1,509 CTest cases** (`1,497` unit/feature + `12` example tests).
+- **VS Code extension:** Updated to `v5.4.0` ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js`, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`).
+- **Website & docs:** Updated [docs/GETTING_STARTED.md](file:///D:/gujaratilang/docs/GETTING_STARTED.md), [README.md](file:///D:/gujaratilang/README.md), and [release/RELEASE_NOTES.md](file:///D:/gujaratilang/release/RELEASE_NOTES.md) for `v5.4.0`.
   ```powershell
   code --install-extension HarshitBavaliya.gujarati
   ```
 - **Website & docs:** Official portal & playground at <https://gujaratilang.hp-square.com/>; developer docs in [docs/](file:///D:/gujaratilang/docs) (`GETTING_STARTED.md`, `GAME_DEV.md`, `LANGUAGE_REFERENCE.md`, `ARCHITECTURE.md`, `DEVELOPER_GUIDE.md`, `LOCAL_LLM_RAG.md`, `SARTHI_JARVIS.md`, `VEGA_DOOT_HPAPICLIENT.md`, `CHALACHITRA_BLENDER.md`, `TEMPLATES_WEB.md`, `TEMPLATES_DESKTOP.md`, `TEMPLATES_ANDROID.md`, `tutorial.md`).
+
+---
+
+## Completed in v5.4.0
+
+**Theme:** *Satya-GGUF v4, S.A.R.T.H.I. v2 & HPApiClient v2*  
+**Test Suite Size:** 1,509 Automated Tests (`16` new `v540_*` suites)
+
+- **`Satya-GGUF v4` (`src/ai.c`):** `gguf_write_model`, `gguf_load_model` (GGUF v2/v3 metadata, `tokenizer.ggml.tokens` BPE vocab, `F32`/`F16`/`Q8_0`/`Q4_0` tensor loading), `gguf_kv_infer` (KV-cache causal attention), and `llm_serve_sse_step` / CLI `llm:sse`.
+- **`S.A.R.T.H.I. v2` Voice + Vision (`src/ai.c`):** `sarthi_mic_capture` (Win32 `winmm.dll` / headless PCM + RMS/ZCR VAD + WAV output), `sarthi_vision_analyze` (Win32 GDI desktop capture + edge/UI region detection), and `sarthi_agent_loop` / CLI `sarthi:agent`.
+- **`HPApiClient v2` (`src/net.c`):** `api_generate_tests` (OpenAPI 3.x CI collection builder), `api_live_suite` (WebSocket / gRPC / GraphQL suite runner + CLI `api:test`), and `api_sync_encrypt` (`Vajra-HTTPS` `X25519+ML-KEM-768` encrypted workspace sync + CLI `api:sync`).
+- **Starter Kits 45–47 & Tests:** `--kit=gguf-chat`, `--kit=sarthi-agent`, `--kit=hpapi-v2`, VS Code `5.4.0`, and `16` `v540_*` CTest suites (**1,509 / 1,509 passing**).
 
 ---
 
@@ -69,12 +81,9 @@ because versions and workflow status can change.
 
 ---
 
-## Planned Next Release (`v5.4.0` – `v5.5.0`)
+## Planned Next Release (`v5.5.0`)
 
-### `v5.4.0` — *Satya-GGUF v4, S.A.R.T.H.I. v2 & HPApiClient v2* (Next Release)
-- **Real HuggingFace `.gguf` Inference (`Satya-GGUF v4`):** Load real Llama/Qwen/Gemma `.gguf` weights with KV-cache attention, BPE vocab extraction, and streaming SSE chat (`llm:serve`).
-- **`S.A.R.T.H.I.` Voice + Vision Agent:** Real microphone/VAD capture + desktop automation loops.
-- **`HPApiClient` (`hpapiclient.hp-square.com`) v2:** Native OpenAPI test generation, WebSocket/gRPC/GraphQL live test runner, and encrypted sync.
+Future `v5.5.0` focus candidates: multi-threaded actor runtime optimization in `Veg-VM`, live WebSocket DevTools debugger protocol (`Vidya-DAP`), and expanded Android/WebAssembly packaging workflows.
 
 ---
 

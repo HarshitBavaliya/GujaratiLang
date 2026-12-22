@@ -332,11 +332,11 @@ int main(int argc, char **argv)
 #endif
 #endif
     if (argc >= 2 && (strcmp(argv[1], "--version") == 0 || strcmp(argv[1], "-v") == 0)) {
-        printf("5.3.0\n");
+        printf("5.4.0\n");
         return EXIT_SUCCESS;
     }
     if (argc >= 2 && (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "help") == 0 || strcmp(argv[1], "મદદ") == 0)) {
-        printf("GujaratiLang v5.3.0 — The Sovereign Gujarati Programming Language\n");
+        printf("GujaratiLang v5.4.0 — The Sovereign Gujarati Programming Language\n");
         printf("Usage:\n");
         printf("  gujarati <file.gj|file.gjbc>             Run via Veg-VM v5 fast execution path\n");
         printf("  gujarati --vm <file.gj>                  Run explicitly via Veg-VM v5 bytecode engine\n");
@@ -449,6 +449,35 @@ int main(int argc, char **argv)
     }
     if (argc >= 2 && (strcmp(argv[1], "kit:aot-native") == 0 || strcmp(argv[1], "new:aot-native") == 0)) {
         return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_aot_native", "aot-native");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:gguf-chat") == 0 || strcmp(argv[1], "new:gguf-chat") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_gguf_chat", "gguf-chat");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:sarthi-agent") == 0 || strcmp(argv[1], "new:sarthi-agent") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_sarthi_agent", "sarthi-agent");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:hpapi-v2") == 0 || strcmp(argv[1], "new:hpapi-v2") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_hpapi_v2", "hpapi-v2");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "llm:sse") == 0 || strcmp(argv[1], "એલએલએમ:એસએસઈ") == 0)) {
+        const char *mpath = (argc >= 3 && argv[2][0] != '-') ? argv[2] : "v54_model.gguf";
+        const char *prm = (argc >= 4 && argv[3][0] != '-') ? argv[3] : "Namaste";
+        const char *pstr = (argc >= 5 && argv[4][0] != '-') ? argv[4] : "11434";
+        return run_cli_llm_sse(mpath, prm, pstr, v49_argv_has_flag(argc, argv, "--once"), v49_argv_has_flag(argc, argv, "--listen"));
+    }
+    if (argc >= 2 && (strcmp(argv[1], "sarthi:agent") == 0 || strcmp(argv[1], "સારથી:એજન્ટ") == 0)) {
+        const char *goal = (argc >= 3 && argv[2][0] != '-') ? argv[2] : "inspect_desktop";
+        return run_cli_sarthi_agent(goal, v49_argv_has_flag(argc, argv, "--dry-run") ? 1 : 0, NULL);
+    }
+    if (argc >= 2 && (strcmp(argv[1], "api:test") == 0 || strcmp(argv[1], "એપીઆઈ:પરીક્ષણ") == 0)) {
+        const char *tgt = (argc >= 3 && argv[2][0] != '-') ? argv[2] : "http://127.0.0.1:8080/graphql";
+        const char *pr = (argc >= 4 && argv[3][0] != '-') ? argv[3] : "all";
+        return run_cli_api_test(tgt, pr);
+    }
+    if (argc >= 2 && (strcmp(argv[1], "api:sync") == 0 || strcmp(argv[1], "એપીઆઈ:સમન્વય") == 0)) {
+        const char *cp = (argc >= 3 && argv[2][0] != '-') ? argv[2] : "collection.json";
+        const char *sec = (argc >= 4 && argv[3][0] != '-') ? argv[3] : "hpapi-sync-secret";
+        return run_cli_api_sync(cp, sec, NULL);
     }
     if (argc >= 3 && strcmp(argv[1], "--aot") == 0) {
         const char *out_f = NULL;

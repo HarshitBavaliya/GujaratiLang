@@ -20,7 +20,7 @@ Extract the archive and add the directory to your system's `PATH`:
 ```bash
 # Verify installation
 gujarati --version
-# Output: 5.3.0
+# Output: 5.4.0
 ```
 
 ### Option B: Build from Source (Any Platform with C99 & CMake)

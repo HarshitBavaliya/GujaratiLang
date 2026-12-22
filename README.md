@@ -1,6 +1,6 @@
 # GujaratiLang
 
-**GujaratiLang (`v5.3.0`)** is a trilingual, zero-dependency programming language runtime implemented in modular pure ANSI C99, featuring an AST interpreter, the **Veg-VM v5** bytecode virtual machine (lists, dicts, classes, and closures as the default fast execution path), **Vidya-IDE v2** LSP tooling, a **Veg-WASM** `.wasm` emitter, and an upgraded **`--aot` C99 native stdlib compiler**.
+**GujaratiLang (`v5.4.0`)** is a trilingual, zero-dependency programming language runtime implemented in modular pure ANSI C99, featuring an AST interpreter, the **Veg-VM v5** bytecode virtual machine, **Vidya-IDE v2** LSP tooling, **Satya-GGUF v4** KV-cache inference, **S.A.R.T.H.I. v2** voice/vision agents, **HPApiClient v2**, a **Veg-WASM** `.wasm` emitter, and an **`--aot` C99 native stdlib compiler**.
 
 New to GujaratiLang? Visit the official website and try the interactive playground at [gujaratilang.hp-square.com](https://gujaratilang.hp-square.com/), or start with the [beginner tutorial](docs/tutorial.md). If
 you use Visual Studio Code, install the
@@ -11,13 +11,22 @@ you use Visual Studio Code, install the
 Whether you are writing applications in GujaratiLang or contributing to the C99 engine itself, explore our comprehensive developer guides:
 
 - 🎮 **[Game Development Guide](docs/GAME_DEV.md)**: Build 2D/3D games with Khel-Window, Khel-2D, Gati v2 physics, Niyantran v2 ECS, Dhwani-SFX, Khel-Web HTML5 bundling, Khel-3D & Underbash-Setu.
-- 🚀 **[Getting Started Guide](docs/GETTING_STARTED.md)**: Quick installation, writing programs across all 3 language styles, REPL usage, and scaffolding projects with the 44 pre-coded starter kits.
+- 🚀 **[Getting Started Guide](docs/GETTING_STARTED.md)**: Quick installation, writing programs across all 3 language styles, REPL usage, and scaffolding projects with the 47 pre-coded starter kits.
 - 🛠️ **[Core Engine Developer Guide](docs/DEVELOPER_GUIDE.md)**: Definitive guide for contributing to the C99 interpreter, compiler, build workflows (MSVC / GCC / Clang), and a step-by-step tutorial on adding new built-in functions.
 - 🏛️ **[Runtime Architecture](docs/ARCHITECTURE.md)**: Deep dive into lexical analysis, recursive descent AST parsing, the tagged union `Value` system, environment scoping, and zero-dependency subsystems.
 - 📖 **[Complete Language Reference](docs/LANGUAGE_REFERENCE.md)**: Exhaustive catalog of trilingual keywords, operators, control flow, object-oriented classes, and standard library built-ins.
 - 🤝 **[Contributing Guidelines](CONTRIBUTING.md)**: Code of conduct, pull request checklist, and quality assurance rules (C99 purity, trilingual parity, 100% test pass rate).
 
 ## Current features
+
+### What's New in v5.4.0: Satya-GGUF v4, S.A.R.T.H.I. v2 & HPApiClient v2 (1,509 Automated Tests Milestone)
+
+GujaratiLang **v5.4.0** expands local AI inference, sovereign voice/vision automation, and multi-protocol API engineering to **1,509 Automated Tests (100% Pass Rate)** with zero external dependencies:
+
+- **Satya-GGUF v4 (`gguf_load_model`, `gguf_kv_infer`, `llm_serve_sse_step`)**: Pure-C99 GGUF v2/v3 parser extracting `general.architecture` (`llama`, `qwen2`, `gemma`), `tokenizer.ggml.tokens` BPE vocabularies, and `F32`/`F16`/`Q8_0`/`Q4_0` tensors; runs multi-head KV-cache causal attention inference (`gguf_kv_infer` / `satya_gguf4_anumana` / `સત્ય_જીજીયુએફ૪_અનુમાન`) and OpenAI-compatible SSE streaming (`llm:sse`, `llm_serve_sse_step`).
+- **S.A.R.T.H.I. v2 Voice + Vision Agent (`sarthi_mic_capture`, `sarthi_vision_analyze`, `sarthi_agent_loop`)**: Win32/headless PCM microphone capture with RMS & zero-crossing Voice Activity Detection (VAD), Win32 GDI screen capture & UI region edge analysis, and a policy-guarded Sense → Plan → Guard → Act → Verify automation loop (`gujarati sarthi:agent`).
+- **HPApiClient v2 (`api_generate_tests`, `api_live_suite`, `api_sync_encrypt`)**: OpenAPI 3.x CI test collection generator, multi-protocol live WebSocket / gRPC / GraphQL suite runner (`gujarati api:test`), and `Vajra-HTTPS` (`X25519+ML-KEM-768` + `ML-DSA-65`) encrypted workspace sync (`gujarati api:sync`).
+- **Starter Kits 45–47 & Test Suite**: `--kit=gguf-chat`, `--kit=sarthi-agent`, and `--kit=hpapi-v2`, plus **16 new `v540_*` CTest suites** (**1,509 total**).
 
 ### What's New in v5.3.0: Veg-VM v5, Vidya-IDE v2 & Upgraded `--aot` Native Stdlib Compiler (1,493 Automated Tests Milestone)
 

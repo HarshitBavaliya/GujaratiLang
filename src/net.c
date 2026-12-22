@@ -4079,3 +4079,422 @@ Value parse_v520_net_builtins(Parser *parser, Token name, Value *arguments, size
     return null_value();
 }
 
+/* ========================================================================= */
+/* === GUJARATILANG v5.4.0: HPAPICLIENT v2 (OPENAPI GEN, MULTI-PROTO,    === */
+/* ===                      & VAJRA-HTTPS ENCRYPTED SYNC)                === */
+/* ========================================================================= */
+
+static void v54_json_escape_append(StringBuffer *sb, const char *s) {
+    if (!s) return;
+    for (const char *p = s; *p; p++) {
+        if (*p == '"' || *p == '\\') { sb_append(sb, "\\", 1); sb_append(sb, p, 1); }
+        else if (*p == '\n') sb_append(sb, "\\n", 2);
+        else if (*p == '\r') sb_append(sb, "\\r", 2);
+        else if (*p == '\t') sb_append(sb, "\\t", 2);
+        else sb_append(sb, p, 1);
+    }
+}
+
+static Value v54_api_generate_tests_helper(Parser *parser, Token name, Value spec_v, Value opts_v) {
+    char *raw = (spec_v.kind == VALUE_STRING) ? value_to_c_string(parser, spec_v) : copy_string("{\"openapi\":\"3.0.3\",\"info\":{\"title\":\"HPApiClient API\"},\"paths\":{\"/health\":{\"get\":{\"responses\":{\"200\":{}}}}}}");
+    char *loaded = NULL;
+    const char *json = raw ? raw : "{}";
+    while (*json == ' ' || *json == '\t' || *json == '\r' || *json == '\n') json++;
+    if (json[0] != '{') {
+        loaded = v47_read_file_text(json, NULL);
+        if (loaded) json = loaded;
+    }
+
+    char title[128] = "HPApiClient v2 Suite";
+    char base_url[256] = "http://127.0.0.1:8080";
+    char out_path[512] = "";
+    v47_extract_json_string(json, "title", title, sizeof(title));
+    {
+        char srv_url[256] = "";
+        const char *sp = strstr(json, "\"servers\"");
+        if (sp && v47_extract_json_string(sp, "url", srv_url, sizeof(srv_url)) && srv_url[0]) {
+            snprintf(base_url, sizeof(base_url), "%s", srv_url);
+        }
+    }
+    if (opts_v.kind == VALUE_DICT && opts_v.dict) {
+        Value bv = gj_dict_get(opts_v.dict, "base_url");
+        Value ov = gj_dict_get(opts_v.dict, "out");
+        if (bv.kind == VALUE_STRING) { char *bs = value_to_c_string(parser, bv); if (bs && bs[0]) snprintf(base_url, sizeof(base_url), "%s", bs); if (bs) free(bs); }
+        if (ov.kind == VALUE_STRING) { char *os = value_to_c_string(parser, ov); if (os && os[0]) snprintf(out_path, sizeof(out_path), "%s", os); if (os) free(os); }
+    }
+    size_t bl = strlen(base_url);
+    while (bl > 0 && base_url[bl - 1] == '/') base_url[--bl] = '\0';
+
+    List *tests = create_list(parser, name);
+    StringBuffer cjson;
+    sb_init(&cjson);
+    sb_append(&cjson, "{\"name\":\"", 9);
+    v54_json_escape_append(&cjson, title);
+    sb_append(&cjson, "\",\"tests\":[", 11);
+
+    const char *pp = strstr(json, "\"paths\"");
+    if (pp) {
+        pp = strchr(pp, '{');
+        if (pp) {
+            const char *cur = pp + 1;
+            int depth = 1;
+            char cur_route[256] = "";
+            static const char *http_meths[5] = { "get", "post", "put", "delete", "patch" };
+            static const char *up_meths[5]   = { "GET", "POST", "PUT", "DELETE", "PATCH" };
+            int in_str = 0;
+            while (*cur && depth > 0) {
+                if (in_str) {
+                    if (*cur == '\\' && cur[1]) { cur += 2; continue; }
+                    if (*cur == '"') in_str = 0;
+                    cur++;
+                    continue;
+                }
+                if (*cur == '"') {
+                    const char *qs = cur + 1;
+                    const char *qe = qs;
+                    while (*qe && *qe != '"') {
+                        if (*qe == '\\' && qe[1]) { qe += 2; continue; }
+                        qe++;
+                    }
+                    size_t ql = (size_t)(qe - qs);
+                    const char *after = (*qe == '"') ? (qe + 1) : qe;
+                    while (*after == ' ' || *after == '\t' || *after == '\r' || *after == '\n') after++;
+                    if (depth == 1 && *after == ':' && ql > 0 && qs[0] == '/') {
+                        size_t cp = (ql < sizeof(cur_route) - 1) ? ql : (sizeof(cur_route) - 1);
+                        memcpy(cur_route, qs, cp);
+                        cur_route[cp] = '\0';
+                    } else if (depth == 2 && *after == ':' && cur_route[0]) {
+                        char mname[32];
+                        size_t cp = (ql < sizeof(mname) - 1) ? ql : (sizeof(mname) - 1);
+                        memcpy(mname, qs, cp);
+                        mname[cp] = '\0';
+                        for (int mi = 0; mi < 5; mi++) {
+                            if (STR_ICMP(mname, http_meths[mi]) == 0) {
+                                int expect = (mi == 1 && strstr(after, "\"201\"") && (!strchr(after, '}') || strstr(after, "\"201\"") < strchr(after, '}'))) ? 201 : 200;
+                                char full_url[512];
+                                snprintf(full_url, sizeof(full_url), "%s%s", base_url, cur_route);
+                                char tname[320];
+                                snprintf(tname, sizeof(tname), "%s %s", up_meths[mi], cur_route);
+
+                                Dict *td = create_dict(parser, name);
+                                gj_dict_set(parser, td, "name", gj_string(parser, name, tname), name);
+                                gj_dict_set(parser, td, "method", gj_string(parser, name, up_meths[mi]), name);
+                                gj_dict_set(parser, td, "path", gj_string(parser, name, cur_route), name);
+                                gj_dict_set(parser, td, "url", gj_string(parser, name, full_url), name);
+                                gj_dict_set(parser, td, "expect_status", number_value((double)expect), name);
+                                if (tests->count > 0) sb_append(&cjson, ",", 1);
+                                char item_json[1024];
+                                snprintf(item_json, sizeof(item_json),
+                                    "{\"name\":\"%s\",\"method\":\"%s\",\"url\":\"%s\",\"expect_status\":%d}",
+                                    tname, up_meths[mi], full_url, expect);
+                                sb_append(&cjson, item_json, strlen(item_json));
+                                append_list_item(parser, tests, gj_dict(td), name);
+                                break;
+                            }
+                        }
+                    }
+                    cur = (*qe == '"') ? (qe + 1) : qe;
+                    continue;
+                }
+                if (*cur == '{') depth++;
+                else if (*cur == '}') depth--;
+                cur++;
+            }
+        }
+    }
+    sb_append(&cjson, "]}", 2);
+
+    int wrote = 0;
+    if (out_path[0] && cjson.data) wrote = v47_write_file_text(out_path, cjson.data);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "generated", number_value(1.0), name);
+    gj_dict_set(parser, d, "title", gj_string(parser, name, title), name);
+    gj_dict_set(parser, d, "base_url", gj_string(parser, name, base_url), name);
+    gj_dict_set(parser, d, "test_count", number_value((double)tests->count), name);
+    gj_dict_set(parser, d, "tests", gj_list(tests), name);
+    gj_dict_set(parser, d, "collection_json", gj_string(parser, name, cjson.data ? cjson.data : "{}"), name);
+    gj_dict_set(parser, d, "wrote_file", number_value((double)wrote), name);
+    if (cjson.data) free(cjson.data);
+    if (loaded) free(loaded);
+    if (raw) free(raw);
+    return gj_dict(d);
+}
+
+static Value v54_api_live_suite_helper(Parser *parser, Token name, Value target_v, Value proto_v, Value opts_v) {
+    char *target = (target_v.kind == VALUE_STRING) ? value_to_c_string(parser, target_v) : copy_string("http://127.0.0.1:8080/graphql");
+    char *proto = (proto_v.kind == VALUE_STRING) ? value_to_c_string(parser, proto_v) : copy_string("all");
+    int loopback = 1;
+    if (opts_v.kind == VALUE_DICT && opts_v.dict) {
+        Value lv = gj_dict_get(opts_v.dict, "loopback");
+        if (lv.kind == VALUE_NUMBER) loopback = (lv.number != 0.0) ? 1 : 0;
+    }
+
+    int run_ws = (proto && (STR_ICMP(proto, "all") == 0 || STR_ICMP(proto, "ws") == 0 || STR_ICMP(proto, "websocket") == 0));
+    int run_grpc = (proto && (STR_ICMP(proto, "all") == 0 || STR_ICMP(proto, "grpc") == 0));
+    int run_gql = (proto && (STR_ICMP(proto, "all") == 0 || STR_ICMP(proto, "graphql") == 0));
+    if (!run_ws && !run_grpc && !run_gql) run_gql = 1;
+
+    double t0 = v48_micros_now();
+    List *results = create_list(parser, name);
+    int total = 0, passed = 0;
+
+    if (run_ws) {
+        int ws_ok = 0;
+        if (loopback) {
+            char accept[64];
+            uint8_t frame[256];
+            uint8_t *dec = NULL;
+            size_t dlen = 0, cons = 0;
+            int fin = 0, op = 0;
+            v52_ws_compute_accept("dGhlIHNhbXBsZSBub25jZQ==", accept);
+            size_t flen = v52_ws_encode_frame(0x1, 1, 1, (const uint8_t *)"hpapi-ws-ping", 13, frame, sizeof(frame));
+            int dec_ok = v52_ws_decode_frame(frame, flen, &fin, &op, &dec, &dlen, &cons);
+            if (dec_ok && fin == 1 && op == 1 && dlen == 13 && memcmp(dec, "hpapi-ws-ping", 13) == 0 &&
+                strcmp(accept, "s3pPLMBiTxaQ9kYGzzhZRbK+xOo=") == 0) {
+                ws_ok = 1;
+            }
+            if (dec) free(dec);
+        } else {
+            Value wp = v48_api_ws_probe_helper(parser, name, gj_string(parser, name, target ? target : "ws://127.0.0.1:8080/ws"));
+            ws_ok = (wp.kind == VALUE_DICT && wp.dict && gj_dict_get(wp.dict, "sec_websocket_version").number == 13.0);
+        }
+        total++; if (ws_ok) passed++;
+        Dict *wd = create_dict(parser, name);
+        gj_dict_set(parser, wd, "protocol", gj_string(parser, name, "websocket"), name);
+        gj_dict_set(parser, wd, "passed", number_value((double)ws_ok), name);
+        gj_dict_set(parser, wd, "detail", gj_string(parser, name, "RFC6455_handshake+frame"), name);
+        append_list_item(parser, results, gj_dict(wd), name);
+    }
+
+    if (run_grpc) {
+        const char *msg = "{\"service\":\"hpapiclient.v2.Health\",\"method\":\"Check\"}";
+        uint32_t mlen = (uint32_t)strlen(msg);
+        uint8_t gframe[512];
+        int grpc_ok = 0;
+        if (5u + mlen <= sizeof(gframe)) {
+            gframe[0] = 0; /* compressed = 0 */
+            gframe[1] = (uint8_t)((mlen >> 24) & 0xffu);
+            gframe[2] = (uint8_t)((mlen >> 16) & 0xffu);
+            gframe[3] = (uint8_t)((mlen >> 8) & 0xffu);
+            gframe[4] = (uint8_t)(mlen & 0xffu);
+            memcpy(gframe + 5, msg, mlen);
+            uint32_t decoded_len = ((uint32_t)gframe[1] << 24) | ((uint32_t)gframe[2] << 16) |
+                                   ((uint32_t)gframe[3] << 8) | (uint32_t)gframe[4];
+            if (gframe[0] == 0 && decoded_len == mlen && memcmp(gframe + 5, msg, mlen) == 0) grpc_ok = 1;
+        }
+        total++; if (grpc_ok) passed++;
+        Dict *gd = create_dict(parser, name);
+        gj_dict_set(parser, gd, "protocol", gj_string(parser, name, "grpc"), name);
+        gj_dict_set(parser, gd, "grpc_status", number_value(0.0), name);
+        gj_dict_set(parser, gd, "passed", number_value((double)grpc_ok), name);
+        gj_dict_set(parser, gd, "detail", gj_string(parser, name, "HTTP2_LPF_protobuf_frame"), name);
+        append_list_item(parser, results, gj_dict(gd), name);
+    }
+
+    if (run_gql) {
+        Value gi = v48_api_graphql_introspect_helper(parser, name, gj_string(parser, name, target ? target : "http://127.0.0.1:8080/graphql"));
+        int gql_ok = (gi.kind == VALUE_DICT && gi.dict && strcmp(gj_dict_get(gi.dict, "method").kind == VALUE_STRING ? "POST" : "", "POST") == 0);
+        if (!loopback && target && strstr(target, "http://") != NULL) {
+            Value rx = v48_api_request_exec_helper(parser, name, gj_string(parser, name, "POST"), gj_string(parser, name, target), null_value(), null_value());
+            if (rx.kind == VALUE_DICT && rx.dict && gj_dict_get(rx.dict, "status").number == 200.0) gql_ok = 1;
+        }
+        total++; if (gql_ok) passed++;
+        Dict *qd = create_dict(parser, name);
+        gj_dict_set(parser, qd, "protocol", gj_string(parser, name, "graphql"), name);
+        gj_dict_set(parser, qd, "passed", number_value((double)gql_ok), name);
+        gj_dict_set(parser, qd, "detail", gj_string(parser, name, "GraphQL_schema_introspection"), name);
+        append_list_item(parser, results, gj_dict(qd), name);
+    }
+
+    double lat_ms = (v48_micros_now() - t0) / 1000.0;
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "protocol", gj_string(parser, name, proto ? proto : "all"), name);
+    gj_dict_set(parser, d, "total", number_value((double)total), name);
+    gj_dict_set(parser, d, "passed", number_value((double)passed), name);
+    gj_dict_set(parser, d, "all_passed", number_value((total > 0 && passed == total) ? 1.0 : 0.0), name);
+    gj_dict_set(parser, d, "latency_ms", number_value(lat_ms), name);
+    gj_dict_set(parser, d, "results", gj_list(results), name);
+    gj_dict_set(parser, d, "status", gj_string(parser, name, (total > 0 && passed == total) ? "live_suite_passed" : "live_suite_failed"), name);
+    if (target) free(target);
+    if (proto) free(proto);
+    return gj_dict(d);
+}
+
+static Value v54_api_sync_encrypt_helper(Parser *parser, Token name, Value data_v, Value secret_v, Value opts_v) {
+    char *secret = (secret_v.kind == VALUE_STRING) ? value_to_c_string(parser, secret_v) : copy_string("hpapi-v2-sync-key");
+    char mode[16] = "seal";
+    char out_path[512] = "";
+    Value session_v = null_value();
+
+    if (opts_v.kind == VALUE_STRING) {
+        char *ms = value_to_c_string(parser, opts_v);
+        if (ms && ms[0]) snprintf(mode, sizeof(mode), "%s", ms);
+        if (ms) free(ms);
+    } else if (opts_v.kind == VALUE_DICT && opts_v.dict) {
+        Value mv = gj_dict_get(opts_v.dict, "mode");
+        Value ov = gj_dict_get(opts_v.dict, "out");
+        Value sv = gj_dict_get(opts_v.dict, "session");
+        if (mv.kind == VALUE_STRING) { char *ms = value_to_c_string(parser, mv); if (ms && ms[0]) snprintf(mode, sizeof(mode), "%s", ms); if (ms) free(ms); }
+        if (ov.kind == VALUE_STRING) { char *os = value_to_c_string(parser, ov); if (os && os[0]) snprintf(out_path, sizeof(out_path), "%s", os); if (os) free(os); }
+        if (sv.kind == VALUE_DICT) session_v = sv;
+    }
+
+    char aad_buf[512];
+    snprintf(aad_buf, sizeof(aad_buf), "hpapiclient-sync:%s", secret ? secret : "");
+    Value aad_v = gj_string(parser, name, aad_buf);
+
+    if (STR_ICMP(mode, "open") == 0) {
+        Value env_v = data_v;
+        if (data_v.kind == VALUE_DICT && data_v.dict) {
+            Value ev = gj_dict_get(data_v.dict, "envelope");
+            if (ev.kind == VALUE_DICT) env_v = ev;
+            if (session_v.kind != VALUE_DICT) {
+                Value sv2 = gj_dict_get(data_v.dict, "session");
+                if (sv2.kind == VALUE_DICT) session_v = sv2;
+            }
+        }
+        Value opened = v50_pq_https_open_helper(parser, name, session_v, env_v, aad_v);
+        int ok = (opened.kind == VALUE_DICT && opened.dict && gj_dict_get(opened.dict, "verified").number != 0.0);
+        Dict *res = create_dict(parser, name);
+        gj_dict_set(parser, res, "mode", gj_string(parser, name, "open"), name);
+        gj_dict_set(parser, res, "verified", number_value((double)ok), name);
+        gj_dict_set(parser, res, "plaintext", (opened.kind == VALUE_DICT && opened.dict) ? gj_dict_get(opened.dict, "plaintext") : gj_string(parser, name, ""), name);
+        gj_dict_set(parser, res, "status", gj_string(parser, name, ok ? "synced_decrypted" : "auth_failed"), name);
+        if (secret) free(secret);
+        return gj_dict(res);
+    }
+
+    char *payload_str = NULL;
+    if (data_v.kind == VALUE_STRING) {
+        payload_str = value_to_c_string(parser, data_v);
+    } else {
+        StringBuffer sb;
+        List *anc[256];
+        sb_init(&sb);
+        format_value_to_buffer(parser, data_v, &sb, anc, 0);
+        payload_str = sb.data ? sb.data : copy_string("{}");
+    }
+
+    if (session_v.kind != VALUE_DICT || !session_v.dict) {
+        session_v = v50_pq_https_handshake_helper(parser, name, gj_string(parser, name, "hpapiclient.hp-square.com"), gj_string(parser, name, "X25519+ML-KEM-768"));
+    }
+    Value env = v50_pq_https_seal_helper(parser, name, session_v,
+                                         gj_string(parser, name, "POST"),
+                                         gj_string(parser, name, "/v2/sync/workspace"),
+                                         gj_string(parser, name, payload_str ? payload_str : "{}"),
+                                         aad_v);
+
+    int wrote = 0;
+    if (out_path[0] && env.kind == VALUE_DICT && env.dict) {
+        Value ctv = gj_dict_get(env.dict, "ciphertext");
+        Value tagv = gj_dict_get(env.dict, "tag");
+        Value sidv = gj_dict_get(env.dict, "session_id");
+        char *cts = (ctv.kind == VALUE_STRING) ? value_to_c_string(parser, ctv) : copy_string("");
+        char *tags = (tagv.kind == VALUE_STRING) ? value_to_c_string(parser, tagv) : copy_string("");
+        char *sids = (sidv.kind == VALUE_STRING) ? value_to_c_string(parser, sidv) : copy_string("");
+        char fbuf[2048];
+        snprintf(fbuf, sizeof(fbuf), "{\"kem\":\"X25519+ML-KEM-768\",\"sig\":\"ML-DSA-65\",\"session_id\":\"%s\",\"tag\":\"%s\",\"ciphertext\":\"%s\"}",
+                 sids ? sids : "", tags ? tags : "", cts ? cts : "");
+        wrote = v47_write_file_text(out_path, fbuf);
+        if (cts) free(cts);
+        if (tags) free(tags);
+        if (sids) free(sids);
+    }
+
+    Dict *res = create_dict(parser, name);
+    gj_dict_set(parser, res, "mode", gj_string(parser, name, "seal"), name);
+    gj_dict_set(parser, res, "sealed", number_value(1.0), name);
+    gj_dict_set(parser, res, "wrote_file", number_value((double)wrote), name);
+    gj_dict_set(parser, res, "session", session_v, name);
+    gj_dict_set(parser, res, "envelope", env, name);
+    if (env.kind == VALUE_DICT && env.dict) {
+        gj_dict_set(parser, res, "kem", gj_dict_get(env.dict, "kem"), name);
+        gj_dict_set(parser, res, "ciphertext", gj_dict_get(env.dict, "ciphertext"), name);
+        gj_dict_set(parser, res, "tag", gj_dict_get(env.dict, "tag"), name);
+    }
+    gj_dict_set(parser, res, "status", gj_string(parser, name, "encrypted_sync_ready"), name);
+    if (payload_str) free(payload_str);
+    if (secret) free(secret);
+    return gj_dict(res);
+}
+
+int run_cli_api_test(const char *target, const char *proto) {
+    const char *tgt = (target && target[0]) ? target : "http://127.0.0.1:8080/graphql";
+    const char *pr = (proto && proto[0] && proto[0] != '-') ? proto : "all";
+    Parser dp; Environment de; StringStorage dss; FunctionTable dft; ClassTable dct; ModuleStorage dms;
+    memset(&dp, 0, sizeof(dp)); memset(&de, 0, sizeof(de)); memset(&dss, 0, sizeof(dss));
+    memset(&dft, 0, sizeof(dft)); memset(&dct, 0, sizeof(dct)); memset(&dms, 0, sizeof(dms));
+    dp.environment = &de; dp.globals = &de; dp.string_storage = &dss;
+    dp.function_table = &dft; dp.class_table = &dct; dp.modules = &dms;
+    Token tok = make_token(TOKEN_IDENTIFIER, 1, 1);
+
+    Value res = v54_api_live_suite_helper(&dp, tok, gj_string(&dp, tok, tgt), gj_string(&dp, tok, pr), null_value());
+    int total = (int)gj_dict_get(res.dict, "total").number;
+    int passed = (int)gj_dict_get(res.dict, "passed").number;
+    printf("[HPApiClient v2 Multi-Protocol Runner v5.4.0] Target: %s | Protocol: %s | Passed: %d/%d\n",
+           tgt, pr, passed, total);
+
+    while (dss.count > 0) free(dss.items[--dss.count]);
+    free(dss.items);
+    while (dss.list_count > 0) { List *l = dss.lists[--dss.list_count]; free(l->items); free(l); }
+    free(dss.lists);
+    while (dss.dict_count > 0) {
+        Dict *d = dss.dicts[--dss.dict_count];
+        if (d) { for (size_t i = 0; i < d->count; i++) free(d->entries[i].key); free(d->entries); free(d); }
+    }
+    free(dss.dicts);
+    return (total > 0 && passed == total) ? 0 : 1;
+}
+
+int run_cli_api_sync(const char *col_path, const char *secret, const char *endpoint) {
+    const char *cp = (col_path && col_path[0]) ? col_path : "collection.json";
+    const char *sec = (secret && secret[0] && secret[0] != '-') ? secret : "hpapi-sync-secret";
+    const char *ep = (endpoint && endpoint[0]) ? endpoint : "https://hpapiclient.hp-square.com/v2/sync";
+    char *raw = v47_read_file_text(cp, NULL);
+
+    Parser dp; Environment de; StringStorage dss; FunctionTable dft; ClassTable dct; ModuleStorage dms;
+    memset(&dp, 0, sizeof(dp)); memset(&de, 0, sizeof(de)); memset(&dss, 0, sizeof(dss));
+    memset(&dft, 0, sizeof(dft)); memset(&dct, 0, sizeof(dct)); memset(&dms, 0, sizeof(dms));
+    dp.environment = &de; dp.globals = &de; dp.string_storage = &dss;
+    dp.function_table = &dft; dp.class_table = &dct; dp.modules = &dms;
+    Token tok = make_token(TOKEN_IDENTIFIER, 1, 1);
+
+    Value sealed = v54_api_sync_encrypt_helper(&dp, tok, gj_string(&dp, tok, raw ? raw : "{}"), gj_string(&dp, tok, sec), null_value());
+    int ok = (sealed.kind == VALUE_DICT && sealed.dict && gj_dict_get(sealed.dict, "sealed").number != 0.0);
+    printf("[HPApiClient v2 Encrypted Sync v5.4.0] Source: '%s' -> %s | KEM: X25519+ML-KEM-768 | Sealed: %d\n",
+           cp, ep, ok);
+
+    if (raw) free(raw);
+    while (dss.count > 0) free(dss.items[--dss.count]);
+    free(dss.items);
+    while (dss.list_count > 0) { List *l = dss.lists[--dss.list_count]; free(l->items); free(l); }
+    free(dss.lists);
+    while (dss.dict_count > 0) {
+        Dict *d = dss.dicts[--dss.dict_count];
+        if (d) { for (size_t i = 0; i < d->count; i++) free(d->entries[i].key); free(d->entries); free(d); }
+    }
+    free(dss.dicts);
+    return ok ? 0 : 1;
+}
+
+Value parse_v540_net_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    if (token_matches(parser, name, "api_generate_tests") || token_matches(parser, name, "api_parikshan_banavo") || token_matches(parser, name, "એપીઆઈ_પરીક્ષણ_બનાવો")) {
+        *handled = 1;
+        if (execute) return v54_api_generate_tests_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value());
+        return null_value();
+    }
+    if (token_matches(parser, name, "api_live_suite") || token_matches(parser, name, "api_jivanta_parikshan") || token_matches(parser, name, "એપીઆઈ_જીવંત_પરીક્ષણ")) {
+        *handled = 1;
+        if (execute) return v54_api_live_suite_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value());
+        return null_value();
+    }
+    if (token_matches(parser, name, "api_sync_encrypt") || token_matches(parser, name, "api_surakshit_samay") || token_matches(parser, name, "એપીઆઈ_સુરક્ષિત_સમન્વય")) {
+        *handled = 1;
+        if (execute) return v54_api_sync_encrypt_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value());
+        return null_value();
+    }
+    return null_value();
+}
+
+

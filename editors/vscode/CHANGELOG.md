@@ -1,3 +1,11 @@
+## [5.4.0] - 2026-12-22
+
+### Major Release — Synchronized with GujaratiLang v5.4.0 (Satya-GGUF v4, S.A.R.T.H.I. v2 & HPApiClient v2)
+
+- **Satya-GGUF v4**: Added highlighting, completions, signature help, and snippets for `gguf_write_model`, `gguf_load_model`, `gguf_kv_infer`, and `llm_serve_sse_step` (with real GGUF KV/vocab extraction & KV-cache attention).
+- **S.A.R.T.H.I. v2 Voice & Vision**: Added highlighting, completions, signature help, and snippets for `sarthi_mic_capture`, `sarthi_vision_analyze`, and `sarthi_agent_loop`.
+- **HPApiClient v2**: Added highlighting, completions, signature help, and snippets for `api_generate_tests`, `api_live_suite`, and `api_sync_encrypt`.
+
 ## [5.3.0] - 2026-12-22
 
 ### Major Release — Synchronized with GujaratiLang v5.3.0 (Veg-VM v5, Vidya-IDE v2 & Upgraded `--aot` Native Stdlib)

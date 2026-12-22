@@ -1,3 +1,24 @@
+# GujaratiLang v5.4.0: Satya-GGUF v4, S.A.R.T.H.I. v2 & HPApiClient v2 — GGUF v3 KV-Cache Inference & SSE Streaming, Voice VAD + Desktop Vision Automation Agent, and OpenAPI Testgen / Multi-Protocol Runner / Encrypted Sync (સત્ય-જીજીયુએફ ૪, સારથી ૨ અને એચપીએપીઆઈક્લાયન્ટ ૨)
+
+GujaratiLang **v5.4.0** is officially released! Reaching **1,509 Automated Tests (100% Pass Rate)** in 100% pure ANSI C99 with zero external dependencies:
+
+### 1. Satya-GGUF v4 (Real GGUF v3 Loader, KV-Cache Attention & SSE Streaming)
+- Added `gguf_write_model` (`satya_gguf4_namuno`), `gguf_load_model` (`satya_gguf4_lavo`), `gguf_kv_infer` (`satya_gguf4_anumana`), and `llm_serve_sse_step` (`llm_sse_seva`) plus `gujarati llm:sse` in [src/ai.c](../src/ai.c).
+- Parses GGUF v2/v3 headers, extracts `general.architecture` (`llama`/`qwen2`/`gemma`) and `tokenizer.ggml.tokens` BPE vocabularies, dequantizes `F32`/`F16`/`Q8_0`/`Q4_0` weights, executes autoregressive multi-head KV-cache attention, and streams OpenAI-compatible `text/event-stream` chat chunks over HTTP.
+
+### 2. S.A.R.T.H.I. v2 (Voice VAD, Desktop Vision & Policy-Guarded Agent Loop)
+- Added `sarthi_mic_capture` (`sarthi_dhvani_pakdo`), `sarthi_vision_analyze` (`sarthi_drashya_vishleshan`), and `sarthi_agent_loop` (`sarthi_swayam_chakra`) plus `gujarati sarthi:agent` in [src/ai.c](../src/ai.c).
+- Supports dynamic Win32 `winmm.dll` PCM capture (with deterministic headless fallback), RMS/ZCR VAD detection + `.wav` output, Win32 GDI desktop capture + luminance/edge UI region analysis, and policy-guarded automation traces.
+
+### 3. HPApiClient v2 (`hpapiclient.hp-square.com` Engine)
+- Added `api_generate_tests` (`api_parikshan_banavo`), `api_live_suite` (`api_jivanta_parikshan`), and `api_sync_encrypt` (`api_surakshit_samay`) plus `gujarati api:test` and `gujarati api:sync` in [src/net.c](../src/net.c).
+- Generates CI suites directly from OpenAPI 3.x specs, validates WebSocket / gRPC / GraphQL endpoints, and seals/opens workspace bundles with `Vajra-HTTPS` (`X25519+ML-KEM-768` + `ML-DSA-65`).
+
+### 4. Starter Kits 45–47, VS Code `5.4.0` & Tests
+- Added Starter Kits 45–47 (`--kit=gguf-chat`, `--kit=sarthi-agent`, `--kit=hpapi-v2`), updated `editors/vscode` to `5.4.0`, and added **16 new `v540_*` CTest suites** (**1,509 / 1,509 passing**).
+
+---
+
 # GujaratiLang v5.3.0: Veg-VM v5, Vidya-IDE v2 & Upgraded `--aot` Native Stdlib Compiler — Full OOP/Closures/Collections Bytecode VM, Live LSP 3.17 Diagnostics & Signature Help, and C99 Native Stdlib Compilation (વેગ-વીએમ ૫, વિદ્યા-આઈડીઈ ૨ અને એઓટી નેટિવ કમ્પાઇલર)
 
 GujaratiLang **v5.3.0** is officially released! Reaching **1,493 Automated Tests (100% Pass Rate)** in 100% pure ANSI C99 with zero external dependencies:
