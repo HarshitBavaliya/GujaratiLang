@@ -314,6 +314,7 @@ static Value v55hw_key_combo(Parser *parser, Token name, Value keys_v, Value opt
         sent = 1;
     }
 #else
+    (void)vks;
     sent = (n > 0 && dry_run) ? 1 : 0;
 #endif
     Dict *d = create_dict(parser, name);
@@ -745,7 +746,9 @@ static Value v55hw_ffi_win32_call(Parser *parser, Token name, Value dll_v, Value
     char *func = (fn_v.kind == VALUE_STRING) ? value_to_c_string(parser, fn_v) : NULL;
     char *ret_t = (ret_v.kind == VALUE_STRING) ? value_to_c_string(parser, ret_v) : copy_string("i32");
     if (!dll || !func) {
-        if (dll) free(dll); if (func) free(func); if (ret_t) free(ret_t);
+        if (dll) free(dll);
+        if (func) free(func);
+        if (ret_t) free(ret_t);
         return null_value();
     }
 
@@ -908,7 +911,9 @@ static Value v55hw_reg_read(Parser *parser, Token name, Value root_v, Value sub_
     gj_dict_set(parser, d, "ok", number_value((double)ok), name);
     gj_dict_set(parser, d, "value", is_num ? number_value(n_out) : gj_string(parser, name, s_out), name);
     gj_dict_set(parser, d, "text", gj_string(parser, name, s_out), name);
-    if (root) free(root); if (sub) free(sub); if (vn) free(vn);
+    if (root) free(root);
+    if (sub) free(sub);
+    if (vn) free(vn);
     return gj_dict(d);
 }
 
@@ -952,7 +957,9 @@ static Value v55hw_reg_write(Parser *parser, Token name, Value root_v, Value sub
     Dict *d = create_dict(parser, name);
     gj_dict_set(parser, d, "ok", number_value((double)ok), name);
     gj_dict_set(parser, d, "dry_run", number_value((double)dry_run), name);
-    if (root) free(root); if (sub) free(sub); if (vn) free(vn);
+    if (root) free(root);
+    if (sub) free(sub);
+    if (vn) free(vn);
     return gj_dict(d);
 }
 
@@ -992,7 +999,8 @@ static Value v55hw_reg_list(Parser *parser, Token name, Value root_v, Value sub_
     Dict *d = create_dict(parser, name);
     gj_dict_set(parser, d, "subkeys", gj_list(subkeys), name);
     gj_dict_set(parser, d, "values", gj_list(values), name);
-    if (root) free(root); if (sub) free(sub);
+    if (root) free(root);
+    if (sub) free(sub);
     return gj_dict(d);
 }
 
@@ -1022,10 +1030,10 @@ static Value v55hw_process_list(Parser *parser, Token name) {
 }
 
 static Value v55hw_process_kill(Parser *parser, Token name, Value pid_v, Value opts_v) {
-    DWORD pid = (pid_v.kind == VALUE_NUMBER) ? (DWORD)pid_v.number : 0;
+    uint32_t pid = (pid_v.kind == VALUE_NUMBER) ? (uint32_t)pid_v.number : 0u;
     int dry_run = v55hw_opt_bool(opts_v, "dry_run", 0);
     int killed = 0;
-    if (pid <= 4) {
+    if (pid <= 4u) {
         Dict *d = create_dict(parser, name);
         gj_dict_set(parser, d, "killed", number_value(0.0), name);
         gj_dict_set(parser, d, "reason", gj_string(parser, name, "protected_system_pid"), name);
@@ -1033,7 +1041,7 @@ static Value v55hw_process_kill(Parser *parser, Token name, Value pid_v, Value o
     }
 #ifdef _WIN32
     if (!dry_run) {
-        HANDLE hp = OpenProcess(PROCESS_TERMINATE, FALSE, pid);
+        HANDLE hp = OpenProcess(PROCESS_TERMINATE, FALSE, (DWORD)pid);
         if (hp) {
             if (TerminateProcess(hp, 1)) killed = 1;
             CloseHandle(hp);
@@ -1124,7 +1132,8 @@ static Value v55hw_shell_exec(Parser *parser, Token name, Value file_v, Value ar
     gj_dict_set(parser, d, "launched", number_value((double)launched), name);
     gj_dict_set(parser, d, "file", gj_string(parser, name, file ? file : ""), name);
     gj_dict_set(parser, d, "dry_run", number_value((double)dry_run), name);
-    if (file) free(file); if (args) free(args);
+    if (file) free(file);
+    if (args) free(args);
     return gj_dict(d);
 }
 
@@ -1160,6 +1169,7 @@ static Value v55hw_power_action(Parser *parser, Token name, Value act_v, Value o
         ok = 1;
     }
 #else
+    (void)confirm;
     ok = (dry_run || (act && strcmp(act, "status") == 0)) ? 1 : 0;
 #endif
 
@@ -1901,7 +1911,8 @@ static Value v55hw_print_raw(Parser *parser, Token name, Value prn_v, Value data
     Dict *d = create_dict(parser, name);
     gj_dict_set(parser, d, "printed", number_value((double)printed), name);
     gj_dict_set(parser, d, "dry_run", number_value((double)dry_run), name);
-    if (prn) free(prn); if (txt) free(txt);
+    if (prn) free(prn);
+    if (txt) free(txt);
     return gj_dict(d);
 }
 
