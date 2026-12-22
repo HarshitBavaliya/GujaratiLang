@@ -332,14 +332,16 @@ int main(int argc, char **argv)
 #endif
 #endif
     if (argc >= 2 && (strcmp(argv[1], "--version") == 0 || strcmp(argv[1], "-v") == 0)) {
-        printf("5.2.0\n");
+        printf("5.3.0\n");
         return EXIT_SUCCESS;
     }
     if (argc >= 2 && (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "help") == 0 || strcmp(argv[1], "મદદ") == 0)) {
-        printf("GujaratiLang v5.2.0 — The Sovereign Gujarati Programming Language\n");
+        printf("GujaratiLang v5.3.0 — The Sovereign Gujarati Programming Language\n");
         printf("Usage:\n");
-        printf("  gujarati <file.gj|file.gjbc>             Run a GujaratiLang program or .gjbc bytecode\n");
-        printf("  gujarati --vm <file.gj>                  Run via Veg-VM v4 bytecode engine\n");
+        printf("  gujarati <file.gj|file.gjbc>             Run via Veg-VM v5 fast execution path\n");
+        printf("  gujarati --vm <file.gj>                  Run explicitly via Veg-VM v5 bytecode engine\n");
+        printf("  gujarati --no-vm <file.gj>               Run via AST interpreter\n");
+        printf("  gujarati --aot <file.gj> [-o out.exe]    Compile .gj + stdlib to native executable\n");
         printf("  gujarati --repl                          Start interactive REPL\n");
         printf("  gujarati -v, --version                   Show version information\n");
         printf("  gujarati -h, --help                      Show this help message\n");
@@ -355,10 +357,10 @@ int main(int argc, char **argv)
         printf("  gujarati pq:audit / pq:proxy             Vajra-HTTPS post-quantum auditor & tunnel\n");
         printf("  gujarati x / run <pkg|script>            GJX instant runner & Kosh script executor\n");
         printf("  gujarati blender:check / blender:render  Chalachitra zero-UI Blender 3D studio\n");
-        printf("  gujarati lsp [--check]                   Start Vidya-LSP JSON-RPC language server\n");
+        printf("  gujarati vidya:lsp [--check|--stdio]     Start Vidya-LSP v2 JSON-RPC language server\n");
         printf("  gujarati pkg:init / pkg:add / pkg:verify Kosh-Prabandhak package manager\n");
         printf("  gujarati llm:infer / llm:finetune / llm:serve [--listen]  Local LLM inference & server\n");
-        printf("  gujarati new <name> [--kit=<kit>]        Scaffold starter kit (ws-coop, wasm-game, game-2d, underbash)\n");
+        printf("  gujarati new <name> [--kit=<kit>]        Scaffold starter kit (vm-oop, aot-native, ws-coop, wasm-game)\n");
         printf("  gujarati docs [topic]                    Display built-in language documentation\n");
         return EXIT_SUCCESS;
     }
@@ -442,6 +444,21 @@ int main(int argc, char **argv)
     if (argc >= 2 && (strcmp(argv[1], "kit:wasm-game") == 0 || strcmp(argv[1], "new:wasm-game") == 0)) {
         return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_wasm_game", "wasm-game");
     }
+    if (argc >= 2 && (strcmp(argv[1], "kit:vm-oop") == 0 || strcmp(argv[1], "new:vm-oop") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_vm_oop", "vm-oop");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:aot-native") == 0 || strcmp(argv[1], "new:aot-native") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_aot_native", "aot-native");
+    }
+    if (argc >= 3 && strcmp(argv[1], "--aot") == 0) {
+        const char *out_f = NULL;
+        const char *emit_c = NULL;
+        for (int i = 3; i + 1 < argc; i++) {
+            if (strcmp(argv[i], "-o") == 0) out_f = argv[i + 1];
+            else if (strcmp(argv[i], "--emit-c") == 0) emit_c = argv[i + 1];
+        }
+        return run_cli_aot_v53(argv[2], out_f, emit_c);
+    }
     if (argc >= 2 && (strcmp(argv[1], "kit:pq-api") == 0 || strcmp(argv[1], "new:pq-api") == 0)) {
         return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_pq_api", "pq-api");
     }
@@ -474,7 +491,9 @@ int main(int argc, char **argv)
         char *vmsrc = read_source_file(argv[2], LANGUAGE_ENGLISH);
         if (!vmsrc) return EXIT_FAILURE;
         printf("[Veg-VM v2 Runner v4.9.0] Executing '%s'\n", argv[2]);
-        int vmrc = interpret(vmsrc, argv[2], LANGUAGE_ENGLISH);
+        int vm_handled = 0;
+        int vmrc = v53_vm_try_run_cli(vmsrc, argv[2], LANGUAGE_ENGLISH, &vm_handled);
+        if (!vm_handled) vmrc = interpret(vmsrc, argv[2], LANGUAGE_ENGLISH);
         free(vmsrc);
         return vmrc;
     }
@@ -1211,10 +1230,13 @@ int main(int argc, char **argv)
     int repl = 0;
     int mode = 0; /* 0: run, 1: tokens, 2: ast, 3: format */
     int write_back = 0;
+    int use_no_vm = 0;
 
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--repl") == 0) {
             repl = 1;
+        } else if (strcmp(argv[i], "--no-vm") == 0) {
+            use_no_vm = 1;
         } else if (strcmp(argv[i], "--tokens") == 0) {
             mode = 1;
         } else if (strcmp(argv[i], "--ast") == 0) {
@@ -1310,6 +1332,14 @@ int main(int argc, char **argv)
         return EXIT_SUCCESS;
     }
 
+    if (!use_no_vm && language == LANGUAGE_ENGLISH) {
+        int vm_handled = 0;
+        int vm_rc = v53_vm_try_run_cli(source, filename, language, &vm_handled);
+        if (vm_handled) {
+            free(source);
+            return vm_rc;
+        }
+    }
     result = interpret(source, filename, language);
     free(source);
     return result;

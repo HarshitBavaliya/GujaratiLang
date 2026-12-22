@@ -1,13 +1,151 @@
-// Zero-dependency VS Code extension host for GujaratiLang (v5.2.0 Vidya-IDE)
+// Zero-dependency VS Code extension host for GujaratiLang (v5.3.0 Vidya-IDE v2)
 const vscode = require("vscode");
 const { spawn } = require("child_process");
 
-function runGujaratiExpr(expr, cb) {
-  const proc = spawn("gujarati", ["-e", expr], { shell: true });
-  let out = "";
-  proc.stdout.on("data", (d) => { out += d.toString("utf8"); });
-  proc.on("error", () => cb(null));
-  proc.on("close", (code) => cb(code === 0 ? out.trim() : null));
+const BUILTIN_DOCS = [
+  { name: "vm_run", sig: "vm_run(source)", doc: "Compile and run GujaratiLang code on Veg-VM v5 (lists, dicts, classes, closures)." },
+  { name: "vm_compile", sig: "vm_compile(source)", doc: "Compile GujaratiLang source into Veg-VM bytecode." },
+  { name: "vm_exec", sig: "vm_exec(bytecode)", doc: "Execute Veg-VM bytecode and return result + timing telemetry." },
+  { name: "vm_status", sig: "vm_status()", doc: "Return Veg-VM v5 runtime engine capabilities." },
+  { name: "vm_disasm", sig: "vm_disasm(target)", doc: "Disassemble Veg-VM bytecode or .gjbc binary." },
+  { name: "aot_transpile_c", sig: "aot_transpile_c(source_or_path, out_c_path)", doc: "Transpile GujaratiLang + stdlib (canvas, physics, http, pq_https) into standalone C99." },
+  { name: "aot_compile_native", sig: "aot_compile_native(source_or_path, out_exe_path, opts)", doc: "Compile GujaratiLang + full stdlib into a standalone native executable." },
+  { name: "lsp_signature_help", sig: "lsp_signature_help(symbol_or_call)", doc: "Vidya-LSP signature help and active parameter metadata." },
+  { name: "lsp_goto_definition", sig: "lsp_goto_definition(source, symbol)", doc: "Vidya-LSP go-to-definition resolver for functions, classes, and variables." },
+  { name: "canvas_create", sig: "canvas_create(width, height)", doc: "Create an RGBA framebuffer canvas for 2D/3D rendering." },
+  { name: "canvas_clear", sig: "canvas_clear(canvas_id, hex_or_rgb)", doc: "Fill the entire canvas with a background color." },
+  { name: "canvas_fill_rect", sig: "canvas_fill_rect(canvas_id, x, y, w, h, rgb)", doc: "Draw a filled rectangle onto the canvas." },
+  { name: "canvas_save_bmp", sig: "canvas_save_bmp(canvas_id, path)", doc: "Export canvas framebuffer to a 24-bit BMP image." },
+  { name: "physics_world", sig: "physics_world(gravity_y)", doc: "Create a Gati v2 rigid-body 2D physics world." },
+  { name: "physics_body", sig: "physics_body(world_id, type, x, y, w, h)", doc: "Add a dynamic, static, or platform rigid body." },
+  { name: "physics_step", sig: "physics_step(world_id, dt)", doc: "Advance Gati v2 physics simulation by dt seconds." },
+  { name: "http_get", sig: "http_get(url, headers)", doc: "Execute a synchronous HTTP GET request." },
+  { name: "http_post", sig: "http_post(url, body, headers)", doc: "Execute a synchronous HTTP POST request." },
+  { name: "pq_https_handshake", sig: "pq_https_handshake(suite, peer_id)", doc: "Perform Vajra-HTTPS hybrid X25519 + ML-KEM post-quantum handshake." },
+  { name: "pq_https_seal", sig: "pq_https_seal(session, plaintext)", doc: "Seal payload using SHA256-CTR AEAD + ML-DSA-65 signature." },
+  { name: "pq_https_open", sig: "pq_https_open(session, envelope)", doc: "Verify signature and decrypt Vajra-HTTPS envelope." },
+  { name: "pq_https_verify", sig: "pq_https_verify(session, envelope)", doc: "Verify Vajra-HTTPS ML-DSA-65 + HMAC envelope integrity." },
+  { name: "ws_serve", sig: "ws_serve(port, opts)", doc: "Tarang-WS v2 RFC 6455 WebSocket server." },
+  { name: "ws_connect", sig: "ws_connect(url, opts)", doc: "Tarang-WS v2 RFC 6455 WebSocket client handshake." },
+  { name: "ws_send", sig: "ws_send(socket, message)", doc: "Send a framed RFC 6455 WebSocket message." },
+  { name: "ws_recv", sig: "ws_recv(socket, timeout_ms)", doc: "Receive a framed RFC 6455 WebSocket message." },
+  { name: "ub_serve_multi", sig: "ub_serve_multi(port, opts)", doc: "Underbash 3D persistent multi-route HTTP + /ws/coop server." },
+  { name: "ub_studio_export", sig: "ub_studio_export(arena_opts, out_html)", doc: "Export interactive Underbash 3D Studio HTML5 editor." },
+  { name: "wasm_compile_game", sig: "wasm_compile_game(source, out_wasm)", doc: "Veg-WASM compiler emitting standalone .wasm game binaries." },
+  { name: "pathfind_astar", sig: "pathfind_astar(grid, start_xy, goal_xy, opts)", doc: "Khel-AI pure C99 A* grid pathfinder." },
+  { name: "khel3d_add_quad", sig: "khel3d_add_quad(scene, sprite_id, opts)", doc: "Khel-3D perspective textured quad primitive." },
+  { name: "sarthi_goal_plan", sig: "sarthi_goal_plan(goal_text, context_dict)", doc: "S.A.R.T.H.I. neuro-symbolic autonomous goal planner." },
+  { name: "api_load_bench", sig: "api_load_bench(url, total_reqs, concurrency)", doc: "Vega-Doot parallel API load benchmarker returning p50/p95/p99 and RPS." },
+  { name: "api_run_collection", sig: "api_run_collection(collection_json)", doc: "Vega-Doot CI runner executing request suites with assertions." },
+  { name: "gguf_run_forward", sig: "gguf_run_forward(path, input_vec, quant)", doc: "Satya-GGUF binary GGUF forward pass (F32, Q8_0, Q4_0)." },
+  { name: "blender_prompt_to_scene", sig: "blender_prompt_to_scene(prompt, fps, sec)", doc: "Chalachitra zero-UI prompt-to-Blender 3D animation scene generator." }
+];
+
+const KEYWORDS = [
+  "start", "end", "print", "if", "else", "while", "for", "in", "function", "fn", "return", "class", "constructor", "new", "this", "self", "true", "false", "null",
+  "aavo", "aavjo", "chhapo", "lakho", "jo", "nahitar", "jya_sudhi", "darek", "ma", "kary", "parat", "varg", "rachna", "navu", "a_pote", "sachu", "khotu", "khali",
+  "આવો", "આવજો", "છાપો", "લખો", "જો", "નહિતર", "જ્યાં_સુધી", "દરેક", "માં", "કાર્ય", "પરત", "વર્ગ", "રચના", "નવું", "આ_પોતે", "સાચું", "ખોટું", "ખાલી"
+];
+
+function extractSymbolsFromText(text) {
+  const syms = [];
+  const lines = text.split(/\r?\n/);
+  lines.forEach((line, idx) => {
+    const fnMatch = line.match(/^\s*(?:kary|function|fn|કાર્ય)\s+([A-Za-z0-9_\u0A80-\u0AFF]+)\s*\(([^)]*)\)/);
+    if (fnMatch) {
+      syms.push({
+        name: fnMatch[1],
+        params: fnMatch[2].trim(),
+        kind: "function",
+        line: idx,
+        col: line.indexOf(fnMatch[1])
+      });
+      return;
+    }
+    const clsMatch = line.match(/^\s*(?:varg|class|વર્ગ)\s+([A-Za-z0-9_\u0A80-\u0AFF]+)/);
+    if (clsMatch) {
+      syms.push({
+        name: clsMatch[1],
+        params: "",
+        kind: "class",
+        line: idx,
+        col: line.indexOf(clsMatch[1])
+      });
+      return;
+    }
+    const varMatch = line.match(/^\s*([A-Za-z_\u0A80-\u0AFF][A-Za-z0-9_\u0A80-\u0AFF]*)\s*=[^=]/);
+    if (varMatch && !KEYWORDS.includes(varMatch[1])) {
+      syms.push({
+        name: varMatch[1],
+        params: "",
+        kind: "variable",
+        line: idx,
+        col: line.indexOf(varMatch[1])
+      });
+    }
+  });
+  return syms;
+}
+
+function collectDiagnostics(doc) {
+  const text = doc.getText();
+  const diags = [];
+  const lines = text.split(/\r?\n/);
+  let braces = 0;
+  let parens = 0;
+  let brackets = 0;
+
+  lines.forEach((line, idx) => {
+    let inStr = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (inStr) {
+        if (ch === "\\" && i + 1 < line.length) { i++; continue; }
+        if (ch === "\"") inStr = false;
+        continue;
+      }
+      if (ch === "/" && line[i + 1] === "/") break;
+      if (ch === "\"") { inStr = true; continue; }
+      if (ch === "{") braces++;
+      else if (ch === "}") {
+        braces--;
+        if (braces < 0) {
+          diags.push(new vscode.Diagnostic(new vscode.Range(idx, i, idx, i + 1), "Unexpected closing brace '}'", vscode.DiagnosticSeverity.Error));
+          braces = 0;
+        }
+      } else if (ch === "(") parens++;
+      else if (ch === ")") {
+        parens--;
+        if (parens < 0) {
+          diags.push(new vscode.Diagnostic(new vscode.Range(idx, i, idx, i + 1), "Unexpected closing parenthesis ')'", vscode.DiagnosticSeverity.Error));
+          parens = 0;
+        }
+      } else if (ch === "[") brackets++;
+      else if (ch === "]") {
+        brackets--;
+        if (brackets < 0) {
+          diags.push(new vscode.Diagnostic(new vscode.Range(idx, i, idx, i + 1), "Unexpected closing bracket ']'", vscode.DiagnosticSeverity.Error));
+          brackets = 0;
+        }
+      }
+    }
+    if (inStr) {
+      diags.push(new vscode.Diagnostic(new vscode.Range(idx, 0, idx, line.length), "Unterminated string literal", vscode.DiagnosticSeverity.Error));
+    }
+  });
+  const last = Math.max(0, lines.length - 1);
+  const lastLen = (lines[last] || "").length;
+  if (braces > 0) diags.push(new vscode.Diagnostic(new vscode.Range(last, 0, last, lastLen), "Unclosed '{' block", vscode.DiagnosticSeverity.Error));
+  if (parens > 0) diags.push(new vscode.Diagnostic(new vscode.Range(last, 0, last, lastLen), "Unclosed '(' group", vscode.DiagnosticSeverity.Error));
+  if (brackets > 0) diags.push(new vscode.Diagnostic(new vscode.Range(last, 0, last, lastLen), "Unclosed '[' list", vscode.DiagnosticSeverity.Error));
+  return diags;
+}
+
+function probeVidyaLsp() {
+  try {
+    const proc = spawn("gujarati", ["vidya:lsp", "--check"], { shell: true });
+    proc.on("error", () => {});
+  } catch (_) {}
 }
 
 function activate(context) {
@@ -16,91 +154,147 @@ function activate(context) {
 
   const validateDoc = (doc) => {
     if (!doc || doc.languageId !== "gujarati") return;
-    const text = doc.getText();
-    const diags = [];
-    let braces = 0;
-    const lines = text.split(/\r?\n/);
-    lines.forEach((line, idx) => {
-      for (const ch of line) {
-        if (ch === "{") braces++;
-        else if (ch === "}") {
-          braces--;
-          if (braces < 0) {
-            diags.push(new vscode.Diagnostic(
-              new vscode.Range(idx, 0, idx, line.length),
-              "Unexpected closing brace '}'",
-              vscode.DiagnosticSeverity.Error
-            ));
-            braces = 0;
-          }
-        }
-      }
-    });
-    if (braces > 0) {
-      const last = Math.max(0, lines.length - 1);
-      diags.push(new vscode.Diagnostic(
-        new vscode.Range(last, 0, last, (lines[last] || "").length),
-        "Unclosed '{' block",
-        vscode.DiagnosticSeverity.Error
-      ));
-    }
-    diagnostics.set(doc.uri, diags);
+    diagnostics.set(doc.uri, collectDiagnostics(doc));
   };
 
   context.subscriptions.push(
     vscode.workspace.onDidOpenTextDocument(validateDoc),
     vscode.workspace.onDidChangeTextDocument((e) => validateDoc(e.document)),
+
     vscode.languages.registerDocumentSymbolProvider("gujarati", {
       provideDocumentSymbols(doc) {
-        const syms = [];
-        const lines = doc.getText().split(/\r?\n/);
-        lines.forEach((line, idx) => {
-          const m = line.match(/^\s*(?:kary|function|કાર્ય|varg|class|વર્ગ)\s+([A-Za-z0-9_\u0A80-\u0AFF]+)/);
-          if (m) {
-            const isClass = /^\s*(?:varg|class|વર્ગ)/.test(line);
-            const range = new vscode.Range(idx, 0, idx, line.length);
-            syms.push(new vscode.DocumentSymbol(
-              m[1],
-              isClass ? "class" : "function",
-              isClass ? vscode.SymbolKind.Class : vscode.SymbolKind.Function,
+        return extractSymbolsFromText(doc.getText())
+          .filter((s) => s.kind === "function" || s.kind === "class")
+          .map((s) => {
+            const lineLen = doc.lineAt(s.line).text.length;
+            const range = new vscode.Range(s.line, 0, s.line, lineLen);
+            return new vscode.DocumentSymbol(
+              s.name,
+              s.kind,
+              s.kind === "class" ? vscode.SymbolKind.Class : vscode.SymbolKind.Function,
               range,
               range
-            ));
-          }
-        });
-        return syms;
+            );
+          });
       }
     }),
-    vscode.languages.registerHoverProvider("gujarati", {
-      provideHover(doc, pos) {
-        const range = doc.getWordRangeAtPosition(pos);
+
+    vscode.languages.registerCompletionItemProvider(
+      "gujarati",
+      {
+        provideCompletionItems(doc) {
+          const items = [];
+          for (const kw of KEYWORDS) {
+            const it = new vscode.CompletionItem(kw, vscode.CompletionItemKind.Keyword);
+            items.push(it);
+          }
+          for (const b of BUILTIN_DOCS) {
+            const it = new vscode.CompletionItem(b.name, vscode.CompletionItemKind.Function);
+            it.detail = b.sig;
+            it.documentation = new vscode.MarkdownString(b.doc);
+            items.push(it);
+          }
+          const seen = new Set();
+          for (const sym of extractSymbolsFromText(doc.getText())) {
+            if (seen.has(sym.name)) continue;
+            seen.add(sym.name);
+            const kind = sym.kind === "class"
+              ? vscode.CompletionItemKind.Class
+              : (sym.kind === "function" ? vscode.CompletionItemKind.Function : vscode.CompletionItemKind.Variable);
+            const it = new vscode.CompletionItem(sym.name, kind);
+            it.detail = sym.kind === "function" ? `${sym.name}(${sym.params})` : sym.kind;
+            items.push(it);
+          }
+          return items;
+        }
+      },
+      ".",
+      "_"
+    ),
+
+    vscode.languages.registerSignatureHelpProvider(
+      "gujarati",
+      {
+        provideSignatureHelp(doc, pos) {
+          const linePrefix = doc.lineAt(pos.line).text.slice(0, pos.character);
+          const openIdx = linePrefix.lastIndexOf("(");
+          if (openIdx < 0) return null;
+          const before = linePrefix.slice(0, openIdx).trimEnd();
+          const nameMatch = before.match(/([A-Za-z0-9_\u0A80-\u0AFF]+)$/);
+          if (!nameMatch) return null;
+          const fnName = nameMatch[1];
+          const argSegment = linePrefix.slice(openIdx + 1);
+          const activeParam = (argSegment.match(/,/g) || []).length;
+
+          let sigLabel = null;
+          let docText = "";
+          const builtin = BUILTIN_DOCS.find((b) => b.name === fnName);
+          if (builtin) {
+            sigLabel = builtin.sig;
+            docText = builtin.doc;
+          } else {
+            const userSym = extractSymbolsFromText(doc.getText()).find((s) => s.kind === "function" && s.name === fnName);
+            if (userSym) {
+              sigLabel = `${userSym.name}(${userSym.params})`;
+              docText = "User-defined GujaratiLang function.";
+            }
+          }
+          if (!sigLabel) return null;
+
+          const sigInfo = new vscode.SignatureInformation(sigLabel, docText);
+          const lp = sigLabel.indexOf("(");
+          const rp = sigLabel.lastIndexOf(")");
+          if (lp >= 0 && rp > lp + 1) {
+            sigInfo.parameters = sigLabel
+              .slice(lp + 1, rp)
+              .split(",")
+              .map((p) => new vscode.ParameterInformation(p.trim()));
+          }
+          const help = new vscode.SignatureHelp();
+          help.signatures = [sigInfo];
+          help.activeSignature = 0;
+          help.activeParameter = Math.min(activeParam, Math.max(0, (sigInfo.parameters || []).length - 1));
+          return help;
+        }
+      },
+      "(",
+      ","
+    ),
+
+    vscode.languages.registerDefinitionProvider("gujarati", {
+      provideDefinition(doc, pos) {
+        const range = doc.getWordRangeAtPosition(pos, /[A-Za-z0-9_\u0A80-\u0AFF]+/);
         if (!range) return null;
         const word = doc.getText(range);
-        const docs = {
-          sarthi_goal_plan: "S.A.R.T.H.I. neuro-symbolic autonomous goal planner (zero external AI).",
-          api_load_bench: "Vega-Doot parallel API load benchmarker returning p50/p95/p99 and RPS.",
-          api_run_collection: "Vega-Doot CI runner executing Postman/OpenAPI/array request suites with assertions.",
-          vm_compile: "Veg-VM v2 pure C99 bytecode compiler supporting loops, branches & GJBC chunks.",
-          gguf_run_forward: "Satya-GGUF v2 binary GGUF forward pass supporting F32, Q8_0, and Q4_0.",
-          blender_prompt_to_scene: "Chalachitra zero-UI prompt-to-Blender 3D animation scene generator.",
-          blender_export_script: "Chalachitra standalone bpy script & H.264 MP4 render config exporter.",
-          ws_serve: "Tarang-WS v2 RFC 6455 WebSocket server (manual accept loop or background threaded echo).",
-          ws_connect: "Tarang-WS v2 RFC 6455 WebSocket client handshake & bidirectional framed socket.",
-          ub_serve_multi: "Underbash 3D persistent multi-route HTTP + /ws/coop online co-op WebSocket server.",
-          ub_studio_export: "Underbash Studio self-contained interactive level editor & P1/P2 co-op studio HTML exporter.",
-          wasm_compile_game: "Veg-WASM pure C99 compiler emitting standalone .wasm game binaries from .gj scripts.",
-          pathfind_astar: "Khel-AI pure C99 A* grid pathfinder returning step-by-step coordinates.",
-          khel3d_add_quad: "Khel-3D perspective textured quad primitive supporting sprite_id UV sampling."
-        };
-        if (docs[word]) return new vscode.Hover(docs[word]);
+        const sym = extractSymbolsFromText(doc.getText()).find((s) => s.name === word);
+        if (!sym) return null;
+        const start = new vscode.Position(sym.line, Math.max(0, sym.col));
+        const end = new vscode.Position(sym.line, Math.max(0, sym.col) + word.length);
+        return new vscode.Location(doc.uri, new vscode.Range(start, end));
+      }
+    }),
+
+    vscode.languages.registerHoverProvider("gujarati", {
+      provideHover(doc, pos) {
+        const range = doc.getWordRangeAtPosition(pos, /[A-Za-z0-9_\u0A80-\u0AFF]+/);
+        if (!range) return null;
+        const word = doc.getText(range);
+        const builtin = BUILTIN_DOCS.find((b) => b.name === word);
+        if (builtin) {
+          return new vscode.Hover(new vscode.MarkdownString(`**\`${builtin.sig}\`**\n\n${builtin.doc}`));
+        }
+        const userSym = extractSymbolsFromText(doc.getText()).find((s) => s.name === word);
+        if (userSym) {
+          const sig = userSym.kind === "function" ? `${userSym.name}(${userSym.params})` : `${userSym.kind} ${userSym.name}`;
+          return new vscode.Hover(new vscode.MarkdownString(`\`${sig}\` *(line ${userSym.line + 1})*`));
+        }
         return null;
       }
     })
   );
 
   vscode.workspace.textDocuments.forEach(validateDoc);
-  // Probe CLI availability quietly
-  runGujaratiExpr("", () => {});
+  probeVidyaLsp();
 }
 
 function deactivate() {}

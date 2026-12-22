@@ -1,3 +1,25 @@
+# GujaratiLang v5.3.0: Veg-VM v5, Vidya-IDE v2 & Upgraded `--aot` Native Stdlib Compiler — Full OOP/Closures/Collections Bytecode VM, Live LSP 3.17 Diagnostics & Signature Help, and C99 Native Stdlib Compilation (વેગ-વીએમ ૫, વિદ્યા-આઈડીઈ ૨ અને એઓટી નેટિવ કમ્પાઇલર)
+
+GujaratiLang **v5.3.0** is officially released! Reaching **1,493 Automated Tests (100% Pass Rate)** in 100% pure ANSI C99 with zero external dependencies:
+
+### 1. Veg-VM v5 Full Coverage & Default Fast Execution Path
+- Upgraded [src/vm.c](../src/vm.c) and [src/gj_internal.h](../src/gj_internal.h) to compile and execute lists (`VEG_OP_LIST`, `VEG_OP_INDEX_GET`, `VEG_OP_INDEX_SET`), dicts (`VEG_OP_DICT`), classes/instances/methods (`VEG_OP_NEW`, `VEG_OP_PROP_GET`, `VEG_OP_PROP_SET`, `VEG_OP_METHOD_CALL`), `for`/`darek`/`દરેક` loops, and lexical closures (`VEG_OP_CLOSURE`, `VEG_OP_CALL_CLOSURE`).
+- `gujarati <file.gj>` and `--vm` run through Veg-VM v5's fast execution path by default with automatic safe fallback (`--no-vm` runs the AST interpreter explicitly).
+- Upgraded `.gjbc` v5 binary persistence and disassembler (`vm_save_bc`, `vm_load_bc`, `vm_disasm`) plus new `vm_run` (`veg_vm_v5_chalao` / `વેગ_વીએમ_પાંચ_ચલાવો`) and `vm_status` (`veg_vm_sthiti` / `વેગ_વીએમ_સ્થિતિ`) built-ins.
+
+### 2. Vidya-IDE v2 (`Vidya-LSP` + VS Code)
+- Upgraded `gujarati vidya:lsp --stdio` in [src/ai.c](../src/ai.c) with LSP 3.17 `Content-Length` framing, open-document tracking, real-time syntax diagnostics (`publishDiagnostics`), completion, signature help, go-to-definition, and document symbols.
+- Added trilingual built-ins `lsp_signature_help` (`vidya_sahay_sanket` / `વિદ્યા_સહાય_સંકેત`) and `lsp_goto_definition` (`vidya_vyakhya_sthan` / `વિદ્યા_વ્યાખ્યા_સ્થાન`).
+- Updated [editors/vscode/extension.js](../editors/vscode/extension.js), grammar, and snippets to `v5.3.0`.
+
+### 3. Upgraded `--aot` Native Stdlib C99 Compiler
+- Implemented `gujarati --aot <file.gj> -o <out.exe> [--emit-c out.c]` plus trilingual built-ins `aot_transpile_c` (`aot_c_rupantar` / `એઓટી_સી_રૂપાંતર`) and `aot_compile_native` (`aot_sankalan` / `એઓટી_સંકલન`) generating standalone C99 binaries with embedded `canvas`, `physics`, `http`, and `pq_https` runtimes.
+
+### 4. Starter Kits 43–44, Docs & Tests
+- Added Starter Kits 43–44 (`--kit=vm-oop`, `--kit=aot-native`), fixed Markdown control bytes in `README.md`/`RELEASE_NOTES.md`/`LANGUAGE_REFERENCE.md`, and added **14 new `v530_*` CTest suites** bringing total coverage to **1,493 / 1,493 passing tests**.
+
+---
+
 # GujaratiLang v5.2.0: Khel-Net, Veg-WASM & Modular C99 Core — 9-File Modular C99 Architecture, Tarang-WS v2 RFC 6455 WebSockets, Underbash 3D Online Co-op & Persistent Backend, `.gj` -> `.wasm` Game Compiler, Veg-VM v4 Native Built-ins, X11/macOS Window & Audio Parity, Textured Khel-3D Quads & Khel-AI A* Pathfinding (ખેલ-નેટ, વેગ-વોસમ અને મોડ્યુલર સી૯૯)
 
 GujaratiLang **v5.2.0** is officially released! Reaching **1,479 Automated Tests (100% Pass Rate)** across 7 phases in 100% pure ANSI C99 with zero external dependencies:
@@ -353,8 +375,7 @@ With v4.4.0, the automated test suite expands to the historic milestone of **1,0
 - **`vision_gaussian_blur(grid, sigma)` / `chitra_gaussian_blur` / `ચિત્ર_ગોસિયન_બ્લર`**: 2D separable Gaussian smoothing convolution.
 - **`vision_sobel_gradients(grid)` / `chitra_sobel_dhal` / `ચિત્ર_સોબેલ_ઢાળ`**: Directional spatial gradients $G_x, G_y$, gradient magnitude, and orientation angles.
 - **`vision_canny_edge(grid, low, high)` / `chitra_canny_kinari` / `ચિત્ર_કેની_કિનારી`**: Complete Canny edge detector featuring non-maximum suppression (NMS) and hysteresis thresholding.
-- **`vision_hough_lines(edge_grid, thresh, min_len)` / `chitra_hough_rekha` / `ચિત્ર_હોફ_રેખા`**: Hough transform parameter accumulator voting for straight line detection ($
-ho, 	heta$).
+- **`vision_hough_lines(edge_grid, thresh, min_len)` / `chitra_hough_rekha` / `ચિત્ર_હોફ_રેખા`**: Hough transform parameter accumulator voting for straight line detection ($\rho, \theta$).
 - **`vision_harris_corners(grid, k, thresh)` / `chitra_harris_khuna` / `ચિત્ર_હેરીસ_ખૂણા`**: Harris corner response $R = \det(M) - k \operatorname{Tr}(M)^2$ localized feature extractor.
 - **`vision_fast_keypoints(grid, thresh)` / `chitra_fast_bindu` / `ચિત્ર_ફાસ્ટ_બિંદુ`**: High-speed FAST corner keypoint detector over 16-pixel Bresenham circles.
 - **Terminal CLI Command `vision:detect [image.bmp]` / `ચિત્ર:શોધો`**: Edge and corner feature detection CLI with bounding boxes and keypoint summaries.
@@ -370,7 +391,7 @@ ho, 	heta$).
 - **Terminal CLI Command `audio:synth [score.json] [out.wav]` / `ધ્વનિ:સિન્થ`**: Algorithmic music score synthesizer exporting standard WAV audio files.
 
 ### 4. 🗣️ Pillar 4: Bhasha-Dhvani (ભાષા-ધ્વનિ) Speech Processing & MFCC (7 Points)
-- **`speech_preemphasis(signal, alpha)` / `bhasha_purva_jorkari` / `ભાષા_પૂર્વ_જોરકારી`**: High-frequency spectral tilt boost filter ($y[n] = x[n] - lpha x[n-1]$).
+- **`speech_preemphasis(signal, alpha)` / `bhasha_purva_jorkari` / `ભાષા_પૂર્વ_જોરકારી`**: High-frequency spectral tilt boost filter ($y[n] = x[n] - \alpha x[n-1]$).
 - **`speech_hamming_window(signal, frame, hop)` / `bhasha_hamming_jharokho` / `ભાષા_હેમિંગ_ઝરૂખો`**: Overlapping short-time signal framing with generalized Hamming windowing.
 - **`speech_mel_filterbank(n_filt, fft_sz, sr)` / `bhasha_mel_filterbank` / `ભાષા_મેલ_ફિલ્ટરબેંક`**: Triangular Mel scale filterbank bank generator.
 - **`speech_mfcc_extract(signal, sr, n_ceps)` / `bhasha_mfcc_nikas` / `ભાષા_એમએફસીસી_નિકાસ`**: 13-coefficient Mel-Frequency Cepstral Coefficients via DCT-II.
@@ -585,11 +606,11 @@ With v4.1.0, the automated test suite reaches the historic milestone of **930 Au
 - **CLI: `gujarati rtos:profile [script.gj]` / `gujarati સમય:તપાસ`**: Terminal real-time latency profiler inspecting WCET, period jitter, safety margins, and schedulability proofs.
 
 ### 4. 🔒 Pillar 4: Pavitra (પવિત્ર) Homomorphic Encryption & ZK Invariants (6 Points)
-- **`paillier_keygen(key_bits)` / `paillier_jodi` / `પેલિયર_જોડી`**: Generates Paillier additive homomorphic cryptosystem public and private keys ($n = p \cdot q$, $\lambda = 	ext{lcm}(p-1, q-1)$).
+- **`paillier_keygen(key_bits)` / `paillier_jodi` / `પેલિયર_જોડી`**: Generates Paillier additive homomorphic cryptosystem public and private keys ($n = p \cdot q$, $\lambda = \text{lcm}(p-1, q-1)$).
 - **`paillier_encrypt(plaintext, pubkey)` / `paillier_gupt` / `પેલિયર_ગુપ્ત`**: Encrypts plaintext numbers into homomorphic ciphertexts: $c = g^m \cdot r^n \pmod{n^2}$.
 - **`paillier_add_ciphertexts(c1, c2, pubkey)` / `paillier_sarvalo` / `પેલિયર_સરવાળો`**: Computes encrypted addition homomorphically without decryption: $D(c_1 \cdot c_2 \pmod{n^2}) = m_1 + m_2$.
 - **`paillier_decrypt(ciphertext, privkey)` / `paillier_kholo` / `પેલિયર_ખોલો`**: Recovers exact plaintexts from ciphertexts using L-function inversion.
-- **`zk_range_proof_generate(secret, min, max)` / `shunya_gnan_sabiti` / `શૂન્ય_જ્ઞાન_સાબિતી`**: Generates zero-knowledge Pedersen commitment range proofs verifying $x \in [	ext{min}, 	ext{max}]$ without revealing the underlying secret.
+- **`zk_range_proof_generate(secret, min, max)` / `shunya_gnan_sabiti` / `શૂન્ય_જ્ઞાન_સાબિતી`**: Generates zero-knowledge Pedersen commitment range proofs verifying $x \in [\text{min}, \text{max}]$ without revealing the underlying secret.
 - **CLI: `gujarati zk:prove [secret] [min] [max]` / `gujarati પવિત્ર:સાબિત`**: Zero-knowledge proof generator and verification engine with cryptographic blinding inspection.
 
 ### 5. 🛰️ Pre-Built Starter Kit 11: CubeSat Flight Software & Ground Station Simulator (`--kit=cubesat`, `--kit=antariksh`)

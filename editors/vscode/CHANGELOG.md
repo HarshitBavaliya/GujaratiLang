@@ -1,3 +1,11 @@
+## [5.3.0] - 2026-12-22
+
+### Major Release — Synchronized with GujaratiLang v5.3.0 (Veg-VM v5, Vidya-IDE v2 & Upgraded `--aot` Native Stdlib)
+
+- **Vidya-IDE v2 (`extension.js` + `Vidya-LSP`)**: Added live autocomplete (`CompletionItemProvider`), parameter signature help (`SignatureHelpProvider`), go-to-definition (`DefinitionProvider`), document symbols, hover docs, and real-time brace/paren/bracket/string diagnostics.
+- **Veg-VM v5 Full Coverage**: Syntax highlighting and snippets for `vm_run`, `vm_status` (`veg_vm_chalao`/`veg_vm_sthiti`), bytecode lists, dicts, classes, and closures.
+- **Upgraded `--aot` Native Compiler**: Syntax highlighting and snippets for `aot_transpile_c` and `aot_compile_native` (`aot_c_rupantar`/`aot_sankalan`).
+
 ## [5.2.0] - 2026-12-11
 
 ### Major Release — Synchronized with GujaratiLang v5.2.0 (Khel-Net, Veg-WASM & Modular C99 Core)

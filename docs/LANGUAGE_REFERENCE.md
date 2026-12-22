@@ -390,7 +390,7 @@ end
 | `paillier_encrypt(val, pubkey)` | `paillier_gupt` | `પેલિયર_ગુપ્ત` | Encrypts numbers into homomorphic ciphertexts ($c = g^m \cdot r^n \pmod{n^2}$) |
 | `paillier_add_ciphertexts(c1, c2, pub)` | `paillier_sarvalo` | `પેલિયર_સરવાળો` | Computes encrypted addition homomorphically without decryption |
 | `paillier_decrypt(ct, privkey)` | `paillier_kholo` | `પેલિયર_ખોલો` | Recovers exact plaintexts from ciphertexts using L-function inversion |
-| `zk_range_proof_generate(sec, min, max)` | `shunya_gnan_sabiti` | `શૂન્ય_જ્ઞાન_સાબિતી` | Generates zero-knowledge Pedersen commitment range proofs verifying $x \in [	ext{min}, 	ext{max}]$ |
+| `zk_range_proof_generate(sec, min, max)` | `shunya_gnan_sabiti` | `શૂન્ય_જ્ઞાન_સાબિતી` | Generates zero-knowledge Pedersen commitment range proofs verifying $x \in [\text{min}, \text{max}]$ |
 ### 10. Samudra & Hava: Numerical Weather Prediction, Physical Oceanography, Seismic Geophysics & Earth Climate Systems (v4.3.0)
 
 GujaratiLang v4.3.0 introduces planetary atmospheric dynamics, physical oceanography, seismic geophysics, and Earth climate modeling into the pure C99 runtime.
@@ -521,8 +521,7 @@ GujaratiLang v4.4.0 introduces digital signal processing, advanced 2D computer v
 - `vision_gaussian_blur(grid, sigma)` / `chitra_gaussian_blur` / `ચિત્ર_ગોસિયન_બ્લર`: 2D separable Gaussian smoothing convolution.
 - `vision_sobel_gradients(grid)` / `chitra_sobel_dhal` / `ચિત્ર_સોબેલ_ઢાળ`: Directional spatial gradients $G_x, G_y$, magnitude, and angle.
 - `vision_canny_edge(grid, low, high)` / `chitra_canny_kinari` / `ચિત્ર_કેની_કિનારી`: Canny edge detector featuring non-maximum suppression (NMS) and hysteresis thresholding.
-- `vision_hough_lines(edge_grid, thresh, min_len)` / `chitra_hough_rekha` / `ચિત્ર_હોફ_રેખા`: Hough transform parameter accumulator voting for straight line detection ($
-ho, 	heta$).
+- `vision_hough_lines(edge_grid, thresh, min_len)` / `chitra_hough_rekha` / `ચિત્ર_હોફ_રેખા`: Hough transform parameter accumulator voting for straight line detection ($\rho, \theta$).
 - `vision_harris_corners(grid, k, thresh)` / `chitra_harris_khuna` / `ચિત્ર_હેરીસ_ખૂણા`: Harris corner response $R = \det(M) - k \operatorname{Tr}(M)^2$ localized feature extractor.
 - `vision_fast_keypoints(grid, thresh)` / `chitra_fast_bindu` / `ચિત્ર_ફાસ્ટ_બિંદુ`: FAST corner keypoint detector over 16-pixel Bresenham circles.
 
@@ -536,7 +535,7 @@ ho, 	heta$).
 - `synth_wav_read(file)` / `dhwani_wav_vancho` / `ધ્વનિ_વેવ_વાંચો`: Canonical RIFF/WAVE parser and sample loader.
 
 #### 11.4 Pillar 4: Bhasha-Dhvani (ભાષા-ધ્વનિ) Speech Processing & MFCC
-- `speech_preemphasis(signal, alpha)` / `bhasha_purva_jorkari` / `ભાષા_પૂર્વ_જોરકારી`: High-frequency spectral tilt boost filter ($y[n] = x[n] - lpha x[n-1]$).
+- `speech_preemphasis(signal, alpha)` / `bhasha_purva_jorkari` / `ભાષા_પૂર્વ_જોરકારી`: High-frequency spectral tilt boost filter ($y[n] = x[n] - \alpha x[n-1]$).
 - `speech_hamming_window(signal, frame, hop)` / `bhasha_hamming_jharokho` / `ભાષા_હેમિંગ_ઝરૂખો`: Overlapping short-time signal framing with generalized Hamming windowing.
 - `speech_mel_filterbank(n_filt, fft_sz, sr)` / `bhasha_mel_filterbank` / `ભાષા_મેલ_ફિલ્ટરબેંક`: Triangular Mel scale filterbank bank generator.
 - `speech_mfcc_extract(signal, sr, n_ceps)` / `bhasha_mfcc_nikas` / `ભાષા_એમએફસીસી_નિકાસ``: 13-coefficient Mel-Frequency Cepstral Coefficients via DCT-II.

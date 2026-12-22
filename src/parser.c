@@ -164,6 +164,12 @@ static Value parse_function_call(Parser *parser, Token name, int execute)
         if (execute) {
             int handled = 0;
             Value res;
+            res = parse_v530_vm_builtins(parser, name, arguments, argument_count, execute, &handled);
+            if (handled) { free(arguments); return res; }
+            res = parse_v530_ai_builtins(parser, name, arguments, argument_count, execute, &handled);
+            if (handled) { free(arguments); return res; }
+            res = parse_v530_aot_builtins(parser, name, arguments, argument_count, execute, &handled);
+            if (handled) { free(arguments); return res; }
             res = parse_v520_net_builtins(parser, name, arguments, argument_count, execute, &handled);
             if (handled) { free(arguments); return res; }
             res = parse_v520_underbash_builtins(parser, name, arguments, argument_count, execute, &handled);
@@ -3180,7 +3186,7 @@ static Value parse_function_call(Parser *parser, Token name, int execute)
                 if (argument_count != 0) {
                     report_error(parser, name.line, name.column, MESSAGE_WRONG_ARGUMENT_COUNT);
                 } else {
-                    char *ver = copy_string("5.2.0");
+                    char *ver = copy_string("5.3.0");
                     if (ver) {
                         result = make_owned_string_value(parser, name, ver, strlen(ver));
                     }
@@ -3242,8 +3248,8 @@ static Value parse_function_call(Parser *parser, Token name, int execute)
                     char *a = value_to_c_string(parser, arguments[0]);
                     char *b = value_to_c_string(parser, arguments[1]);
                     if (a && b) {
-                        char *res = path_join(a, strlen(a), b, strlen(b));
-                        if (res) result = make_owned_string_value(parser, name, res, strlen(res));
+                        char *pjoin_res = path_join(a, strlen(a), b, strlen(b));
+                        if (pjoin_res) result = make_owned_string_value(parser, name, pjoin_res, strlen(pjoin_res));
                     }
                     if (a) free(a);
                     if (b) free(b);
@@ -3386,8 +3392,8 @@ static Value parse_function_call(Parser *parser, Token name, int execute)
                     char pch = (p && p[0] != '\0') ? p[0] : ' ';
                     size_t out_len = 0;
                     if (s) {
-                        char *res = pad_string(s, strlen(s), (size_t)arguments[1].number, pch, 1, &out_len);
-                        if (res) result = make_owned_string_value(parser, name, res, out_len);
+                        char *lpad_res = pad_string(s, strlen(s), (size_t)arguments[1].number, pch, 1, &out_len);
+                        if (lpad_res) result = make_owned_string_value(parser, name, lpad_res, out_len);
                         free(s);
                     }
                     if (p) free(p);
@@ -3401,8 +3407,8 @@ static Value parse_function_call(Parser *parser, Token name, int execute)
                     char pch = (p && p[0] != '\0') ? p[0] : ' ';
                     size_t out_len = 0;
                     if (s) {
-                        char *res = pad_string(s, strlen(s), (size_t)arguments[1].number, pch, 0, &out_len);
-                        if (res) result = make_owned_string_value(parser, name, res, out_len);
+                        char *rpad_res = pad_string(s, strlen(s), (size_t)arguments[1].number, pch, 0, &out_len);
+                        if (rpad_res) result = make_owned_string_value(parser, name, rpad_res, out_len);
                         free(s);
                     }
                     if (p) free(p);

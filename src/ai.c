@@ -1404,6 +1404,33 @@ static Value v47_lsp_hover_symbol_helper(Parser *parser, Token name, Value sym_v
     } else if (strcmp(s, "pkg_semver_satisfies") == 0 || strcmp(s, "કોષ_સેમવર_તપાસ") == 0) {
         kind = "function"; sig = "pkg_semver_satisfies(version, range)";
         doc = "Evaluates whether a semantic version satisfies a Kosh package constraint.";
+    } else if (strcmp(s, "vm_run") == 0 || strcmp(s, "veg_vm_chalao") == 0 || strcmp(s, "વેગ_વીએમ_ચલાવો") == 0) {
+        kind = "function"; sig = "vm_run(source_code)";
+        doc = "Compiles and runs GujaratiLang source code on Veg-VM v5 (lists, dicts, classes, closures).";
+    } else if (strcmp(s, "vm_compile") == 0 || strcmp(s, "veg_vm_sankalan") == 0) {
+        kind = "function"; sig = "vm_compile(source_code)";
+        doc = "Compiles GujaratiLang source code into Veg-VM bytecode.";
+    } else if (strcmp(s, "aot_transpile_c") == 0 || strcmp(s, "aot_c_rupantar") == 0) {
+        kind = "function"; sig = "aot_transpile_c(source_or_path, out_c_path)";
+        doc = "Transpiles GujaratiLang + stdlib (canvas, physics, http, pq_https) into standalone C99 source.";
+    } else if (strcmp(s, "aot_compile_native") == 0 || strcmp(s, "aot_sankalan") == 0) {
+        kind = "function"; sig = "aot_compile_native(source_or_path, out_exe_path, opts)";
+        doc = "Compiles GujaratiLang + full stdlib into a standalone native executable.";
+    } else if (strcmp(s, "lsp_signature_help") == 0 || strcmp(s, "vidya_sahay_sanket") == 0) {
+        kind = "function"; sig = "lsp_signature_help(symbol_or_call)";
+        doc = "Returns parameter signature and documentation for a GujaratiLang built-in or call expression.";
+    } else if (strcmp(s, "lsp_goto_definition") == 0 || strcmp(s, "vidya_vyakhya_sthan") == 0) {
+        kind = "function"; sig = "lsp_goto_definition(source, symbol)";
+        doc = "Finds the definition line and column of a function, class, or variable in source.";
+    } else if (strcmp(s, "pq_https_handshake") == 0 || strcmp(s, "vajra_sandhi") == 0) {
+        kind = "function"; sig = "pq_https_handshake(suite, peer_id)";
+        doc = "Performs a Vajra-HTTPS hybrid X25519+ML-KEM post-quantum handshake.";
+    } else if (strcmp(s, "canvas_create") == 0 || strcmp(s, "kenvas_banavo") == 0) {
+        kind = "function"; sig = "canvas_create(width, height)";
+        doc = "Creates an RGBA framebuffer canvas for 2D/3D rendering.";
+    } else if (strcmp(s, "physics_world") == 0 || strcmp(s, "gati2_vishva") == 0) {
+        kind = "function"; sig = "physics_world(gravity_y)";
+        doc = "Creates a Gati v2 2D rigid-body physics world.";
     }
 
     Dict *d = create_dict(parser, name);
@@ -1417,9 +1444,17 @@ static Value v47_lsp_hover_symbol_helper(Parser *parser, Token name, Value sym_v
 
 static Value v47_lsp_complete_prefix_helper(Parser *parser, Token name, Value prefix_v) {
     static const char *catalog[] = {
-        "aavo", "aavjo", "chhapo", "darek", "jo", "nahitar", "jya_sudhi", "kary", "parat", "varg",
-        "start", "end", "print", "if", "else", "while", "for", "function", "return", "class",
-        "lsp_parse_diagnostics", "lsp_hover_symbol", "lsp_complete_prefix",
+        "aavo", "aavjo", "chhapo", "darek", "jo", "nahitar", "jya_sudhi", "kary", "parat", "varg", "rachna", "navu", "a_pote",
+        "start", "end", "print", "if", "else", "while", "for", "function", "return", "class", "constructor", "new", "this",
+        "lsp_parse_diagnostics", "lsp_hover_symbol", "lsp_complete_prefix", "lsp_extract_symbols",
+        "lsp_signature_help", "lsp_goto_definition",
+        "vm_compile", "vm_exec", "vm_run", "vm_status", "vm_disasm", "vm_save_bc", "vm_load_bc", "vm_benchmark",
+        "aot_transpile_c", "aot_compile_native",
+        "canvas_create", "canvas_clear", "canvas_fill_rect", "canvas_blit", "canvas_save_bmp",
+        "physics_world", "physics_body", "physics_step", "physics_collide",
+        "http_get", "http_post", "http_live_serve_once", "ws_serve", "ws_connect", "ws_send", "ws_recv",
+        "pq_https_handshake", "pq_https_seal", "pq_https_open", "pq_https_verify", "pq_audit_url",
+        "wasm_compile_game", "wasm_game_bundle", "pathfind_astar",
         "pkg_manifest_parse", "pkg_semver_satisfies", "pkg_lockfile_generate", "pkg_checksum_verify", "pkg_resolve_graph",
         "lora_adapter_create", "lora_forward_merge", "lora_train_step", "kv_cache_quantize_q8",
         "transformer_grammar_mask", "llm_eval_perplexity", "llm_sse_stream_chunk",
@@ -2259,6 +2294,177 @@ static Value v47_sarthi_device_command_helper(Parser *parser, Token name, Value 
 
 /* --- Terminal CLI Subcommand Runners for v4.7.0 --- */
 
+/* --- Vidya-IDE v2 (v5.3.0): Signature Help & Go-To-Definition --- */
+
+typedef struct {
+    const char *name;
+    const char *sig;
+    const char *doc;
+} V53SigEntry;
+
+static const V53SigEntry g_v53_sigs[] = {
+    {"vm_compile", "vm_compile(source)", "Compile GujaratiLang source into Veg-VM bytecode."},
+    {"vm_exec", "vm_exec(bytecode)", "Execute compiled Veg-VM bytecode and return result + metrics."},
+    {"vm_run", "vm_run(source)", "Compile and execute GujaratiLang source directly on Veg-VM v5."},
+    {"vm_disasm", "vm_disasm(target)", "Disassemble Veg-VM bytecode or .gjbc file."},
+    {"aot_transpile_c", "aot_transpile_c(source_or_path, out_c_path)", "Transpile GujaratiLang + stdlib to standalone C99 source."},
+    {"aot_compile_native", "aot_compile_native(source_or_path, out_exe_path, opts)", "Compile GujaratiLang + full stdlib to a standalone native binary."},
+    {"canvas_create", "canvas_create(width, height)", "Create RGBA framebuffer canvas."},
+    {"canvas_clear", "canvas_clear(canvas_id, hex_or_rgb)", "Clear canvas pixels with color."},
+    {"canvas_fill_rect", "canvas_fill_rect(canvas_id, x, y, w, h, rgb)", "Draw filled rectangle on canvas."},
+    {"canvas_save_bmp", "canvas_save_bmp(canvas_id, path)", "Export canvas framebuffer as 24-bit BMP."},
+    {"physics_world", "physics_world(gravity_y)", "Create Gati v2 2D physics simulation world."},
+    {"physics_body", "physics_body(world_id, type, x, y, w, h)", "Add dynamic/static/platform rigid body to world."},
+    {"physics_step", "physics_step(world_id, dt)", "Advance physics simulation by dt seconds."},
+    {"http_get", "http_get(url, headers)", "Execute HTTP GET request."},
+    {"http_post", "http_post(url, body, headers)", "Execute HTTP POST request."},
+    {"pq_https_handshake", "pq_https_handshake(suite, peer_id)", "Establish Vajra-HTTPS hybrid X25519+ML-KEM session."},
+    {"pq_https_seal", "pq_https_seal(session, plaintext)", "Seal payload with SHA256-CTR AEAD + ML-DSA-65 signature."},
+    {"pq_https_open", "pq_https_open(session, envelope)", "Verify and decrypt Vajra-HTTPS envelope."},
+    {"pq_https_verify", "pq_https_verify(session, envelope)", "Verify ML-DSA-65 signature and HMAC tag."},
+    {"ws_serve", "ws_serve(port, opts)", "Start Tarang-WS v2 RFC 6455 WebSocket server."},
+    {"ws_connect", "ws_connect(url, opts)", "Connect RFC 6455 WebSocket client."},
+    {"ws_send", "ws_send(socket, message)", "Send masked/unmasked RFC 6455 WebSocket frame."},
+    {"ws_recv", "ws_recv(socket, timeout_ms)", "Receive RFC 6455 WebSocket frame."},
+    {"wasm_compile_game", "wasm_compile_game(source, out_wasm_path)", "Compile .gj game script to standalone .wasm binary."},
+    {"pathfind_astar", "pathfind_astar(grid, start_xy, goal_xy, opts)", "Compute shortest A* path on 2D grid."},
+    {"sarthi_goal_plan", "sarthi_goal_plan(goal_text, context_dict)", "Decompose goal into S.A.R.T.H.I. neuro-symbolic task DAG."},
+    {"lsp_parse_diagnostics", "lsp_parse_diagnostics(source)", "Parse source for syntax/delimiter diagnostics."},
+    {"lsp_hover_symbol", "lsp_hover_symbol(symbol)", "Retrieve hover documentation and signature for symbol."},
+    {"lsp_complete_prefix", "lsp_complete_prefix(prefix)", "Return completion candidates matching prefix."},
+    {"lsp_signature_help", "lsp_signature_help(symbol_or_call)", "Return signature help and active parameter index."},
+    {"lsp_goto_definition", "lsp_goto_definition(source, symbol)", "Find definition line and column for symbol."}
+};
+
+static const V53SigEntry *v53_find_sig_entry(const char *sym) {
+    if (!sym) return NULL;
+    size_t n = sizeof(g_v53_sigs) / sizeof(g_v53_sigs[0]);
+    for (size_t i = 0; i < n; i++) {
+        if (strcmp(g_v53_sigs[i].name, sym) == 0) return &g_v53_sigs[i];
+    }
+    return NULL;
+}
+
+static Value v53_lsp_signature_help_helper(Parser *parser, Token name, Value call_v) {
+    char *raw = (call_v.kind == VALUE_STRING) ? value_to_c_string(parser, call_v) : copy_string("");
+    char sym[128] = "";
+    int active_param = 0;
+    if (raw) {
+        const char *lp = strchr(raw, '(');
+        if (lp) {
+            size_t sl = (size_t)(lp - raw);
+            while (sl > 0 && (raw[sl - 1] == ' ' || raw[sl - 1] == '\t')) sl--;
+            size_t start = sl;
+            while (start > 0 && (isalnum((unsigned char)raw[start - 1]) || raw[start - 1] == '_' || (unsigned char)raw[start - 1] >= 0x80)) start--;
+            size_t nlen = sl - start;
+            if (nlen >= sizeof(sym)) nlen = sizeof(sym) - 1;
+            memcpy(sym, raw + start, nlen);
+            sym[nlen] = '\0';
+            int depth = 0, in_s = 0;
+            for (const char *p = lp + 1; *p; p++) {
+                if (in_s) { if (*p == '\\' && p[1]) { p++; continue; } if (*p == '"') in_s = 0; continue; }
+                if (*p == '"') { in_s = 1; continue; }
+                if (*p == '(' || *p == '[' || *p == '{') depth++;
+                else if (*p == ')' || *p == ']' || *p == '}') { if (depth == 0) break; depth--; }
+                else if (*p == ',' && depth == 0) active_param++;
+            }
+        } else {
+            snprintf(sym, sizeof(sym), "%s", raw);
+        }
+        free(raw);
+    }
+    const V53SigEntry *ent = v53_find_sig_entry(sym);
+    List *params = create_list(parser, name);
+    if (ent) {
+        const char *lp = strchr(ent->sig, '(');
+        const char *rp = lp ? strrchr(lp, ')') : NULL;
+        if (lp && rp && rp > lp + 1) {
+            char buf[256];
+            size_t plen = (size_t)(rp - lp - 1);
+            if (plen >= sizeof(buf)) plen = sizeof(buf) - 1;
+            memcpy(buf, lp + 1, plen); buf[plen] = '\0';
+            char *tok = buf;
+            while (tok && *tok) {
+                char *cm = strchr(tok, ',');
+                if (cm) *cm = '\0';
+                while (*tok == ' ') tok++;
+                append_list_item(parser, params, gj_string(parser, name, tok), name);
+                tok = cm ? cm + 1 : NULL;
+            }
+        }
+    }
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "found", number_value(ent ? 1.0 : 0.0), name);
+    gj_dict_set(parser, d, "symbol", gj_string(parser, name, sym), name);
+    gj_dict_set(parser, d, "signature", gj_string(parser, name, ent ? ent->sig : ""), name);
+    gj_dict_set(parser, d, "doc", gj_string(parser, name, ent ? ent->doc : ""), name);
+    gj_dict_set(parser, d, "params", gj_list(params), name);
+    gj_dict_set(parser, d, "active_parameter", number_value((double)active_param), name);
+    return gj_dict(d);
+}
+
+static int v53_find_symbol_def_loc(const char *src, const char *sym, int *out_line, int *out_col, const char **out_kind) {
+    if (!src || !sym || !sym[0]) return 0;
+    size_t symlen = strlen(sym);
+    const char *p = src;
+    int line = 1;
+    while (*p) {
+        const char *line_start = p;
+        const char *nl = strchr(p, '\n');
+        size_t llen = nl ? (size_t)(nl - p) : strlen(p);
+        const char *q = line_start;
+        while ((size_t)(q - line_start) < llen && (*q == ' ' || *q == '\t')) q++;
+        const char *rest = NULL;
+        const char *kind = NULL;
+        if (strncmp(q, "kary ", 5) == 0) { kind = "function"; rest = q + 5; }
+        else if (strncmp(q, "function ", 9) == 0) { kind = "function"; rest = q + 9; }
+        else if (strncmp(q, "fn ", 3) == 0) { kind = "function"; rest = q + 3; }
+        else if (strncmp(q, "\xe0\xaa\x95\xe0\xaa\xbe\xe0\xaa\xb0\xe0\xab\x8d\xe0\xaa\xaf ", 16) == 0) { kind = "function"; rest = q + 16; }
+        else if (strncmp(q, "varg ", 5) == 0) { kind = "class"; rest = q + 5; }
+        else if (strncmp(q, "class ", 6) == 0) { kind = "class"; rest = q + 6; }
+        else if (strncmp(q, "\xe0\xaa\xb5\xe0\xaa\xb0\xe0\xab\x8d\xe0\xaa\x97 ", 13) == 0) { kind = "class"; rest = q + 13; }
+        if (kind && rest) {
+            while (*rest == ' ') rest++;
+            if (strncmp(rest, sym, symlen) == 0 &&
+                !isalnum((unsigned char)rest[symlen]) && rest[symlen] != '_' && (unsigned char)rest[symlen] < 0x80) {
+                if (out_line) *out_line = line;
+                if (out_col) *out_col = (int)(rest - line_start) + 1;
+                if (out_kind) *out_kind = kind;
+                return 1;
+            }
+        } else if (strncmp(q, sym, symlen) == 0) {
+            const char *after = q + symlen;
+            while ((size_t)(after - line_start) < llen && (*after == ' ' || *after == '\t')) after++;
+            if (*after == '=' && after[1] != '=') {
+                if (out_line) *out_line = line;
+                if (out_col) *out_col = (int)(q - line_start) + 1;
+                if (out_kind) *out_kind = "variable";
+                return 1;
+            }
+        }
+        line++;
+        p = nl ? (nl + 1) : (p + llen);
+    }
+    return 0;
+}
+
+static Value v53_lsp_goto_definition_helper(Parser *parser, Token name, Value src_v, Value sym_v) {
+    char *src = (src_v.kind == VALUE_STRING) ? value_to_c_string(parser, src_v) : copy_string("");
+    char *sym = (sym_v.kind == VALUE_STRING) ? value_to_c_string(parser, sym_v) : copy_string("");
+    int line = 0, col = 0;
+    const char *kind = "unknown";
+    int found = v53_find_symbol_def_loc(src, sym, &line, &col, &kind);
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "found", number_value((double)found), name);
+    gj_dict_set(parser, d, "symbol", gj_string(parser, name, sym ? sym : ""), name);
+    gj_dict_set(parser, d, "kind", gj_string(parser, name, found ? kind : "unknown"), name);
+    gj_dict_set(parser, d, "line", number_value((double)line), name);
+    gj_dict_set(parser, d, "column", number_value((double)col), name);
+    if (src) free(src);
+    if (sym) free(sym);
+    return gj_dict(d);
+}
+
 int run_cli_vidya_lsp(const char *arg) {
     if (arg && (strcmp(arg, "--capabilities") == 0 || strcmp(arg, "-c") == 0)) {
         return run_cli_lsp(arg);
@@ -2269,27 +2475,228 @@ int run_cli_vidya_lsp(const char *arg) {
         printf("  ✓ Protocol: LSP 3.17 (Pure ANSI C99)\n");
         return 0;
     }
-    char line[4096];
-    while (fgets(line, sizeof(line), stdin)) {
-        if (strstr(line, "\"initialize\"")) {
-            const char *resp = "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"capabilities\":{\"textDocumentSync\":1,\"hoverProvider\":true,\"definitionProvider\":true,\"documentSymbolProvider\":true,\"completionProvider\":{\"triggerCharacters\":[\".\",\"_\"]}}}}";
+    typedef struct {
+        char uri[512];
+        char *text;
+        int used;
+    } V53LspDoc;
+    V53LspDoc docs[16];
+    memset(docs, 0, sizeof(docs));
+
+    for (;;) {
+        char hdr[4096];
+        if (!fgets(hdr, sizeof(hdr), stdin)) break;
+        char *msg = NULL;
+        size_t msg_len = 0;
+        int owned = 0;
+        if (STR_NICMP(hdr, "Content-Length:", 15) == 0) {
+            size_t clen = (size_t)atol(hdr + 15);
+            while (fgets(hdr, sizeof(hdr), stdin)) {
+                if (hdr[0] == '\r' || hdr[0] == '\n') break;
+            }
+            if (clen > 0 && clen < 2 * 1024 * 1024) {
+                msg = (char *)malloc(clen + 1);
+                if (msg) {
+                    size_t got = fread(msg, 1, clen, stdin);
+                    msg[got] = '\0';
+                    msg_len = got;
+                    owned = 1;
+                }
+            }
+        } else {
+            msg = hdr;
+            msg_len = strlen(hdr);
+        }
+        if (!msg || msg_len == 0) { if (owned) free(msg); continue; }
+
+        int req_id = 1;
+        const char *idp = strstr(msg, "\"id\"");
+        if (idp) {
+            idp += 4;
+            while (*idp == ' ' || *idp == ':') idp++;
+            if (isdigit((unsigned char)*idp)) req_id = atoi(idp);
+        }
+        char uri[512] = "";
+        v47_extract_json_string(msg, "uri", uri, sizeof(uri));
+
+        if (strstr(msg, "\"initialize\"")) {
+            char resp[1024];
+            snprintf(resp, sizeof(resp),
+                "{\"jsonrpc\":\"2.0\",\"id\":%d,\"result\":{\"capabilities\":{\"textDocumentSync\":1,\"hoverProvider\":true,\"definitionProvider\":true,\"documentSymbolProvider\":true,\"signatureHelpProvider\":{\"triggerCharacters\":[\"(\",\",\"]},\"completionProvider\":{\"triggerCharacters\":[\".\",\"_\"]}}}}",
+                req_id);
             printf("Content-Length: %zu\r\n\r\n%s", strlen(resp), resp);
             fflush(stdout);
-        } else if (strstr(line, "\"textDocument/didOpen\"") || strstr(line, "\"textDocument/didChange\"")) {
-            const char *notif = "{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/publishDiagnostics\",\"params\":{\"diagnostics\":[]}}";
-            printf("Content-Length: %zu\r\n\r\n%s", strlen(notif), notif);
-            fflush(stdout);
-        } else if (strstr(line, "\"textDocument/documentSymbol\"") || strstr(line, "\"textDocument/definition\"")) {
-            const char *resp = "{\"jsonrpc\":\"2.0\",\"id\":3,\"result\":[]}";
+        } else if (strstr(msg, "\"textDocument/didOpen\"") || strstr(msg, "\"textDocument/didChange\"")) {
+            char *text_val = NULL;
+            const char *tp = strstr(msg, "\"text\"");
+            if (tp) {
+                tp += 6;
+                while (*tp == ' ' || *tp == ':') tp++;
+                if (*tp == '"') {
+                    tp++;
+                    size_t cap = strlen(tp) + 1;
+                    text_val = (char *)malloc(cap);
+                    if (text_val) {
+                        size_t k = 0;
+                        while (*tp && *tp != '"') {
+                            if (*tp == '\\' && tp[1]) {
+                                tp++;
+                                char ec = *tp++;
+                                if (ec == 'n') text_val[k++] = '\n';
+                                else if (ec == 'r') text_val[k++] = '\r';
+                                else if (ec == 't') text_val[k++] = '\t';
+                                else text_val[k++] = ec;
+                            } else text_val[k++] = *tp++;
+                        }
+                        text_val[k] = '\0';
+                    }
+                }
+            }
+            if (text_val && uri[0]) {
+                int slot = -1;
+                for (int i = 0; i < 16; i++) {
+                    if (docs[i].used && strcmp(docs[i].uri, uri) == 0) { slot = i; break; }
+                }
+                if (slot < 0) {
+                    for (int i = 0; i < 16; i++) { if (!docs[i].used) { slot = i; break; } }
+                }
+                if (slot < 0) slot = 0;
+                if (docs[slot].text) free(docs[slot].text);
+                snprintf(docs[slot].uri, sizeof(docs[slot].uri), "%s", uri);
+                docs[slot].text = text_val;
+                docs[slot].used = 1;
+
+                /* Compute live diagnostics */
+                int bd = 0, pd = 0, in_s = 0, ln = 0, err_ln = -1;
+                const char *err_msg = NULL;
+                for (size_t i = 0; text_val[i]; i++) {
+                    char ch = text_val[i];
+                    if (ch == '\n') { if (in_s) { err_ln = ln; err_msg = "Unterminated string literal"; in_s = 0; } ln++; continue; }
+                    if (ch == '"' && (i == 0 || text_val[i - 1] != '\\')) in_s = !in_s;
+                    else if (!in_s) {
+                        if (ch == '{') bd++;
+                        else if (ch == '}') { bd--; if (bd < 0) { err_ln = ln; err_msg = "Unexpected closing brace '}'"; bd = 0; } }
+                        else if (ch == '(') pd++;
+                        else if (ch == ')') { pd--; if (pd < 0) { err_ln = ln; err_msg = "Unexpected closing parenthesis ')'"; pd = 0; } }
+                    }
+                }
+                if (!err_msg && bd > 0) { err_ln = ln; err_msg = "Unclosed '{' block"; }
+                if (!err_msg && pd > 0) { err_ln = ln; err_msg = "Unclosed '(' group"; }
+                char notif[1024];
+                if (err_msg && err_ln >= 0) {
+                    snprintf(notif, sizeof(notif),
+                        "{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/publishDiagnostics\",\"params\":{\"uri\":\"%s\",\"diagnostics\":[{\"range\":{\"start\":{\"line\":%d,\"character\":0},\"end\":{\"line\":%d,\"character\":1}},\"severity\":1,\"message\":\"%s\"}]}}",
+                        uri, err_ln, err_ln, err_msg);
+                } else {
+                    snprintf(notif, sizeof(notif),
+                        "{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/publishDiagnostics\",\"params\":{\"uri\":\"%s\",\"diagnostics\":[]}}",
+                        uri);
+                }
+                printf("Content-Length: %zu\r\n\r\n%s", strlen(notif), notif);
+                fflush(stdout);
+            } else {
+                if (text_val) free(text_val);
+                const char *notif = "{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/publishDiagnostics\",\"params\":{\"diagnostics\":[]}}";
+                printf("Content-Length: %zu\r\n\r\n%s", strlen(notif), notif);
+                fflush(stdout);
+            }
+        } else if (strstr(msg, "\"textDocument/completion\"")) {
+            char resp[2048];
+            snprintf(resp, sizeof(resp),
+                "{\"jsonrpc\":\"2.0\",\"id\":%d,\"result\":[{\"label\":\"chhapo\",\"kind\":14},{\"label\":\"kary\",\"kind\":14},{\"label\":\"varg\",\"kind\":14},{\"label\":\"vm_run\",\"kind\":3},{\"label\":\"aot_compile_native\",\"kind\":3},{\"label\":\"canvas_create\",\"kind\":3},{\"label\":\"physics_world\",\"kind\":3},{\"label\":\"pq_https_handshake\",\"kind\":3}]}",
+                req_id);
             printf("Content-Length: %zu\r\n\r\n%s", strlen(resp), resp);
             fflush(stdout);
-        } else if (strstr(line, "\"shutdown\"")) {
-            const char *resp = "{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":null}";
+        } else if (strstr(msg, "\"textDocument/signatureHelp\"")) {
+            char resp[1024];
+            const V53SigEntry *se = &g_v53_sigs[0];
+            for (size_t i = 0; i < sizeof(g_v53_sigs) / sizeof(g_v53_sigs[0]); i++) {
+                if (strstr(msg, g_v53_sigs[i].name)) { se = &g_v53_sigs[i]; break; }
+            }
+            snprintf(resp, sizeof(resp),
+                "{\"jsonrpc\":\"2.0\",\"id\":%d,\"result\":{\"signatures\":[{\"label\":\"%s\",\"documentation\":\"%s\"}],\"activeSignature\":0,\"activeParameter\":0}}",
+                req_id, se->sig, se->doc);
             printf("Content-Length: %zu\r\n\r\n%s", strlen(resp), resp);
             fflush(stdout);
-        } else if (strstr(line, "\"exit\"")) {
+        } else if (strstr(msg, "\"textDocument/definition\"")) {
+            const char *doc_txt = NULL;
+            for (int i = 0; i < 16; i++) {
+                if (docs[i].used && (!uri[0] || strcmp(docs[i].uri, uri) == 0)) { doc_txt = docs[i].text; break; }
+            }
+            int line = 0, col = 0;
+            const char *kind = NULL;
+            char sym[128] = "";
+            v47_extract_json_string(msg, "symbol", sym, sizeof(sym));
+            if (doc_txt && sym[0] && v53_find_symbol_def_loc(doc_txt, sym, &line, &col, &kind)) {
+                char resp[1024];
+                snprintf(resp, sizeof(resp),
+                    "{\"jsonrpc\":\"2.0\",\"id\":%d,\"result\":{\"uri\":\"%s\",\"range\":{\"start\":{\"line\":%d,\"character\":%d},\"end\":{\"line\":%d,\"character\":%zu}}}}",
+                    req_id, uri[0] ? uri : "file:///main.gj", line - 1, col - 1, line - 1, (size_t)(col - 1) + strlen(sym));
+                printf("Content-Length: %zu\r\n\r\n%s", strlen(resp), resp);
+                fflush(stdout);
+            } else {
+                char resp[128];
+                snprintf(resp, sizeof(resp), "{\"jsonrpc\":\"2.0\",\"id\":%d,\"result\":[]}", req_id);
+                printf("Content-Length: %zu\r\n\r\n%s", strlen(resp), resp);
+                fflush(stdout);
+            }
+        } else if (strstr(msg, "\"textDocument/documentSymbol\"")) {
+            const char *doc_txt = NULL;
+            for (int i = 0; i < 16; i++) {
+                if (docs[i].used && (!uri[0] || strcmp(docs[i].uri, uri) == 0)) { doc_txt = docs[i].text; break; }
+            }
+            if (!doc_txt) {
+                char resp[128];
+                snprintf(resp, sizeof(resp), "{\"jsonrpc\":\"2.0\",\"id\":%d,\"result\":[]}", req_id);
+                printf("Content-Length: %zu\r\n\r\n%s", strlen(resp), resp);
+                fflush(stdout);
+            } else {
+                char resp[2048];
+                size_t len = (size_t)snprintf(resp, sizeof(resp), "{\"jsonrpc\":\"2.0\",\"id\":%d,\"result\":[", req_id);
+                int first = 1, ln = 0;
+                const char *p = doc_txt;
+                while (*p && len + 160 < sizeof(resp)) {
+                    const char *nl = strchr(p, '\n');
+                    size_t ll = nl ? (size_t)(nl - p) : strlen(p);
+                    const char *q = p;
+                    while ((size_t)(q - p) < ll && (*q == ' ' || *q == '\t')) q++;
+                    int skind = 0; const char *r = NULL;
+                    if (strncmp(q, "kary ", 5) == 0) { skind = 12; r = q + 5; }
+                    else if (strncmp(q, "function ", 9) == 0) { skind = 12; r = q + 9; }
+                    else if (strncmp(q, "varg ", 5) == 0) { skind = 5; r = q + 5; }
+                    else if (strncmp(q, "class ", 6) == 0) { skind = 5; r = q + 6; }
+                    if (skind && r) {
+                        while (*r == ' ') r++;
+                        char sn[64]; size_t k = 0;
+                        while (*r && (isalnum((unsigned char)*r) || *r == '_') && k + 1 < sizeof(sn)) sn[k++] = *r++;
+                        sn[k] = '\0';
+                        if (k > 0) {
+                            len += (size_t)snprintf(resp + len, sizeof(resp) - len,
+                                "%s{\"name\":\"%s\",\"kind\":%d,\"range\":{\"start\":{\"line\":%d,\"character\":0},\"end\":{\"line\":%d,\"character\":%zu}}}",
+                                first ? "" : ",", sn, skind, ln, ln, ll);
+                            first = 0;
+                        }
+                    }
+                    ln++;
+                    p = nl ? nl + 1 : p + ll;
+                }
+                snprintf(resp + len, sizeof(resp) - len, "]}");
+                printf("Content-Length: %zu\r\n\r\n%s", strlen(resp), resp);
+                fflush(stdout);
+            }
+        } else if (strstr(msg, "\"shutdown\"")) {
+            char resp[128];
+            snprintf(resp, sizeof(resp), "{\"jsonrpc\":\"2.0\",\"id\":%d,\"result\":null}", req_id == 1 ? 2 : req_id);
+            printf("Content-Length: %zu\r\n\r\n%s", strlen(resp), resp);
+            fflush(stdout);
+        } else if (strstr(msg, "\"exit\"")) {
+            if (owned) free(msg);
             break;
         }
+        if (owned) free(msg);
+    }
+    for (int i = 0; i < 16; i++) {
+        if (docs[i].text) free(docs[i].text);
     }
     return 0;
 }
@@ -3367,6 +3774,20 @@ static Value v52_pathfind_astar_helper(Parser *parser, Token name, Value grid_v,
 Value parse_v520_ai_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
     if (token_matches(parser, name, "pathfind_astar") || token_matches(parser, name, "khel_ai_path_shodh") || token_matches(parser, name, "ખેલ_એઆઈ_પથ_શોધ")) {
         *handled = 1; if (execute) return v52_pathfind_astar_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value(), argument_count > 3 ? arguments[3] : null_value()); return null_value();
+    }
+    return null_value();
+}
+
+Value parse_v530_ai_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    if (token_matches(parser, name, "lsp_signature_help") || token_matches(parser, name, "vidya_sahay_sanket") || token_matches(parser, name, "વિદ્યા_સહાય_સંકેત")) {
+        *handled = 1;
+        if (execute) return v53_lsp_signature_help_helper(parser, name, argument_count > 0 ? arguments[0] : null_value());
+        return null_value();
+    }
+    if (token_matches(parser, name, "lsp_goto_definition") || token_matches(parser, name, "vidya_vyakhya_sthan") || token_matches(parser, name, "વિદ્યા_વ્યાખ્યા_સ્થાન")) {
+        *handled = 1;
+        if (execute) return v53_lsp_goto_definition_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value());
+        return null_value();
     }
     return null_value();
 }

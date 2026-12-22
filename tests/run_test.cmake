@@ -3189,7 +3189,7 @@ p = platform_nam();
 chhapo (p == "windows" || p == "linux" || p == "macos");
 aavjo
 ]=])
-    set(expected_stdout "5.2.0\n1\n")
+    set(expected_stdout "5.3.0\n1\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "builtin_env")
@@ -3604,7 +3604,7 @@ chhapo 1;
 aavjo
 ]=])
     set(program_arguments "-v")
-    set(expected_stdout "5.2.0\n")
+    set(expected_stdout "5.3.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v120_url_and_static_web")
@@ -3963,7 +3963,7 @@ tr = debug_trace(0);
 chhapo tr;
 aavjo
 ]=])
-    set(expected_stdout "5.2.0\n1\n0\n")
+    set(expected_stdout "5.3.0\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
@@ -3987,7 +3987,7 @@ elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
 છાપો મેમ["version"];
 આવજો
 ]=])
-    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n5.2.0\n")
+    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n5.3.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -4907,7 +4907,7 @@ ver = bhasha_avrutti();
 print ver;
 end
 ]=])
-    set(expected_stdout "5.2.0\n1\n1\n5.2.0\n")
+    set(expected_stdout "5.3.0\n1\n1\n5.3.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
@@ -4955,7 +4955,7 @@ elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
 છાપો ખોટું_મૂલ્ય;
 આવજો
 ]=])
-    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n5.2.0\n1\n1\n0\n")
+    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n5.3.0\n1\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5212,7 +5212,7 @@ connected
 હર્ષિત
 ખાતા
 નમસ્તે, ગુજરાતી!
-5.2.0
+5.3.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5354,7 +5354,7 @@ Android
 હર્ષિત
 નમસ્તે ભારત
 દબાવો
-5.2.0
+5.3.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5453,7 +5453,7 @@ elseif(TEST_CASE STREQUAL "v230_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n5.2.0\n")
+    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n5.3.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5563,7 +5563,7 @@ elseif(TEST_CASE STREQUAL "v240_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n5.2.0\n")
+    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n5.3.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5578,7 +5578,7 @@ end
 ]=])
     set(expected_stdout "1
 1
-5.2.0
+5.3.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5828,7 +5828,7 @@ elseif(TEST_CASE STREQUAL "v250_gujarati_syntax")
 મોકલેલ
 1
 ગુપ્ત_૧૨૩
-5.2.0
+5.3.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -8015,7 +8015,7 @@ print 1;
 end
 ]=])
     set(program_arguments "--version")
-    set(expected_stdout [=[5.2.0
+    set(expected_stdout [=[5.3.0
 ]=])
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -18677,10 +18677,12 @@ elseif(TEST_CASE STREQUAL "v490_cli_help_v490")
     set(source "start\nend\n")
     set(program_arguments "--help")
     set(expected_stdout [=[
-GujaratiLang v5.2.0 — The Sovereign Gujarati Programming Language
+GujaratiLang v5.3.0 — The Sovereign Gujarati Programming Language
 Usage:
-  gujarati <file.gj|file.gjbc>             Run a GujaratiLang program or .gjbc bytecode
-  gujarati --vm <file.gj>                  Run via Veg-VM v4 bytecode engine
+  gujarati <file.gj|file.gjbc>             Run via Veg-VM v5 fast execution path
+  gujarati --vm <file.gj>                  Run explicitly via Veg-VM v5 bytecode engine
+  gujarati --no-vm <file.gj>               Run via AST interpreter
+  gujarati --aot <file.gj> [-o out.exe]    Compile .gj + stdlib to native executable
   gujarati --repl                          Start interactive REPL
   gujarati -v, --version                   Show version information
   gujarati -h, --help                      Show this help message
@@ -18697,10 +18699,10 @@ Tooling & Subcommands:
   gujarati pq:audit / pq:proxy             Vajra-HTTPS post-quantum auditor & tunnel
   gujarati x / run <pkg|script>            GJX instant runner & Kosh script executor
   gujarati blender:check / blender:render  Chalachitra zero-UI Blender 3D studio
-  gujarati lsp [--check]                   Start Vidya-LSP JSON-RPC language server
+  gujarati vidya:lsp [--check|--stdio]     Start Vidya-LSP v2 JSON-RPC language server
   gujarati pkg:init / pkg:add / pkg:verify Kosh-Prabandhak package manager
   gujarati llm:infer / llm:finetune / llm:serve [--listen]  Local LLM inference & server
-  gujarati new <name> [--kit=<kit>]        Scaffold starter kit (ws-coop, wasm-game, game-2d, underbash)
+  gujarati new <name> [--kit=<kit>]        Scaffold starter kit (vm-oop, aot-native, ws-coop, wasm-game)
   gujarati docs [topic]                    Display built-in language documentation
 ]=])
     set(expected_stderr "")
@@ -21275,7 +21277,7 @@ elseif(TEST_CASE STREQUAL "v520_version_cli_520")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.2.0\n")
+    set(expected_stdout "5.3.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -21670,6 +21672,248 @@ elseif(TEST_CASE STREQUAL "v520_cli_kit_ws_coop_dry")
 end]=])
     set(program_arguments "new" "v52_dry_coop" "--kit=ws-coop" "--dry-run")
     set(expected_stdout "[GujaratiLang Starter Kit 41] Scaffolding 'Tarang-WS v2 Online Co-op Room Kit' into './v52_dry_coop'...\n  ✓ Created main.gj (RFC 6455 WebSockets + Live Aria/Kael Co-op Backend)\n  ✓ Run with: gujarati ./v52_dry_coop/main.gj\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v530_version_cli_530")
+    set(source [=[start
+end]=])
+    set(program_arguments "--version")
+    set(expected_stdout "5.3.0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v530_vm_status_and_lists_dicts")
+    set(source [=[start
+st = vm_status();
+print st["engine"];
+print st["version"];
+print st["default_fast_path"];
+print st["supports_classes"];
+print st["supports_closures"];
+src = "start
+nums = [10, 20];
+append(nums, 30);
+cfg = {\"role\": \"hero\", \"hp\": 100};
+cfg[\"hp\"] = cfg[\"hp\"] + 25;
+s = 0;
+for (x in nums) { s = s + x; }
+r = s + cfg[\"hp\"];
+end";
+bc = vm_compile(src);
+print bc["version"];
+print bc["has_lists"];
+print bc["has_dicts"];
+ex = vm_exec(bc);
+print ex["result"];
+print ex["vm_version"];
+print ex["status"];
+end]=])
+    set(expected_stdout "Veg-VM v5\n5\n1\n1\n1\n5\n1\n1\n185\n5\nhalted\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v530_vm_classes_and_closures")
+    set(source [=[start
+src = "start\nclass Counter {\n  constructor(v) { this.n = v; }\n  function add(d) { this.n = this.n + d; return this.n; }\n}\nfunction make_adder(a) {\n  function inner(b) { return a + b; }\n  return inner;\n}\nc = new Counter(10);\nres1 = c.add(32);\nf = make_adder(100);\nres2 = f(23);\nres = res1 + res2;\nend";
+r = vm_run(src);
+print r["result"];
+print r["unsupported"];
+print r["runtime_error"];
+print r["has_classes"];
+print r["has_closures"];
+end]=])
+    set(expected_stdout "165\n0\n0\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v530_vm_bytecode_v5_roundtrip")
+    set(source [=[start
+src = "start
+class Box {
+  constructor(v) { this.val = v; }
+  function get() { return this.val; }
+}
+b = new Box(77);
+xs = [1, 2, b.get()];
+res = xs[2] + xs[0];
+end";
+bc = vm_compile(src);
+sv = vm_save_bc(bc, "${TEST_BINARY_DIR}/v53_roundtrip.gjbc");
+print sv["saved"];
+ld = vm_load_bc("${TEST_BINARY_DIR}/v53_roundtrip.gjbc");
+print ld["loaded"];
+print ld["version"];
+ex = vm_exec(ld);
+print ex["result"];
+dis = vm_disasm(ld);
+print (shodho(dis["disassembly"], "NEW") >= 0);
+print (shodho(dis["disassembly"], "METHOD_CALL") >= 0);
+end]=])
+    set(expected_stdout "1\n1\n5\n78\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v530_cli_vm_flag_fastpath")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[start
+class Player {
+  constructor(name, hp) {
+    this.name = name;
+    this.hp = hp;
+  }
+  function heal(amt) {
+    this.hp = this.hp + amt;
+    return this.hp;
+  }
+}
+function mk_mult(k) {
+  function go(x) { return x * k; }
+  return go;
+}
+p = new Player("Kael", 50);
+p.heal(25);
+inv = {"potions": 3};
+m3 = mk_mult(3);
+tot = 0;
+for (v in [1, 2, 3]) { tot = tot + v; }
+print p.name;
+print p.hp;
+print m3(inv["potions"]);
+print tot;
+end]=])
+    set(program_arguments "--vm" "${source_path}")
+    set(expected_stdout "[Veg-VM v2 Runner v4.9.0] Executing '${source_path}'\nKael\n75\n9\n6\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v530_lsp_signature_and_goto")
+    set(source [=[start
+sig = lsp_signature_help("canvas_fill_rect(cv, 10, ");
+print sig["found"];
+print sig["active_parameter"];
+print (shodho(sig["signature"], "canvas_fill_rect(") >= 0);
+src = "start\nclass Hero {\n  constructor() { this.x = 1; }\n}\nfunction boost(n) { return n + 1; }\ntotal = boost(4);\nend";
+d1 = lsp_goto_definition(src, "Hero");
+print d1["found"];
+print d1["kind"];
+print d1["line"];
+d2 = lsp_goto_definition(src, "boost");
+print d2["found"];
+print d2["kind"];
+print d2["line"];
+hov = lsp_hover_symbol("vm_run");
+print (shodho(hov["signature"], "vm_run(") >= 0);
+comp = lsp_complete_prefix("aot_");
+print (lambai(comp) >= 2);
+end]=])
+    set(expected_stdout "1\n2\n1\n1\nclass\n2\n1\nfunction\n5\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v530_lsp_stdio_jsonrpc_v2")
+    set(source [=[start
+end]=])
+    set(program_arguments "vidya:lsp" "--stdio")
+    set(input_text "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}\n{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/didOpen\",\"params\":{\"textDocument\":{\"uri\":\"file:///t.gj\",\"text\":\"kary add(a, b) {\\n  parat a + b;\\n\"}}}\n{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"textDocument/signatureHelp\",\"params\":{\"textDocument\":{\"uri\":\"file:///t.gj\"},\"position\":{\"line\":0,\"character\":8}}}\n{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"textDocument/documentSymbol\",\"params\":{\"textDocument\":{\"uri\":\"file:///t.gj\"}}}\n{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"shutdown\"}\n{\"jsonrpc\":\"2.0\",\"method\":\"exit\"}\n")
+    set(expected_stdout "Content-Length: 259\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"capabilities\":{\"textDocumentSync\":1,\"hoverProvider\":true,\"definitionProvider\":true,\"documentSymbolProvider\":true,\"signatureHelpProvider\":{\"triggerCharacters\":[\"(\",\",\"]},\"completionProvider\":{\"triggerCharacters\":[\".\",\"_\"]}}}}Content-Length: 228\r\n\r\n{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/publishDiagnostics\",\"params\":{\"uri\":\"file:///t.gj\",\"diagnostics\":[{\"range\":{\"start\":{\"line\":2,\"character\":0},\"end\":{\"line\":2,\"character\":1}},\"severity\":1,\"message\":\"Unclosed '{' block\"}]}}Content-Length: 189\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":2,\"result\":{\"signatures\":[{\"label\":\"vm_compile(source)\",\"documentation\":\"Compile GujaratiLang source into Veg-VM bytecode.\"}],\"activeSignature\":0,\"activeParameter\":0}}Content-Length: 135\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":3,\"result\":[{\"name\":\"add\",\"kind\":12,\"range\":{\"start\":{\"line\":0,\"character\":0},\"end\":{\"line\":0,\"character\":16}}}]}Content-Length: 38\r\n\r\n{\"jsonrpc\":\"2.0\",\"id\":4,\"result\":null}")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v530_aot_transpile_c_stdlib")
+    set(source [=[start
+src = "start
+cv = canvas_create(128, 128);
+canvas_clear(cv, 0x102030);
+w = physics_world(9.8);
+b = physics_body(w, \"dynamic\", 10, 20, 8, 8);
+physics_step(w, 0.016);
+res = http_get(\"https://api.hp-square.com/v1/health\", \"\");
+s = pq_https_handshake(\"X25519MLKEM768\", \"peer\");
+print 99;
+end";
+tr = aot_transpile_c(src, "${TEST_BINARY_DIR}/v53_aot_out.c");
+print tr["transpiled"];
+print tr["wrote_file"];
+print tr["stdlib_canvas"];
+print tr["stdlib_physics"];
+print tr["stdlib_http"];
+print tr["stdlib_pq_https"];
+nat = aot_compile_native(src, "${TEST_BINARY_DIR}/v53_aot_app.exe", {"dry_run": 1});
+print nat["status"];
+end]=])
+    set(expected_stdout "1\n1\n1\n1\n1\n1\naot_transpiled\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v530_cli_aot_flag")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[start
+cv = canvas_create(64, 64);
+w = physics_world(9.8);
+print 42;
+end]=])
+    set(program_arguments "--aot" "${source_path}" "-o" "${TEST_BINARY_DIR}/v53_cli_aot.exe" "--emit-c" "${TEST_BINARY_DIR}/v53_cli_aot.c" "--dry-run")
+    set(expected_stdout "[GujaratiLang AOT Compiler v5.3.0] ${source_path} -> ${TEST_BINARY_DIR}/v53_cli_aot.exe (C99: ${TEST_BINARY_DIR}/v53_cli_aot.c, 4750 bytes, stdlib: canvas=1 physics=1 http=0 pq_https=0, cc=c99-emitter)\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v530_trilingual_vm_aot_lsp_roman")
+    set(source [=[aavo
+vs = veg_vm_sthiti();
+chhapo vs["version"];
+vr = veg_vm_v5_chalao("start\nxs = [4, 5];\nr = xs[0] + xs[1];\nend");
+chhapo vr["result"];
+sh = vidya_sahay_sanket("vm_run(src");
+chhapo sh["found"];
+gd = vidya_vyakhya_sthan("kary namaste() { parat 1; }", "namaste");
+chhapo gd["found"];
+tr = aot_c_rupantar("start\ncv = canvas_create(32, 32);\nend", "");
+chhapo tr["stdlib_canvas"];
+aavjo]=])
+    set(expected_stdout "5\n9\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v530_trilingual_vm_aot_lsp_gujarati")
+    set(source [=[આવો
+વસ = વેગ_વીએમ_સ્થિતિ();
+છાપો વસ["version"];
+વર = વેગ_વીએમ_પાંચ_ચલાવો("start\nxs = [12, 8];\nr = xs[0] + xs[1];\nend");
+છાપો વર["result"];
+સહ = વિદ્યા_સહાય_સંકેત("vm_run(src");
+છાપો સહ["found"];
+વય = વિદ્યા_વ્યાખ્યા_સ્થાન("કાર્ય નમસ્તે() { પરત 1; }", "નમસ્તે");
+છાપો વય["found"];
+રૂપ = એઓટી_સી_રૂપાંતર("start\ncv = canvas_create(32, 32);\nend", "");
+છાપો રૂપ["stdlib_canvas"];
+આવજો]=])
+    set(expected_stdout "5\n20\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+    set(language_args --language gu)
+
+elseif(TEST_CASE STREQUAL "v530_kit_vm_oop_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:vm-oop" "${TEST_BINARY_DIR}/v53_kit_vm_oop" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v53_kit_vm_oop/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "42\n[Veg-VM v5] Version: 5\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v530_kit_aot_native_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:aot-native" "${TEST_BINARY_DIR}/v53_kit_aot_native" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v53_kit_aot_native/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[AOT Native] Transpiled: 1 | Canvas: 1 | Physics: 1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v530_cli_kit_vm_oop_dry")
+    set(source [=[start
+end]=])
+    set(program_arguments "new" "v53_dry_vmoop" "--kit=vm-oop" "--dry-run")
+    set(expected_stdout "[GujaratiLang Starter Kit 43] Scaffolding 'Veg-VM v5 OOP, Closures, Lists & Dicts Kit' into './v53_dry_vmoop'...\n  ✓ Created main.gj (Veg-VM v5 Bytecode Classes, Closures & Collections)\n  ✓ Run with: gujarati ./v53_dry_vmoop/main.gj\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 

@@ -3294,6 +3294,18 @@ static int is_builtin_v39(Parser *parser, Token name)
 }
 
 
+/* === GujaratiLang v5.3.0: Veg-VM v5, Vidya-IDE v2 & AOT Native Stdlib === */
+static int is_builtin_v53(Parser *parser, Token name)
+{
+    if (token_matches(parser, name, "vm_run") || token_matches(parser, name, "veg_vm_v5_chalao") || token_matches(parser, name, "વેગ_વીએમ_પાંચ_ચલાવો")) return 1;
+    if (token_matches(parser, name, "vm_status") || token_matches(parser, name, "veg_vm_sthiti") || token_matches(parser, name, "વેગ_વીએમ_સ્થિતિ")) return 1;
+    if (token_matches(parser, name, "lsp_signature_help") || token_matches(parser, name, "vidya_sahay_sanket") || token_matches(parser, name, "વિદ્યા_સહાય_સંકેત")) return 1;
+    if (token_matches(parser, name, "lsp_goto_definition") || token_matches(parser, name, "vidya_vyakhya_sthan") || token_matches(parser, name, "વિદ્યા_વ્યાખ્યા_સ્થાન")) return 1;
+    if (token_matches(parser, name, "aot_transpile_c") || token_matches(parser, name, "aot_c_rupantar") || token_matches(parser, name, "એઓટી_સી_રૂપાંતર")) return 1;
+    if (token_matches(parser, name, "aot_compile_native") || token_matches(parser, name, "aot_sankalan") || token_matches(parser, name, "એઓટી_સંકલન")) return 1;
+    return 0;
+}
+
 /* === GujaratiLang v5.2.0: Tarang-WS v2, Underbash Co-op, Veg-WASM, Veg-VM v4 & Khel-AI === */
 static int is_builtin_v52(Parser *parser, Token name)
 {
@@ -4089,6 +4101,7 @@ static int is_builtin_v40(Parser *parser, Token name)
 
 int is_builtin_function_name(Parser *parser, Token name)
 {
+    if (is_builtin_v53(parser, name)) return 1;
     if (is_builtin_v52(parser, name)) return 1;
     if (is_builtin_v51(parser, name)) return 1;
     if (is_builtin_v50(parser, name)) return 1;

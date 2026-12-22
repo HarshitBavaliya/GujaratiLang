@@ -1,8 +1,8 @@
 {
   "name": "gujarati",
   "displayName": "GujaratiLang",
-  "description": "Syntax highlighting, autocomplete snippets, and language tooling for GujaratiLang source files (v5.2.0 Khel-Net, Veg-WASM & Modular C99 Core — Tarang-WS v2 RFC 6455 WebSockets, Underbash 3D Online Co-op & Persistent Backend, Veg-WASM .gj-to-.wasm Compiler, Veg-VM v4 Native Built-ins, X11/macOS Window & Audio Parity, Khel-AI A* Pathfinding).",
-  "version": "5.2.0",
+  "description": "Syntax highlighting, autocomplete, signature help, go-to-definition, and real-time diagnostics for GujaratiLang (v5.3.0 Veg-VM v5, Vidya-IDE v2 & Upgraded --aot Native Stdlib Compiler).",
+  "version": "5.3.0",
   "main": "./extension.js",
   "activationEvents": [
     "onLanguage:gujarati"

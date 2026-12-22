@@ -3290,5 +3290,27 @@
       "print(\"Path length: \" + lakhan(path[\"length\"]));"
     ],
     "description": "Compute shortest 2D grid path using Khel-AI pure C99 A* pathfinding."
+  },
+  "Veg-VM v5 OOP & Closures Runner (v5.3.0)": {
+    "prefix": [
+      "vm_run",
+      "veg_vm_v5"
+    ],
+    "body": [
+      "res = vm_run(\"start\\nclass Hero {\\n  constructor(n) { this.hp = n; }\\n  function heal(v) { this.hp = this.hp + v; return this.hp; }\\n}\\nh = new Hero(100);\\nprint h.heal(25);\\nend\");",
+      "print(\"VM Version: \" + lakhan(res[\"vm_version\"]));"
+    ],
+    "description": "Execute classes, closures, lists, and dicts directly on Veg-VM v5."
+  },
+  "Upgraded --aot Native Stdlib Transpiler (v5.3.0)": {
+    "prefix": [
+      "aot_compile_native",
+      "aot_transpile"
+    ],
+    "body": [
+      "res = aot_compile_native(\"${1:main.gj}\", \"${2:app.exe}\");",
+      "print(\"AOT Status: \" + res[\"status\"] + \" | C bytes: \" + lakhan(res[\"c_bytes\"]));"
+    ],
+    "description": "Transpile GujaratiLang + full stdlib (canvas, physics, http, pq_https) to native C99 executable."
   }
 }

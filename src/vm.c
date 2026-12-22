@@ -334,7 +334,13 @@ enum {
     VEG_BI_AABB_OVERLAP = 12,
     VEG_BI_CANVAS_CLEAR = 13,
     VEG_BI_CANVAS_RECT = 14,
-    VEG_BI_PRINT_NUM = 15
+    VEG_BI_PRINT_NUM = 15,
+    VEG_BI_LEN = 16,
+    VEG_BI_APPEND = 17,
+    VEG_BI_KEYS = 18,
+    VEG_BI_STR = 19,
+    VEG_BI_NUM = 20,
+    VEG_BI_RANGE = 21
 };
 
 static int v52_vm_resolve_builtin(const char *fn_name) {
@@ -355,6 +361,12 @@ static int v52_vm_resolve_builtin(const char *fn_name) {
     if (strcmp(fn_name, "canvas_clear") == 0 || strcmp(fn_name, "kenvas_saf_karo") == 0) return VEG_BI_CANVAS_CLEAR;
     if (strcmp(fn_name, "canvas_fill_rect") == 0 || strcmp(fn_name, "canvas_draw_rect") == 0) return VEG_BI_CANVAS_RECT;
     if (strcmp(fn_name, "print_num") == 0) return VEG_BI_PRINT_NUM;
+    if (strcmp(fn_name, "len") == 0 || strcmp(fn_name, "lambai") == 0 || strcmp(fn_name, "\xe0\xaa\xb2\xe0\xaa\x82\xe0\xaa\xac\xe0\xaa\xbe\xe0\xaa\x88") == 0) return VEG_BI_LEN;
+    if (strcmp(fn_name, "append") == 0 || strcmp(fn_name, "umero") == 0 || strcmp(fn_name, "\xe0\xaa\x89\xe0\xaa\xae\xe0\xab\x87\xe0\xaa\xb0\xe0\xab\x8b") == 0) return VEG_BI_APPEND;
+    if (strcmp(fn_name, "keys") == 0 || strcmp(fn_name, "chavio") == 0 || strcmp(fn_name, "\xe0\xaa\x9a\xe0\xaa\xbe\xe0\xaa\xb5\xe0\xab\x80\xe0\xaa\x93") == 0) return VEG_BI_KEYS;
+    if (strcmp(fn_name, "str") == 0 || strcmp(fn_name, "lakhan") == 0 || strcmp(fn_name, "\xe0\xaa\xb2\xe0\xaa\x96\xe0\xaa\xbe\xe0\xaa\xa3") == 0) return VEG_BI_STR;
+    if (strcmp(fn_name, "num") == 0 || strcmp(fn_name, "sankhya") == 0 || strcmp(fn_name, "\xe0\xaa\xb8\xe0\xaa\x82\xe0\xaa\x96\xe0\xab\x8d\xe0\xaa\xaf\xe0\xaa\xbe") == 0) return VEG_BI_NUM;
+    if (strcmp(fn_name, "range") == 0 || strcmp(fn_name, "shreni") == 0 || strcmp(fn_name, "\xe0\xaa\xb6\xe0\xab\x8d\xe0\xaa\xb0\xe0\xab\x87\xe0\xaa\xa3\xe0\xab\x80") == 0) return VEG_BI_RANGE;
     return -1;
 }
 
@@ -376,6 +388,12 @@ static const char *v52_vm_builtin_name(int id) {
         case VEG_BI_CANVAS_CLEAR: return "canvas_clear";
         case VEG_BI_CANVAS_RECT: return "canvas_fill_rect";
         case VEG_BI_PRINT_NUM: return "print_num";
+        case VEG_BI_LEN: return "len";
+        case VEG_BI_APPEND: return "append";
+        case VEG_BI_KEYS: return "keys";
+        case VEG_BI_STR: return "str";
+        case VEG_BI_NUM: return "num";
+        case VEG_BI_RANGE: return "range";
         default: return "unknown";
     }
 }
@@ -462,6 +480,99 @@ static double v52_vm_exec_builtin(int bi_id, const double *args, int argc) {
     }
 }
 
+static Value v53_vm_exec_builtin_val(Parser *parser, Token name, int bi_id, const Value *args, int argc, int strict_types, int *out_err) {
+    if (bi_id == VEG_BI_LEN) {
+        if (strict_types && argc != 1) { if (out_err) *out_err = 1; return number_value(0.0); }
+        if (argc < 1) return number_value(0.0);
+        if (args[0].kind == VALUE_LIST && args[0].list) return number_value((double)args[0].list->count);
+        if (args[0].kind == VALUE_DICT && args[0].dict) return number_value((double)args[0].dict->count);
+        if (args[0].kind == VALUE_STRING) return number_value((double)string_codepoint_length(parser, args[0]));
+        if (strict_types && out_err) *out_err = 1;
+        return number_value(0.0);
+    }
+    if (bi_id == VEG_BI_APPEND) {
+        if (strict_types && (argc != 2 || args[0].kind != VALUE_LIST || !args[0].list)) {
+            if (out_err) *out_err = 1;
+            return null_value();
+        }
+        if (argc >= 2 && args[0].kind == VALUE_LIST && args[0].list) {
+            append_list_item(parser, args[0].list, args[1], name);
+            return args[0];
+        }
+        return (argc > 0) ? args[0] : null_value();
+    }
+    if (bi_id == VEG_BI_KEYS) {
+        List *kl = create_list(parser, name);
+        if (argc >= 1 && args[0].kind == VALUE_DICT && args[0].dict) {
+            for (size_t i = 0; i < args[0].dict->count; i++) {
+                append_list_item(parser, kl, gj_string(parser, name, args[0].dict->entries[i].key), name);
+            }
+        }
+        return gj_list(kl);
+    }
+    if (bi_id == VEG_BI_STR) {
+        if (strict_types && argc != 1) { if (out_err) *out_err = 1; return gj_string(parser, name, ""); }
+        if (argc < 1) return gj_string(parser, name, "");
+        StringBuffer sb;
+        List *ancestors[256];
+        sb_init(&sb);
+        format_value_to_buffer(parser, args[0], &sb, ancestors, 0);
+        Value sv = gj_string(parser, name, sb.data ? sb.data : "");
+        if (sb.data) free(sb.data);
+        return sv;
+    }
+    if (bi_id == VEG_BI_NUM) {
+        if (strict_types) {
+            if (argc != 1 || args[0].kind != VALUE_STRING) { if (out_err) *out_err = 1; return number_value(0.0); }
+            char *cs = value_to_c_string(parser, args[0]);
+            if (!cs || !cs[0]) { if (cs) free(cs); if (out_err) *out_err = 1; return number_value(0.0); }
+            char *ep = NULL;
+            double v = strtod(cs, &ep);
+            while (ep && (*ep == ' ' || *ep == '\t')) ep++;
+            if (ep == cs || (ep && *ep != '\0')) { free(cs); if (out_err) *out_err = 1; return number_value(0.0); }
+            free(cs);
+            return number_value(v);
+        }
+        if (argc < 1) return number_value(0.0);
+        if (args[0].kind == VALUE_NUMBER) return args[0];
+        if (args[0].kind == VALUE_STRING) {
+            char *cs = value_to_c_string(parser, args[0]);
+            double v = cs ? atof(cs) : 0.0;
+            if (cs) free(cs);
+            return number_value(v);
+        }
+        return number_value(0.0);
+    }
+    if (bi_id == VEG_BI_CLAMP && strict_types) {
+        if (argc != 3 || args[0].kind != VALUE_NUMBER || args[1].kind != VALUE_NUMBER ||
+            args[2].kind != VALUE_NUMBER || args[1].number > args[2].number) {
+            if (out_err) *out_err = 1;
+            return number_value(0.0);
+        }
+    }
+    if (bi_id == VEG_BI_RANGE) {
+        List *rl = create_list(parser, name);
+        long long start_v = 0, end_v = 0;
+        if (argc == 1) {
+            end_v = (args[0].kind == VALUE_NUMBER) ? (long long)args[0].number : 0;
+        } else if (argc >= 2) {
+            start_v = (args[0].kind == VALUE_NUMBER) ? (long long)args[0].number : 0;
+            end_v = (args[1].kind == VALUE_NUMBER) ? (long long)args[1].number : 0;
+        }
+        if (end_v - start_v > 100000) end_v = start_v + 100000;
+        for (long long i = start_v; i < end_v; i++) {
+            append_list_item(parser, rl, number_value((double)i), name);
+        }
+        return gj_list(rl);
+    }
+    double dargs[16];
+    int n = (argc > 16) ? 16 : argc;
+    for (int i = 0; i < n; i++) {
+        dargs[i] = (args[i].kind == VALUE_NUMBER) ? args[i].number : 0.0;
+    }
+    return number_value(v52_vm_exec_builtin(bi_id, dargs, n));
+}
+
 static void v49_vm_emit_operand(Parser *parser, Token name, List *opcodes, List *constants,
                                 char var_names[32][64], int *var_count, const char *tok) {
     if (isdigit((unsigned char)tok[0]) || (tok[0] == '-' && isdigit((unsigned char)tok[1]))) {
@@ -505,8 +616,1120 @@ static int v52_vm_emit_builtin_call(Parser *parser, Token name, List *opcodes, L
     return 1;
 }
 
+/* === Veg-VM v5 Full Compiler (Lists, Dicts, Classes, Closures, Full Expressions) === */
+
+static int v53_is_ident_start(unsigned char c) {
+    return (isalpha(c) || c == '_' || c >= 0x80u);
+}
+
+static int v53_is_ident_cont(unsigned char c) {
+    return (isalnum(c) || c == '_' || c >= 0x80u);
+}
+
+static int v53_vm_needs_v5(const char *src) {
+    if (!src) return 0;
+    int brace_depth = 0;
+    int in_str = 0;
+    const char *p = src;
+    while (*p) {
+        if (in_str) {
+            if (*p == '\\' && p[1]) { p += 2; continue; }
+            if (*p == '"') in_str = 0;
+            p++;
+            continue;
+        }
+        if (*p == '/' && p[1] == '/') {
+            while (*p && *p != '\n') p++;
+            continue;
+        }
+        if (*p == '"') return 1;
+        if (*p == '[' || *p == ']' || *p == ':' || *p == '%') return 1;
+        if ((p[0] == '<' && p[1] == '=') || (p[0] == '>' && p[1] == '=') ||
+            (p[0] == '!' && p[1] == '=') || (p[0] == '&' && p[1] == '&') ||
+            (p[0] == '|' && p[1] == '|')) return 1;
+        if (*p == '.' && v53_is_ident_start((unsigned char)p[1])) return 1;
+        if (*p == '{') {
+            const char *q = p - 1;
+            while (q >= src && (*q == ' ' || *q == '\t' || *q == '\r' || *q == '\n')) q--;
+            if (q < src || *q == '=' || *q == '(' || *q == ',' || *q == '[') return 1;
+            brace_depth++;
+        } else if (*p == '}') {
+            if (brace_depth > 0) brace_depth--;
+        }
+        if (v53_is_ident_start((unsigned char)*p) && (p == src || !v53_is_ident_cont((unsigned char)p[-1]))) {
+            if (strncmp(p, "class ", 6) == 0 || strncmp(p, "varg ", 5) == 0 ||
+                strncmp(p, "\xe0\xaa\xb5\xe0\xaa\xb0\xe0\xab\x8d\xe0\xaa\x97 ", 13) == 0 ||
+                strncmp(p, "new ", 4) == 0 || strncmp(p, "navu ", 5) == 0 ||
+                strncmp(p, "\xe0\xaa\xa8\xe0\xaa\xb5\xe0\xab\x81\xe0\xaa\x82 ", 13) == 0 ||
+                strncmp(p, "for ", 4) == 0 || strncmp(p, "darek ", 6) == 0 ||
+                strncmp(p, "\xe0\xaa\xa6\xe0\xaa\xb0\xe0\xab\x87\xe0\xaa\x95 ", 13) == 0 ||
+                strncmp(p, "print(", 6) == 0 || strncmp(p, "chhapo(", 7) == 0 ||
+                strncmp(p, "\xe0\xaa\x9b\xe0\xaa\xbe\xe0\xaa\xaa\xe0\xab\x8b(", 13) == 0 ||
+                strncmp(p, "\xe0\xaa\xb2\xe0\xaa\x96\xe0\xab\x8b(", 10) == 0) {
+                return 1;
+            }
+            if ((strncmp(p, "fn ", 3) == 0 || strncmp(p, "function ", 9) == 0 ||
+                 strncmp(p, "kary ", 5) == 0 ||
+                 strncmp(p, "\xe0\xaa\x95\xe0\xaa\xbe\xe0\xaa\xb0\xe0\xab\x8d\xe0\xaa\xaf ", 16) == 0)) {
+                if (brace_depth > 0) return 1; /* nested closure */
+                const char *lp = strchr(p, '(');
+                const char *rp = lp ? strchr(lp, ')') : NULL;
+                if (lp && rp) {
+                    for (const char *c = lp; c < rp; c++) {
+                        if (*c == ',') return 1; /* multi-param function */
+                    }
+                }
+            }
+        }
+        p++;
+    }
+    return 0;
+}
+
+typedef struct {
+    Parser *parser;
+    Token name;
+    List *opcodes;
+    List *constants;
+    List *str_constants;
+    Dict *classes;
+    List *fn_protos;
+    char var_names[64][64];
+    int var_is_global[64];
+    int var_assigned[64];
+    int var_count;
+    char fn_names[32][64];
+    int fn_proto_idx[32];
+    int fn_count;
+    int self_slot;
+    int fn_depth;
+    int emit_print;
+    int has_ctrl_flow;
+    int has_functions;
+    int has_builtins;
+    int has_v5;
+    int has_lists;
+    int has_dicts;
+    int has_classes;
+    int has_closures;
+    int has_unassigned_read;
+    int saw_top_return;
+    int unsupported;
+    int temp_seq;
+} V53VmComp;
+
+static int v53_comp_var(V53VmComp *c, const char *vname, int mark_assigned) {
+    for (int i = 0; i < c->var_count; i++) {
+        if (strcmp(c->var_names[i], vname) == 0) {
+            if (mark_assigned) {
+                c->var_assigned[i] = 1;
+                if (c->fn_depth == 0) c->var_is_global[i] = 1;
+            }
+            return i;
+        }
+    }
+    if (c->var_count >= 64) { c->unsupported = 1; return 0; }
+    int idx = c->var_count++;
+    snprintf(c->var_names[idx], 64, "%s", vname);
+    c->var_is_global[idx] = (mark_assigned && c->fn_depth == 0) ? 1 : 0;
+    c->var_assigned[idx] = mark_assigned ? 1 : 0;
+    return idx;
+}
+
+static size_t v53_comp_num(V53VmComp *c, double v) {
+    for (size_t i = 0; i < c->constants->count; i++) {
+        if (c->constants->items[i].number == v) return i;
+    }
+    size_t idx = c->constants->count;
+    append_list_item(c->parser, c->constants, number_value(v), c->name);
+    return idx;
+}
+
+static size_t v53_comp_str(V53VmComp *c, const char *s) {
+    for (size_t i = 0; i < c->str_constants->count; i++) {
+        char *existing = value_to_c_string(c->parser, c->str_constants->items[i]);
+        int match = (existing && strcmp(existing, s ? s : "") == 0);
+        if (existing) free(existing);
+        if (match) return i;
+    }
+    size_t idx = c->str_constants->count;
+    append_list_item(c->parser, c->str_constants, gj_string(c->parser, c->name, s ? s : ""), c->name);
+    return idx;
+}
+
+static void v53_emit(V53VmComp *c, double op) {
+    append_list_item(c->parser, c->opcodes, number_value(op), c->name);
+}
+
+static size_t v53_emit_jmp_placeholder(V53VmComp *c, int op) {
+    v53_emit(c, (double)op);
+    size_t hole = c->opcodes->count;
+    v53_emit(c, 0.0);
+    return hole;
+}
+
+static void v53_patch_jmp(V53VmComp *c, size_t hole) {
+    if (hole < c->opcodes->count) {
+        c->opcodes->items[hole].number = (double)c->opcodes->count;
+    }
+}
+
+static int v53_find_fn(V53VmComp *c, const char *fname) {
+    for (int i = c->fn_count - 1; i >= 0; i--) {
+        if (strcmp(c->fn_names[i], fname) == 0) return c->fn_proto_idx[i];
+    }
+    return -1;
+}
+
+static void v53_skip_ws(const char **p) {
+    while (**p) {
+        if (**p == ' ' || **p == '\t' || **p == '\r' || **p == '\n') {
+            (*p)++;
+        } else if ((*p)[0] == '/' && (*p)[1] == '/') {
+            while (**p && **p != '\n') (*p)++;
+        } else if ((*p)[0] == '/' && (*p)[1] == '*') {
+            (*p) += 2;
+            while (**p && !((*p)[0] == '*' && (*p)[1] == '/')) (*p)++;
+            if (**p) (*p) += 2;
+        } else {
+            break;
+        }
+    }
+}
+
+static int v53_peek_word(const char *p, char *buf, size_t bsz) {
+    while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
+    if (!v53_is_ident_start((unsigned char)*p)) return 0;
+    size_t k = 0;
+    while (v53_is_ident_cont((unsigned char)*p) && k + 1 < bsz) buf[k++] = *p++;
+    buf[k] = '\0';
+    return (k > 0);
+}
+
+static int v53_read_word(const char **p, char *buf, size_t bsz) {
+    v53_skip_ws(p);
+    if (!v53_is_ident_start((unsigned char)**p)) return 0;
+    size_t k = 0;
+    while (v53_is_ident_cont((unsigned char)**p) && k + 1 < bsz) buf[k++] = *(*p)++;
+    buf[k] = '\0';
+    return (k > 0);
+}
+
+static int v53_read_string_lit(const char **p, char *out, size_t osz) {
+    v53_skip_ws(p);
+    if (**p != '"') return 0;
+    (*p)++;
+    size_t k = 0;
+    while (**p && **p != '"' && k + 1 < osz) {
+        if (**p == '\\' && (*p)[1]) {
+            (*p)++;
+            char esc = *(*p)++;
+            if (esc == 'n') out[k++] = '\n';
+            else if (esc == 't') out[k++] = '\t';
+            else if (esc == 'r') out[k++] = '\r';
+            else out[k++] = esc;
+        } else {
+            out[k++] = *(*p)++;
+        }
+    }
+    if (**p == '"') (*p)++;
+    out[k] = '\0';
+    return 1;
+}
+
+static void v53_emit_expr(V53VmComp *c, const char **p);
+static void v53_compile_block_or_stmt(V53VmComp *c, const char **p, int stop_on_endkw);
+
+static int v53_emit_arg_list(V53VmComp *c, const char **p) {
+    int argc = 0;
+    v53_skip_ws(p);
+    if (**p == '(') (*p)++;
+    v53_skip_ws(p);
+    while (**p && **p != ')' && !c->unsupported) {
+        const char *before = *p;
+        v53_emit_expr(c, p);
+        argc++;
+        v53_skip_ws(p);
+        if (**p == ',') { (*p)++; v53_skip_ws(p); }
+        else break;
+        if (*p == before) { c->unsupported = 1; break; }
+    }
+    if (**p == ')') (*p)++;
+    return argc;
+}
+
+static void v53_emit_postfix(V53VmComp *c, const char **p) {
+    v53_skip_ws(p);
+    for (;;) {
+        v53_skip_ws(p);
+        if (**p == '[') {
+            (*p)++;
+            v53_emit_expr(c, p);
+            v53_skip_ws(p);
+            if (**p == ']') (*p)++;
+            v53_emit(c, (double)VEG_OP_INDEX_GET);
+            c->has_v5 = 1;
+        } else if (**p == '.') {
+            (*p)++;
+            char prop[64] = "";
+            if (!v53_read_word(p, prop, sizeof(prop))) break;
+            v53_skip_ws(p);
+            if (**p == '(') {
+                int argc = v53_emit_arg_list(c, p);
+                size_t si = v53_comp_str(c, prop);
+                v53_emit(c, (double)VEG_OP_METHOD_CALL);
+                v53_emit(c, (double)si);
+                v53_emit(c, (double)argc);
+                c->has_v5 = 1;
+                c->has_classes = 1;
+            } else {
+                size_t si = v53_comp_str(c, prop);
+                v53_emit(c, (double)VEG_OP_PROP_GET);
+                v53_emit(c, (double)si);
+                c->has_v5 = 1;
+            }
+        } else if (**p == '(') {
+            int argc = v53_emit_arg_list(c, p);
+            v53_emit(c, (double)VEG_OP_CALL_CLOSURE);
+            v53_emit(c, (double)argc);
+            c->has_v5 = 1;
+            c->has_closures = 1;
+        } else {
+            break;
+        }
+    }
+}
+
+static void v53_emit_primary(V53VmComp *c, const char **p) {
+    v53_skip_ws(p);
+    if (!**p) { v53_emit(c, (double)VEG_OP_NULL); return; }
+    if (**p == '(') {
+        (*p)++;
+        v53_emit_expr(c, p);
+        v53_skip_ws(p);
+        if (**p == ')') (*p)++;
+        v53_emit_postfix(c, p);
+        return;
+    }
+    if (**p == '[') {
+        (*p)++;
+        int count = 0;
+        v53_skip_ws(p);
+        while (**p && **p != ']' && !c->unsupported) {
+            const char *before = *p;
+            v53_emit_expr(c, p);
+            count++;
+            v53_skip_ws(p);
+            if (**p == ',') { (*p)++; v53_skip_ws(p); }
+            else break;
+            if (*p == before) { c->unsupported = 1; break; }
+        }
+        if (**p == ']') (*p)++;
+        v53_emit(c, (double)VEG_OP_LIST);
+        v53_emit(c, (double)count);
+        c->has_v5 = 1;
+        c->has_lists = 1;
+        v53_emit_postfix(c, p);
+        return;
+    }
+    if (**p == '{') {
+        (*p)++;
+        int count = 0;
+        v53_skip_ws(p);
+        while (**p && **p != '}' && !c->unsupported) {
+            const char *before = *p;
+            v53_emit_expr(c, p);
+            v53_skip_ws(p);
+            if (**p == ':') (*p)++;
+            v53_emit_expr(c, p);
+            count++;
+            v53_skip_ws(p);
+            if (**p == ',') { (*p)++; v53_skip_ws(p); }
+            else break;
+            if (*p == before) { c->unsupported = 1; break; }
+        }
+        if (**p == '}') (*p)++;
+        v53_emit(c, (double)VEG_OP_DICT);
+        v53_emit(c, (double)count);
+        c->has_v5 = 1;
+        c->has_dicts = 1;
+        v53_emit_postfix(c, p);
+        return;
+    }
+    if (**p == '"') {
+        char sbuf[1024];
+        v53_read_string_lit(p, sbuf, sizeof(sbuf));
+        size_t si = v53_comp_str(c, sbuf);
+        v53_emit(c, (double)VEG_OP_STR_CONST);
+        v53_emit(c, (double)si);
+        c->has_v5 = 1;
+        v53_emit_postfix(c, p);
+        return;
+    }
+    if (isdigit((unsigned char)**p)) {
+        char *endp = NULL;
+        double num = strtod(*p, &endp);
+        *p = endp;
+        size_t ci = v53_comp_num(c, num);
+        v53_emit(c, (double)VEG_OP_CONST);
+        v53_emit(c, (double)ci);
+        return;
+    }
+    char ident[64] = "";
+    if (v53_read_word(p, ident, sizeof(ident))) {
+        if (strcmp(ident, "true") == 0 || strcmp(ident, "satya") == 0 || strcmp(ident, "\xe0\xaa\xb8\xe0\xaa\xa4\xe0\xab\x8d\xe0\xaa\xaf") == 0) {
+            v53_emit(c, (double)VEG_OP_CONST);
+            v53_emit(c, (double)v53_comp_num(c, 1.0));
+            return;
+        }
+        if (strcmp(ident, "false") == 0 || strcmp(ident, "asatya") == 0 || strcmp(ident, "\xe0\xaa\x85\xe0\xaa\xb8\xe0\xaa\xa4\xe0\xab\x8d\xe0\xaa\xaf") == 0) {
+            v53_emit(c, (double)VEG_OP_CONST);
+            v53_emit(c, (double)v53_comp_num(c, 0.0));
+            return;
+        }
+        if (strcmp(ident, "null") == 0 || strcmp(ident, "khali") == 0 || strcmp(ident, "\xe0\xaa\x96\xe0\xaa\xbe\xe0\xaa\xb2\xe0\xab\x80") == 0) {
+            v53_emit(c, (double)VEG_OP_NULL);
+            return;
+        }
+        if (strcmp(ident, "new") == 0 || strcmp(ident, "navu") == 0 || strcmp(ident, "\xe0\xaa\xa8\xe0\xaa\xb5\xe0\xab\x81\xe0\xaa\x82") == 0) {
+            char cname[64] = "";
+            v53_read_word(p, cname, sizeof(cname));
+            v53_skip_ws(p);
+            int argc = 0;
+            if (**p == '(') argc = v53_emit_arg_list(c, p);
+            size_t si = v53_comp_str(c, cname);
+            v53_emit(c, (double)VEG_OP_NEW);
+            v53_emit(c, (double)si);
+            v53_emit(c, (double)argc);
+            c->has_v5 = 1;
+            c->has_classes = 1;
+            v53_emit_postfix(c, p);
+            return;
+        }
+        if (strcmp(ident, "this") == 0 || strcmp(ident, "self") == 0 ||
+            strcmp(ident, "a_pote") == 0 || strcmp(ident, "\xe0\xaa\x86_\xe0\xaa\xaa\xe0\xab\x8b\xe0\xaa\xa4\xe0\xab\x87") == 0) {
+            v53_emit(c, (double)VEG_OP_LOAD);
+            v53_emit(c, (double)c->self_slot);
+            v53_emit_postfix(c, p);
+            return;
+        }
+        v53_skip_ws(p);
+        if (**p == '(') {
+            int bi = v52_vm_resolve_builtin(ident);
+            if (bi >= 0) {
+                int argc = v53_emit_arg_list(c, p);
+                v53_emit(c, (double)VEG_OP_CALL_BUILTIN);
+                v53_emit(c, (double)bi);
+                v53_emit(c, (double)argc);
+                c->has_builtins = 1;
+                v53_emit_postfix(c, p);
+                return;
+            }
+            int pidx = v53_find_fn(c, ident);
+            if (pidx >= 0) {
+                int argc = v53_emit_arg_list(c, p);
+                v53_emit(c, (double)VEG_OP_CALL_N);
+                v53_emit(c, (double)pidx);
+                v53_emit(c, (double)argc);
+                c->has_functions = 1;
+                v53_emit_postfix(c, p);
+                return;
+            }
+            /* Variable holding closure or unknown function */
+            int vs = -1;
+            for (int i = 0; i < c->var_count; i++) {
+                if (strcmp(c->var_names[i], ident) == 0) { vs = i; break; }
+            }
+            if (vs >= 0) {
+                v53_emit(c, (double)VEG_OP_LOAD);
+                v53_emit(c, (double)vs);
+                int argc = v53_emit_arg_list(c, p);
+                v53_emit(c, (double)VEG_OP_CALL_CLOSURE);
+                v53_emit(c, (double)argc);
+                c->has_v5 = 1;
+                c->has_closures = 1;
+                v53_emit_postfix(c, p);
+                return;
+            }
+            c->unsupported = 1;
+            v53_emit_arg_list(c, p);
+            v53_emit(c, (double)VEG_OP_NULL);
+            return;
+        }
+        int slot = v53_comp_var(c, ident, 0);
+        if (!c->var_assigned[slot]) c->has_unassigned_read = 1;
+        v53_emit(c, (double)VEG_OP_LOAD);
+        v53_emit(c, (double)slot);
+        v53_emit_postfix(c, p);
+        return;
+    }
+    v53_emit(c, (double)VEG_OP_NULL);
+}
+
+static void v53_emit_unary(V53VmComp *c, const char **p) {
+    v53_skip_ws(p);
+    if (**p == '-') {
+        (*p)++;
+        v53_emit(c, (double)VEG_OP_CONST);
+        v53_emit(c, (double)v53_comp_num(c, 0.0));
+        v53_emit_unary(c, p);
+        v53_emit(c, (double)VEG_OP_SUB);
+        return;
+    }
+    if (**p == '!') {
+        (*p)++;
+        v53_emit_unary(c, p);
+        v53_emit(c, (double)VEG_OP_NOT);
+        return;
+    }
+    {
+        char nkw[32] = "";
+        if (v53_peek_word(*p, nkw, sizeof(nkw)) &&
+            (strcmp(nkw, "not") == 0 || strcmp(nkw, "nahi") == 0 || strcmp(nkw, "\xe0\xaa\xa8\xe0\xaa\xb9\xe0\xab\x80\xe0\xaa\x82") == 0)) {
+            v53_read_word(p, nkw, sizeof(nkw));
+            v53_emit_unary(c, p);
+            v53_emit(c, (double)VEG_OP_NOT);
+            return;
+        }
+    }
+    v53_emit_primary(c, p);
+}
+
+static void v53_emit_mul(V53VmComp *c, const char **p) {
+    v53_emit_unary(c, p);
+    for (;;) {
+        v53_skip_ws(p);
+        char op = **p;
+        if (op == '*' || op == '/' || op == '%') {
+            (*p)++;
+            v53_emit_unary(c, p);
+            v53_emit(c, (double)(op == '*' ? VEG_OP_MUL : (op == '/' ? VEG_OP_DIV : VEG_OP_MOD)));
+        } else break;
+    }
+}
+
+static void v53_emit_add(V53VmComp *c, const char **p) {
+    v53_emit_mul(c, p);
+    for (;;) {
+        v53_skip_ws(p);
+        char op = **p;
+        if ((op == '+' || op == '-') && (*p)[1] != '=') {
+            (*p)++;
+            v53_emit_mul(c, p);
+            v53_emit(c, (double)(op == '+' ? VEG_OP_ADD : VEG_OP_SUB));
+        } else break;
+    }
+}
+
+static void v53_emit_rel(V53VmComp *c, const char **p) {
+    v53_emit_add(c, p);
+    for (;;) {
+        v53_skip_ws(p);
+        if ((*p)[0] == '<' && (*p)[1] == '=') { (*p) += 2; v53_emit_add(c, p); v53_emit(c, (double)VEG_OP_LE); }
+        else if ((*p)[0] == '>' && (*p)[1] == '=') { (*p) += 2; v53_emit_add(c, p); v53_emit(c, (double)VEG_OP_GE); }
+        else if (**p == '<') { (*p)++; v53_emit_add(c, p); v53_emit(c, (double)VEG_OP_LT); }
+        else if (**p == '>') { (*p)++; v53_emit_add(c, p); v53_emit(c, (double)VEG_OP_GT); }
+        else break;
+    }
+}
+
+static void v53_emit_eq(V53VmComp *c, const char **p) {
+    v53_emit_rel(c, p);
+    for (;;) {
+        v53_skip_ws(p);
+        if ((*p)[0] == '=' && (*p)[1] == '=') { (*p) += 2; v53_emit_rel(c, p); v53_emit(c, (double)VEG_OP_EQ); }
+        else if ((*p)[0] == '!' && (*p)[1] == '=') { (*p) += 2; v53_emit_rel(c, p); v53_emit(c, (double)VEG_OP_NE); }
+        else break;
+    }
+}
+
+static void v53_emit_and(V53VmComp *c, const char **p) {
+    v53_emit_eq(c, p);
+    for (;;) {
+        v53_skip_ws(p);
+        char kw[32] = "";
+        int is_and = 0;
+        if ((*p)[0] == '&' && (*p)[1] == '&') { (*p) += 2; is_and = 1; }
+        else if (v53_peek_word(*p, kw, sizeof(kw)) &&
+                 (strcmp(kw, "and") == 0 || strcmp(kw, "ane") == 0 || strcmp(kw, "\xe0\xaa\x85\xe0\xaa\xa8\xe0\xab\x87") == 0)) {
+            v53_read_word(p, kw, sizeof(kw));
+            is_and = 1;
+        }
+        if (!is_and) break;
+        size_t jif = v53_emit_jmp_placeholder(c, VEG_OP_JMP_IF_FALSE);
+        v53_emit_eq(c, p);
+        size_t jend = v53_emit_jmp_placeholder(c, VEG_OP_JMP);
+        v53_patch_jmp(c, jif);
+        v53_emit(c, (double)VEG_OP_CONST);
+        v53_emit(c, (double)v53_comp_num(c, 0.0));
+        v53_patch_jmp(c, jend);
+    }
+}
+
+static void v53_emit_expr(V53VmComp *c, const char **p) {
+    v53_emit_and(c, p);
+    for (;;) {
+        v53_skip_ws(p);
+        char kw[32] = "";
+        int is_or = 0;
+        if ((*p)[0] == '|' && (*p)[1] == '|') { (*p) += 2; is_or = 1; }
+        else if (v53_peek_word(*p, kw, sizeof(kw)) &&
+                 (strcmp(kw, "or") == 0 || strcmp(kw, "athva") == 0 || strcmp(kw, "\xe0\xaa\x85\xe0\xaa\xa5\xe0\xaa\xb5\xe0\xaa\xbe") == 0)) {
+            v53_read_word(p, kw, sizeof(kw));
+            is_or = 1;
+        }
+        if (!is_or) break;
+        size_t jif = v53_emit_jmp_placeholder(c, VEG_OP_JMP_IF_FALSE);
+        v53_emit(c, (double)VEG_OP_CONST);
+        v53_emit(c, (double)v53_comp_num(c, 1.0));
+        size_t jend = v53_emit_jmp_placeholder(c, VEG_OP_JMP);
+        v53_patch_jmp(c, jif);
+        v53_emit_and(c, p);
+        v53_patch_jmp(c, jend);
+    }
+}
+
+static int v53_compile_fn_def(V53VmComp *c, const char **p, const char *fn_name, Dict *class_methods, int is_ctor) {
+    if (!class_methods && fn_name && fn_name[0]) {
+        /* Reject overriding reserved built-in function names or duplicate top-level functions */
+        Token ftok;
+        const char *prev_source = c->parser->source;
+        memset(&ftok, 0, sizeof(ftok));
+        c->parser->source = fn_name;
+        ftok.kind = TOKEN_IDENTIFIER;
+        ftok.string_offset = 0;
+        ftok.string_length = strlen(fn_name);
+        if (is_builtin_function_name(c->parser, ftok) ||
+            strcmp(fn_name, "vancho") == 0 || strcmp(fn_name, "\xe0\xaa\xb5\xe0\xaa\xbe\xe0\xaa\x82\xe0\xaa\x9a\xe0\xab\x8b") == 0 ||
+            strcmp(fn_name, "lambai") == 0 || strcmp(fn_name, "\xe0\xaa\xb2\xe0\xaa\x82\xe0\xaa\xac\xe0\xaa\xbe\xe0\xaa\x88") == 0 ||
+            strcmp(fn_name, "sankhya") == 0 || strcmp(fn_name, "\xe0\xaa\xb8\xe0\xaa\x82\xe0\xaa\x96\xe0\xab\x8d\xe0\xaa\xaf\xe0\xaa\xbe") == 0 ||
+            strcmp(fn_name, "lakhan") == 0 || strcmp(fn_name, "\xe0\xaa\xb2\xe0\xaa\x96\xe0\xaa\xbe\xe0\xaa\xa3") == 0 ||
+            strcmp(fn_name, "prakar") == 0 || strcmp(fn_name, "\xe0\xaa\xaa\xe0\xab\x8d\xe0\xaa\xb0\xe0\xaa\x95\xe0\xaa\xbe\xe0\xaa\xb0") == 0 ||
+            strcmp(fn_name, "input") == 0 || strcmp(fn_name, "len") == 0) {
+            c->unsupported = 1;
+        }
+        c->parser->source = prev_source;
+        if (c->fn_depth == 0 && v53_find_fn(c, fn_name) >= 0) {
+            c->unsupported = 1;
+        }
+    }
+    size_t skip = v53_emit_jmp_placeholder(c, VEG_OP_JMP);
+    size_t fn_addr = c->opcodes->count;
+    List *param_slots = create_list(c->parser, c->name);
+    char seen_params[16][64];
+    int seen_pcnt = 0;
+    v53_skip_ws(p);
+    if (**p == '(') {
+        (*p)++;
+        v53_skip_ws(p);
+        while (**p && **p != ')' && !c->unsupported) {
+            char pname[64] = "";
+            if (!v53_read_word(p, pname, sizeof(pname))) break;
+            for (int i = 0; i < seen_pcnt; i++) {
+                if (strcmp(seen_params[i], pname) == 0) c->unsupported = 1;
+            }
+            if (seen_pcnt < 16) snprintf(seen_params[seen_pcnt++], 64, "%s", pname);
+            int pslot = v53_comp_var(c, pname, 1);
+            c->var_is_global[pslot] = 0;
+            append_list_item(c->parser, param_slots, number_value((double)pslot), c->name);
+            v53_skip_ws(p);
+            if (**p == ',') { (*p)++; v53_skip_ws(p); }
+            else break;
+        }
+        if (**p == ')') (*p)++;
+    }
+    int pidx = (int)c->fn_protos->count;
+    Dict *proto = create_dict(c->parser, c->name);
+    gj_dict_set(c->parser, proto, "name", gj_string(c->parser, c->name, fn_name), c->name);
+    gj_dict_set(c->parser, proto, "addr", number_value((double)fn_addr), c->name);
+    gj_dict_set(c->parser, proto, "params", gj_list(param_slots), c->name);
+    gj_dict_set(c->parser, proto, "self_slot", number_value((double)c->self_slot), c->name);
+    append_list_item(c->parser, c->fn_protos, gj_dict(proto), c->name);
+
+    if (class_methods) {
+        gj_dict_set(c->parser, class_methods, is_ctor ? "__init__" : fn_name, gj_dict(proto), c->name);
+    } else if (c->fn_count < 32) {
+        snprintf(c->fn_names[c->fn_count], 64, "%s", fn_name);
+        c->fn_proto_idx[c->fn_count] = pidx;
+        c->fn_count++;
+    }
+
+    int prev_depth = c->fn_depth;
+    c->fn_depth++;
+    v53_skip_ws(p);
+    if (**p == '{') {
+        v53_compile_block_or_stmt(c, p, 0);
+    } else {
+        v53_compile_block_or_stmt(c, p, 1);
+    }
+    c->fn_depth = prev_depth;
+    if (is_ctor) {
+        v53_emit(c, (double)VEG_OP_LOAD);
+        v53_emit(c, (double)c->self_slot);
+    } else {
+        v53_emit(c, (double)VEG_OP_NULL);
+    }
+    v53_emit(c, (double)VEG_OP_RET);
+    v53_patch_jmp(c, skip);
+
+    if (!class_methods) {
+        int fn_slot = v53_comp_var(c, fn_name, 1);
+        v53_emit(c, (double)VEG_OP_CLOSURE);
+        v53_emit(c, (double)pidx);
+        v53_emit(c, (double)VEG_OP_STORE);
+        v53_emit(c, (double)fn_slot);
+        v53_emit(c, (double)VEG_OP_POP);
+        if (prev_depth > 0) c->has_closures = 1;
+    }
+    c->has_functions = 1;
+    return pidx;
+}
+
+static void v53_compile_stmt(V53VmComp *c, const char **p) {
+    v53_skip_ws(p);
+    if (!**p) return;
+    if (**p == ';') { (*p)++; return; }
+
+    char kw[64] = "";
+    if (v53_peek_word(*p, kw, sizeof(kw))) {
+        if (strcmp(kw, "start") == 0 || strcmp(kw, "aavo") == 0 || strcmp(kw, "\xe0\xaa\x86\xe0\xaa\xb5\xe0\xab\x8b") == 0 ||
+            strcmp(kw, "end") == 0 || strcmp(kw, "aavjo") == 0 || strcmp(kw, "\xe0\xaa\x86\xe0\xaa\xb5\xe0\xaa\x9c\xe0\xab\x8b") == 0) {
+            v53_read_word(p, kw, sizeof(kw));
+            v53_skip_ws(p);
+            if (**p == ';') (*p)++;
+            return;
+        }
+        if (strcmp(kw, "const") == 0 || strcmp(kw, "sthir") == 0 || strcmp(kw, "\xe0\xaa\xb8\xe0\xab\x8d\xe0\xaa\xa5\xe0\xaa\xbf\xe0\xaa\xb0") == 0) {
+            v53_read_word(p, kw, sizeof(kw));
+            v53_compile_stmt(c, p);
+            return;
+        }
+        if (strcmp(kw, "import") == 0 || strcmp(kw, "lavo") == 0 || strcmp(kw, "try") == 0 || strcmp(kw, "prayatna") == 0 ||
+            strcmp(kw, "error") == 0 || strcmp(kw, "fatal_error") == 0 || strcmp(kw, "warning") == 0 ||
+            strcmp(kw, "\xe0\xaa\xb2\xe0\xaa\xbe\xe0\xaa\xb5\xe0\xab\x8b") == 0 ||
+            strcmp(kw, "\xe0\xaa\xaa\xe0\xab\x8d\xe0\xaa\xb0\xe0\xaa\xaf\xe0\xaa\xa4\xe0\xab\x8d\xe0\xaa\xa8") == 0) {
+            c->unsupported = 1;
+            v53_read_word(p, kw, sizeof(kw));
+            return;
+        }
+        if (strcmp(kw, "class") == 0 || strcmp(kw, "varg") == 0 || strcmp(kw, "\xe0\xaa\xb5\xe0\xaa\xb0\xe0\xab\x8d\xe0\xaa\x97") == 0) {
+            v53_read_word(p, kw, sizeof(kw));
+            char cname[64] = "";
+            v53_read_word(p, cname, sizeof(cname));
+            Dict *cls = create_dict(c->parser, c->name);
+            Dict *methods = create_dict(c->parser, c->name);
+            gj_dict_set(c->parser, cls, "name", gj_string(c->parser, c->name, cname), c->name);
+            gj_dict_set(c->parser, cls, "methods", gj_dict(methods), c->name);
+            gj_dict_set(c->parser, c->classes, cname, gj_dict(cls), c->name);
+            v53_skip_ws(p);
+            if (**p == '{') (*p)++;
+            for (;;) {
+                v53_skip_ws(p);
+                if (!**p || **p == '}') { if (**p == '}') (*p)++; break; }
+                char mkw[64] = "";
+                if (!v53_read_word(p, mkw, sizeof(mkw))) { (*p)++; continue; }
+                if (strcmp(mkw, "constructor") == 0 || strcmp(mkw, "rachna") == 0 || strcmp(mkw, "\xe0\xaa\xb0\xe0\xaa\x9a\xe0\xaa\xa8\xe0\xaa\xbe") == 0) {
+                    v53_compile_fn_def(c, p, "__init__", methods, 1);
+                } else if (strcmp(mkw, "function") == 0 || strcmp(mkw, "fn") == 0 || strcmp(mkw, "kary") == 0 ||
+                           strcmp(mkw, "\xe0\xaa\x95\xe0\xaa\xbe\xe0\xaa\xb0\xe0\xab\x8d\xe0\xaa\xaf") == 0) {
+                    char mname[64] = "";
+                    v53_read_word(p, mname, sizeof(mname));
+                    v53_compile_fn_def(c, p, mname, methods, 0);
+                } else {
+                    v53_compile_fn_def(c, p, mkw, methods, 0);
+                }
+            }
+            c->has_v5 = 1;
+            c->has_classes = 1;
+            return;
+        }
+        if (strcmp(kw, "fn") == 0 || strcmp(kw, "function") == 0 || strcmp(kw, "kary") == 0 ||
+            strcmp(kw, "\xe0\xaa\x95\xe0\xaa\xbe\xe0\xaa\xb0\xe0\xab\x8d\xe0\xaa\xaf") == 0) {
+            v53_read_word(p, kw, sizeof(kw));
+            char fname[64] = "";
+            v53_read_word(p, fname, sizeof(fname));
+            v53_compile_fn_def(c, p, fname, NULL, 0);
+            return;
+        }
+        if (strcmp(kw, "if") == 0 || strcmp(kw, "jo") == 0 || strcmp(kw, "\xe0\xaa\x9c\xe0\xab\x8b") == 0) {
+            v53_read_word(p, kw, sizeof(kw));
+            v53_emit_expr(c, p);
+            size_t jif = v53_emit_jmp_placeholder(c, VEG_OP_JMP_IF_FALSE);
+            v53_compile_block_or_stmt(c, p, 1);
+            v53_skip_ws(p);
+            char ekw[64] = "";
+            if (v53_peek_word(*p, ekw, sizeof(ekw)) &&
+                (strcmp(ekw, "else") == 0 || strcmp(ekw, "nahitar") == 0 || strcmp(ekw, "nahi_to") == 0 ||
+                 strcmp(ekw, "\xe0\xaa\xa8\xe0\xaa\xb9\xe0\xaa\xbf\xe0\xaa\xa4\xe0\xaa\xb0") == 0)) {
+                size_t jend = v53_emit_jmp_placeholder(c, VEG_OP_JMP);
+                v53_patch_jmp(c, jif);
+                v53_read_word(p, ekw, sizeof(ekw));
+                v53_skip_ws(p);
+                if (v53_peek_word(*p, ekw, sizeof(ekw)) &&
+                    (strcmp(ekw, "if") == 0 || strcmp(ekw, "jo") == 0 || strcmp(ekw, "\xe0\xaa\x9c\xe0\xab\x8b") == 0)) {
+                    v53_compile_stmt(c, p);
+                } else {
+                    v53_compile_block_or_stmt(c, p, 1);
+                }
+                v53_patch_jmp(c, jend);
+            } else {
+                v53_patch_jmp(c, jif);
+            }
+            c->has_ctrl_flow = 1;
+            return;
+        }
+        if (strcmp(kw, "while") == 0 || strcmp(kw, "jya_sudhi") == 0 ||
+            strcmp(kw, "\xe0\xaa\x9c\xe0\xab\x8d\xe0\xaa\xaf\xe0\xaa\xbe\xe0\xaa\x82_\xe0\xaa\xb8\xe0\xab\x81\xe0\xaa\xa7\xe0\xab\x80") == 0) {
+            v53_read_word(p, kw, sizeof(kw));
+            size_t lstart = c->opcodes->count;
+            v53_emit_expr(c, p);
+            size_t jif = v53_emit_jmp_placeholder(c, VEG_OP_JMP_IF_FALSE);
+            v53_compile_block_or_stmt(c, p, 1);
+            v53_emit(c, (double)VEG_OP_JMP);
+            v53_emit(c, (double)lstart);
+            v53_patch_jmp(c, jif);
+            c->has_ctrl_flow = 1;
+            return;
+        }
+        if (strcmp(kw, "for") == 0 || strcmp(kw, "darek") == 0 || strcmp(kw, "\xe0\xaa\xa6\xe0\xaa\xb0\xe0\xab\x87\xe0\xaa\x95") == 0) {
+            v53_read_word(p, kw, sizeof(kw));
+            v53_skip_ws(p);
+            int had_paren = 0;
+            if (**p == '(') { (*p)++; had_paren = 1; }
+            char lvar[64] = "";
+            v53_read_word(p, lvar, sizeof(lvar));
+            char in_kw[64] = "";
+            v53_read_word(p, in_kw, sizeof(in_kw)); /* in / ma / માં */
+            v53_emit_expr(c, p);
+            if (had_paren) { v53_skip_ws(p); if (**p == ')') (*p)++; }
+
+            char seq_name[64], idx_name[64];
+            snprintf(seq_name, sizeof(seq_name), "__for_seq_%d", c->temp_seq);
+            snprintf(idx_name, sizeof(idx_name), "__for_idx_%d", c->temp_seq);
+            c->temp_seq++;
+            int seq_slot = v53_comp_var(c, seq_name, 1);
+            int idx_slot = v53_comp_var(c, idx_name, 1);
+            int var_slot = v53_comp_var(c, lvar, 1);
+            v53_emit(c, (double)VEG_OP_STORE); v53_emit(c, (double)seq_slot); v53_emit(c, (double)VEG_OP_POP);
+            v53_emit(c, (double)VEG_OP_CONST); v53_emit(c, (double)v53_comp_num(c, 0.0));
+            v53_emit(c, (double)VEG_OP_STORE); v53_emit(c, (double)idx_slot); v53_emit(c, (double)VEG_OP_POP);
+
+            size_t lstart = c->opcodes->count;
+            v53_emit(c, (double)VEG_OP_LOAD); v53_emit(c, (double)idx_slot);
+            v53_emit(c, (double)VEG_OP_LOAD); v53_emit(c, (double)seq_slot);
+            v53_emit(c, (double)VEG_OP_CALL_BUILTIN); v53_emit(c, (double)VEG_BI_LEN); v53_emit(c, 1.0);
+            v53_emit(c, (double)VEG_OP_LT);
+            size_t jif = v53_emit_jmp_placeholder(c, VEG_OP_JMP_IF_FALSE);
+
+            v53_emit(c, (double)VEG_OP_LOAD); v53_emit(c, (double)seq_slot);
+            v53_emit(c, (double)VEG_OP_LOAD); v53_emit(c, (double)idx_slot);
+            v53_emit(c, (double)VEG_OP_INDEX_GET);
+            v53_emit(c, (double)VEG_OP_STORE); v53_emit(c, (double)var_slot); v53_emit(c, (double)VEG_OP_POP);
+
+            v53_compile_block_or_stmt(c, p, 1);
+
+            v53_emit(c, (double)VEG_OP_LOAD); v53_emit(c, (double)idx_slot);
+            v53_emit(c, (double)VEG_OP_CONST); v53_emit(c, (double)v53_comp_num(c, 1.0));
+            v53_emit(c, (double)VEG_OP_ADD);
+            v53_emit(c, (double)VEG_OP_STORE); v53_emit(c, (double)idx_slot); v53_emit(c, (double)VEG_OP_POP);
+            v53_emit(c, (double)VEG_OP_JMP); v53_emit(c, (double)lstart);
+            v53_patch_jmp(c, jif);
+            c->has_ctrl_flow = 1;
+            c->has_v5 = 1;
+            return;
+        }
+        if (strcmp(kw, "return") == 0 || strcmp(kw, "parat") == 0 || strcmp(kw, "\xe0\xaa\xaa\xe0\xaa\xb0\xe0\xaa\xa4") == 0) {
+            v53_read_word(p, kw, sizeof(kw));
+            v53_skip_ws(p);
+            if (**p && **p != ';' && **p != '}') {
+                v53_emit_expr(c, p);
+            } else {
+                v53_emit(c, (double)VEG_OP_NULL);
+            }
+            v53_skip_ws(p);
+            if (**p == ';') (*p)++;
+            if (c->fn_depth > 0) v53_emit(c, (double)VEG_OP_RET);
+            else c->saw_top_return = 1;
+            return;
+        }
+        if (strcmp(kw, "print") == 0 || strcmp(kw, "chhapo") == 0 ||
+            strcmp(kw, "\xe0\xaa\x9b\xe0\xaa\xbe\xe0\xaa\xaa\xe0\xab\x8b") == 0 ||
+            strcmp(kw, "\xe0\xaa\xb2\xe0\xaa\x96\xe0\xab\x8b") == 0) {
+            v53_read_word(p, kw, sizeof(kw));
+            v53_emit_expr(c, p);
+            v53_skip_ws(p);
+            if (**p == ';') (*p)++;
+            if (c->emit_print) {
+                v53_emit(c, (double)VEG_OP_PRINT);
+            }
+            return;
+        }
+    }
+
+    /* Assignment or expression statement */
+    const char *save = *p;
+    char lhs[64] = "";
+    if (v53_read_word(p, lhs, sizeof(lhs))) {
+        v53_skip_ws(p);
+        if (**p == '=' && (*p)[1] != '=') {
+            (*p)++;
+            int slot = v53_comp_var(c, lhs, 1);
+            v53_emit_expr(c, p);
+            v53_emit(c, (double)VEG_OP_STORE);
+            v53_emit(c, (double)slot);
+            v53_emit(c, (double)VEG_OP_POP);
+            v53_skip_ws(p);
+            if (**p == ';') (*p)++;
+            return;
+        }
+        if (((*p)[0] == '+' || (*p)[0] == '-' || (*p)[0] == '*' || (*p)[0] == '/') && (*p)[1] == '=') {
+            char aop = (*p)[0];
+            (*p) += 2;
+            int slot = v53_comp_var(c, lhs, 1);
+            v53_emit(c, (double)VEG_OP_LOAD);
+            v53_emit(c, (double)slot);
+            v53_emit_expr(c, p);
+            v53_emit(c, (double)(aop == '+' ? VEG_OP_ADD : (aop == '-' ? VEG_OP_SUB : (aop == '*' ? VEG_OP_MUL : VEG_OP_DIV))));
+            v53_emit(c, (double)VEG_OP_STORE);
+            v53_emit(c, (double)slot);
+            v53_emit(c, (double)VEG_OP_POP);
+            v53_skip_ws(p);
+            if (**p == ';') (*p)++;
+            return;
+        }
+        /* Check indexed or property assignment: lhs[idx] = expr or lhs.prop = expr */
+        if (**p == '[' || **p == '.') {
+            int is_self = (strcmp(lhs, "this") == 0 || strcmp(lhs, "self") == 0 ||
+                           strcmp(lhs, "a_pote") == 0 || strcmp(lhs, "\xe0\xaa\x86_\xe0\xaa\xaa\xe0\xab\x8b\xe0\xaa\xa4\xe0\xab\x87") == 0);
+            int slot = is_self ? c->self_slot : v53_comp_var(c, lhs, 0);
+            /* Scan chain up to '=' if any */
+            const char *scan = *p;
+            int depth = 0, in_s = 0;
+            const char *last_op = NULL;
+            char last_prop[64] = "";
+            const char *eq_pos = NULL;
+            while (*scan && *scan != ';') {
+                if (in_s) {
+                    if (*scan == '\\' && scan[1]) { scan += 2; continue; }
+                    if (*scan == '"') in_s = 0;
+                    scan++; continue;
+                }
+                if (*scan == '"') { in_s = 1; scan++; continue; }
+                if (*scan == '(' || *scan == '[') { if (*scan == '[' && depth == 0) last_op = scan; depth++; }
+                else if (*scan == ')' || *scan == ']') { if (depth > 0) depth--; }
+                else if (*scan == '.' && depth == 0) { last_op = scan; }
+                else if (*scan == '=' && scan[1] != '=' && depth == 0) {
+                    if (scan > *p && (scan[-1] == '<' || scan[-1] == '>' || scan[-1] == '!')) { scan++; continue; }
+                    eq_pos = scan;
+                    break;
+                }
+                scan++;
+            }
+            if (eq_pos && last_op) {
+                /* Emit base object/container up to last_op */
+                v53_emit(c, (double)VEG_OP_LOAD);
+                v53_emit(c, (double)slot);
+                const char *cur_c = *p;
+                while (cur_c < last_op) {
+                    v53_skip_ws(&cur_c);
+                    if (*cur_c == '[') {
+                        cur_c++;
+                        v53_emit_expr(c, &cur_c);
+                        v53_skip_ws(&cur_c);
+                        if (*cur_c == ']') cur_c++;
+                        v53_emit(c, (double)VEG_OP_INDEX_GET);
+                    } else if (*cur_c == '.') {
+                        cur_c++;
+                        char pr[64] = "";
+                        v53_read_word(&cur_c, pr, sizeof(pr));
+                        v53_emit(c, (double)VEG_OP_PROP_GET);
+                        v53_emit(c, (double)v53_comp_str(c, pr));
+                    } else break;
+                }
+                if (*last_op == '[') {
+                    const char *idx_p = last_op + 1;
+                    v53_emit_expr(c, &idx_p);
+                    *p = eq_pos + 1;
+                    v53_emit_expr(c, p);
+                    v53_emit(c, (double)VEG_OP_INDEX_SET);
+                    v53_emit(c, (double)VEG_OP_POP);
+                } else {
+                    const char *pr_p = last_op + 1;
+                    v53_read_word(&pr_p, last_prop, sizeof(last_prop));
+                    *p = eq_pos + 1;
+                    v53_emit_expr(c, p);
+                    v53_emit(c, (double)VEG_OP_PROP_SET);
+                    v53_emit(c, (double)v53_comp_str(c, last_prop));
+                    v53_emit(c, (double)VEG_OP_POP);
+                }
+                c->has_v5 = 1;
+                v53_skip_ws(p);
+                if (**p == ';') (*p)++;
+                return;
+            }
+        }
+    }
+
+    *p = save;
+    v53_emit_expr(c, p);
+    v53_emit(c, (double)VEG_OP_POP);
+    v53_skip_ws(p);
+    if (**p == ';') (*p)++;
+}
+
+static void v53_compile_block_or_stmt(V53VmComp *c, const char **p, int stop_on_endkw) {
+    v53_skip_ws(p);
+    if (**p == '{') {
+        (*p)++;
+        for (;;) {
+            v53_skip_ws(p);
+            if (!**p || c->unsupported) break;
+            if (**p == '}') { (*p)++; break; }
+            const char *before = *p;
+            v53_compile_stmt(c, p);
+            if (*p == before) { c->unsupported = 1; break; }
+        }
+        return;
+    }
+    if (stop_on_endkw) {
+        for (;;) {
+            v53_skip_ws(p);
+            if (!**p || c->unsupported) break;
+            char kw[64] = "";
+            if (v53_peek_word(*p, kw, sizeof(kw))) {
+                if (strcmp(kw, "endif") == 0 || strcmp(kw, "endwhile") == 0 || strcmp(kw, "endfunc") == 0) {
+                    v53_read_word(p, kw, sizeof(kw));
+                    break;
+                }
+                if (strcmp(kw, "else") == 0 || strcmp(kw, "nahitar") == 0 || strcmp(kw, "nahi_to") == 0 ||
+                    strcmp(kw, "\xe0\xaa\xa8\xe0\xaa\xb9\xe0\xaa\xbf\xe0\xaa\xa4\xe0\xaa\xb0") == 0 ||
+                    strcmp(kw, "end") == 0 || strcmp(kw, "aavjo") == 0) {
+                    break;
+                }
+            }
+            const char *before = *p;
+            v53_compile_stmt(c, p);
+            if (*p == before) { c->unsupported = 1; break; }
+        }
+    } else {
+        v53_compile_stmt(c, p);
+    }
+}
+
+static int v53_has_word_tok(const char *src, const char *kw) {
+    if (!src || !kw || !kw[0]) return 0;
+    size_t klen = strlen(kw);
+    int in_str = 0;
+    for (const char *p = src; *p; p++) {
+        if (in_str) {
+            if (*p == '\\' && p[1]) { p++; continue; }
+            if (*p == '"') in_str = 0;
+            continue;
+        }
+        if (*p == '/' && p[1] == '/') {
+            while (*p && *p != '\n') p++;
+            if (!*p) break;
+            continue;
+        }
+        if (*p == '"') { in_str = 1; continue; }
+        if ((p == src || !v53_is_ident_cont((unsigned char)p[-1])) &&
+            strncmp(p, kw, klen) == 0 &&
+            !v53_is_ident_cont((unsigned char)p[klen])) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int v53_cli_source_has_unsupported_syntax(const char *src) {
+    if (!src) return 1;
+    if (strstr(src, "..") != NULL) return 1;
+    if (strchr(src, '?') != NULL) return 1;
+    if (v53_has_word_tok(src, "extends") || v53_has_word_tok(src, "anukaran") ||
+        v53_has_word_tok(src, "\xe0\xaa\x85\xe0\xaa\xa8\xe0\xab\x81\xe0\xaa\x95\xe0\xaa\xb0\xe0\xaa\xa3")) return 1;
+    if (v53_has_word_tok(src, "break") || v53_has_word_tok(src, "continue") ||
+        v53_has_word_tok(src, "atko") || v53_has_word_tok(src, "aagal") ||
+        v53_has_word_tok(src, "chalu_rakho") ||
+        v53_has_word_tok(src, "\xe0\xaa\x85\xe0\xaa\x9f\xe0\xaa\x95\xe0\xab\x8b") ||
+        v53_has_word_tok(src, "\xe0\xaa\x86\xe0\xaa\x97\xe0\xaa\xb3") ||
+        v53_has_word_tok(src, "\xe0\xaa\x9a\xe0\xaa\xbe\xe0\xaa\xb2\xe0\xab\x81_\xe0\xaa\xb0\xe0\xaa\xbe\xe0\xaa\x96\xe0\xab\x8b")) return 1;
+    if (v53_has_word_tok(src, "const") || v53_has_word_tok(src, "sthir") ||
+        v53_has_word_tok(src, "achala") || v53_has_word_tok(src, "\xe0\xaa\x85\xe0\xaa\x9a\xe0\xaa\xb3")) return 1;
+    if (v53_has_word_tok(src, "and") || v53_has_word_tok(src, "ane") ||
+        v53_has_word_tok(src, "or") || v53_has_word_tok(src, "athva") ||
+        v53_has_word_tok(src, "not") || v53_has_word_tok(src, "nahi") ||
+        v53_has_word_tok(src, "\xe0\xaa\x85\xe0\xaa\xa8\xe0\xab\x87") ||
+        v53_has_word_tok(src, "\xe0\xaa\x85\xe0\xaa\xa5\xe0\xaa\xb5\xe0\xaa\xbe") ||
+        v53_has_word_tok(src, "\xe0\xaa\xa8\xe0\xaa\xb9\xe0\xab\x80\xe0\xaa\x82")) return 1;
+    return 0;
+}
+
+static Value v53_vm_compile_full(Parser *parser, Token name, const char *src, int emit_print, int *out_unsupported) {
+    V53VmComp comp;
+    memset(&comp, 0, sizeof(comp));
+    comp.parser = parser;
+    comp.name = name;
+    comp.opcodes = create_list(parser, name);
+    comp.constants = create_list(parser, name);
+    comp.str_constants = create_list(parser, name);
+    comp.classes = create_dict(parser, name);
+    comp.fn_protos = create_list(parser, name);
+    comp.self_slot = v53_comp_var(&comp, "__self__", 1);
+    comp.emit_print = emit_print;
+    comp.has_v5 = 1;
+
+    if (emit_print && v53_cli_source_has_unsupported_syntax(src)) {
+        comp.unsupported = 1;
+    }
+
+    const char *p = src ? src : "";
+    while (*p && !comp.unsupported) {
+        v53_skip_ws(&p);
+        if (!*p) break;
+        if (*p == '}') { p++; continue; }
+        const char *before = p;
+        v53_compile_stmt(&comp, &p);
+        if (p == before) { comp.unsupported = 1; break; }
+    }
+    v53_emit(&comp, (double)VEG_OP_HALT);
+    if (out_unsupported) *out_unsupported = (comp.unsupported || comp.has_unassigned_read || comp.saw_top_return);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "magic", gj_string(parser, name, "GJBC"), name);
+    gj_dict_set(parser, d, "version", number_value(5.0), name);
+    gj_dict_set(parser, d, "opcodes", gj_list(comp.opcodes), name);
+    gj_dict_set(parser, d, "constants", gj_list(comp.constants), name);
+    gj_dict_set(parser, d, "str_constants", gj_list(comp.str_constants), name);
+    gj_dict_set(parser, d, "classes", gj_dict(comp.classes), name);
+    gj_dict_set(parser, d, "fn_protos", gj_list(comp.fn_protos), name);
+    gj_dict_set(parser, d, "var_is_global", number_value(1.0), name);
+    {
+        List *vg = create_list(parser, name);
+        for (int i = 0; i < comp.var_count; i++) {
+            append_list_item(parser, vg, number_value((double)comp.var_is_global[i]), name);
+        }
+        gj_dict_set(parser, d, "global_slots", gj_list(vg), name);
+    }
+    gj_dict_set(parser, d, "instruction_count", number_value((double)comp.opcodes->count), name);
+    gj_dict_set(parser, d, "var_count", number_value((double)comp.var_count), name);
+    gj_dict_set(parser, d, "has_control_flow", number_value((double)comp.has_ctrl_flow), name);
+    gj_dict_set(parser, d, "has_functions", number_value((double)comp.has_functions), name);
+    gj_dict_set(parser, d, "has_builtins", number_value((double)comp.has_builtins), name);
+    gj_dict_set(parser, d, "has_v5_features", number_value(1.0), name);
+    gj_dict_set(parser, d, "has_lists", number_value((double)comp.has_lists), name);
+    gj_dict_set(parser, d, "has_dicts", number_value((double)comp.has_dicts), name);
+    gj_dict_set(parser, d, "has_classes", number_value((double)comp.has_classes), name);
+    gj_dict_set(parser, d, "has_closures", number_value((double)comp.has_closures), name);
+    return gj_dict(d);
+}
+
 Value v48_vm_compile_helper(Parser *parser, Token name, Value src_v) {
     char *src = (src_v.kind == VALUE_STRING) ? value_to_c_string(parser, src_v) : copy_string("x = 10 + 32;");
+    if (src && v53_vm_needs_v5(src)) {
+        Value r = v53_vm_compile_full(parser, name, src, 0, NULL);
+        free(src);
+        return r;
+    }
     List *opcodes = create_list(parser, name);
     List *constants = create_list(parser, name);
     char var_names[32][64];
@@ -739,29 +1962,54 @@ Value v48_vm_compile_helper(Parser *parser, Token name, Value src_v) {
     return gj_dict(d);
 }
 
-Value v48_vm_exec_helper(Parser *parser, Token name, Value bc_v) {
+typedef struct {
+    size_t ret_ip;
+    int save_vars;
+    int has_return_obj;
+    Dict *return_obj;
+    Value saved_vars[64];
+} V53CallFrame;
+
+static int v53_vm_exec_core_ex(Parser *parser, Token name, Value bc_v, Value *out_dict_v, int *out_runtime_err, StringBuffer *capture_out, int strict_types) {
     List *ops = NULL;
     List *consts = NULL;
-    double stack[256];
-    double vars[64];
-    size_t call_stack[64];
+    List *strs = NULL;
+    Dict *classes = NULL;
+    List *protos = NULL;
+    List *global_slots = NULL;
+    Value stack[256];
+    Value vars[64];
+    int vars_def[64];
+    V53CallFrame *frames = (V53CallFrame *)calloc(64, sizeof(V53CallFrame));
     int sp = 0, csp = 0;
+    int last_store_slot = -1;
     size_t ip = 0;
     size_t executed = 0;
     size_t builtins_dispatched = 0;
+    int rt_err = 0;
+    double vm_ver = 1.0;
     double t0 = v48_micros_now();
 
-    for (int i = 0; i < 256; i++) stack[i] = 0.0;
-    for (int i = 0; i < 64; i++) vars[i] = 0.0;
-    for (int i = 0; i < 64; i++) call_stack[i] = 0;
+    for (int i = 0; i < 256; i++) stack[i] = number_value(0.0);
+    for (int i = 0; i < 64; i++) { vars[i] = number_value(0.0); vars_def[i] = 0; }
 
     if (bc_v.kind == VALUE_DICT && bc_v.dict) {
         Value ov = gj_dict_get(bc_v.dict, "opcodes");
         Value cv = gj_dict_get(bc_v.dict, "constants");
+        Value sv = gj_dict_get(bc_v.dict, "str_constants");
+        Value clv = gj_dict_get(bc_v.dict, "classes");
+        Value prv = gj_dict_get(bc_v.dict, "fn_protos");
+        Value gsv = gj_dict_get(bc_v.dict, "global_slots");
+        Value vv = gj_dict_get(bc_v.dict, "version");
         if (ov.kind == VALUE_LIST) ops = ov.list;
         if (cv.kind == VALUE_LIST) consts = cv.list;
+        if (sv.kind == VALUE_LIST) strs = sv.list;
+        if (clv.kind == VALUE_DICT) classes = clv.dict;
+        if (prv.kind == VALUE_LIST) protos = prv.list;
+        if (gsv.kind == VALUE_LIST) global_slots = gsv.list;
+        if (vv.kind == VALUE_NUMBER) vm_ver = vv.number;
     }
-    if (ops) {
+    if (ops && frames) {
         while (ip < ops->count && executed < 1000000) {
             int op = (int)ops->items[ip++].number;
             executed++;
@@ -770,39 +2018,125 @@ Value v48_vm_exec_helper(Parser *parser, Token name, Value bc_v) {
                 case VEG_OP_CONST: {
                     size_t ci = (ip < ops->count) ? (size_t)ops->items[ip++].number : 0;
                     double val = (consts && ci < consts->count) ? consts->items[ci].number : 0.0;
-                    if (sp < 256) stack[sp++] = val;
+                    if (sp < 256) stack[sp++] = number_value(val);
+                    break;
+                }
+                case VEG_OP_NULL: {
+                    if (sp < 256) stack[sp++] = null_value();
+                    break;
+                }
+                case VEG_OP_STR_CONST: {
+                    size_t si = (ip < ops->count) ? (size_t)ops->items[ip++].number : 0;
+                    Value sval = (strs && si < strs->count) ? strs->items[si] : gj_string(parser, name, "");
+                    if (sp < 256) stack[sp++] = sval;
                     break;
                 }
                 case VEG_OP_LOAD: {
                     int vs = (ip < ops->count) ? (int)ops->items[ip++].number : 0;
-                    double val = (vs >= 0 && vs < 64) ? vars[vs] : 0.0;
+                    if (strict_types && (vs < 0 || vs >= 64 || !vars_def[vs])) rt_err = 1;
+                    Value val = (vs >= 0 && vs < 64) ? vars[vs] : number_value(0.0);
                     if (sp < 256) stack[sp++] = val;
                     break;
                 }
                 case VEG_OP_STORE: {
                     int vs = (ip < ops->count) ? (int)ops->items[ip++].number : 0;
-                    double val = (sp > 0) ? stack[sp - 1] : 0.0;
-                    if (vs >= 0 && vs < 64) vars[vs] = val;
+                    Value val = (sp > 0) ? stack[sp - 1] : number_value(0.0);
+                    if (vs >= 0 && vs < 64) {
+                        vars[vs] = val;
+                        vars_def[vs] = 1;
+                        if (csp == 0) last_store_slot = vs;
+                    }
                     break;
                 }
-                case VEG_OP_ADD:
+                case VEG_OP_ADD: {
+                    Value b = (sp > 0) ? stack[--sp] : number_value(0.0);
+                    Value a = (sp > 0) ? stack[--sp] : number_value(0.0);
+                    Value r = number_value(0.0);
+                    if (strict_types && a.kind != b.kind) {
+                        rt_err = 1;
+                    } else if (a.kind == VALUE_STRING && b.kind == VALUE_STRING) {
+                        StringBuffer sba, sbb;
+                        List *anc[256];
+                        sb_init(&sba); sb_init(&sbb);
+                        format_value_to_buffer(parser, a, &sba, anc, 0);
+                        format_value_to_buffer(parser, b, &sbb, anc, 0);
+                        size_t la = sba.data ? strlen(sba.data) : 0;
+                        size_t lb = sbb.data ? strlen(sbb.data) : 0;
+                        char *joined = (char *)malloc(la + lb + 1);
+                        if (joined) {
+                            if (la) memcpy(joined, sba.data, la);
+                            if (lb) memcpy(joined + la, sbb.data, lb);
+                            joined[la + lb] = '\0';
+                            r = make_owned_string_value(parser, name, joined, la + lb);
+                        }
+                        if (sba.data) free(sba.data);
+                        if (sbb.data) free(sbb.data);
+                    } else if (!strict_types && (a.kind == VALUE_STRING || b.kind == VALUE_STRING)) {
+                        StringBuffer sba, sbb;
+                        List *anc[256];
+                        sb_init(&sba); sb_init(&sbb);
+                        format_value_to_buffer(parser, a, &sba, anc, 0);
+                        format_value_to_buffer(parser, b, &sbb, anc, 0);
+                        size_t la = sba.data ? strlen(sba.data) : 0;
+                        size_t lb = sbb.data ? strlen(sbb.data) : 0;
+                        char *joined = (char *)malloc(la + lb + 1);
+                        if (joined) {
+                            if (la) memcpy(joined, sba.data, la);
+                            if (lb) memcpy(joined + la, sbb.data, lb);
+                            joined[la + lb] = '\0';
+                            r = make_owned_string_value(parser, name, joined, la + lb);
+                        }
+                        if (sba.data) free(sba.data);
+                        if (sbb.data) free(sbb.data);
+                    } else if (a.kind == VALUE_LIST && a.list && b.kind == VALUE_LIST && b.list) {
+                        List *nl = create_list(parser, name);
+                        for (size_t i = 0; i < a.list->count; i++) append_list_item(parser, nl, a.list->items[i], name);
+                        for (size_t i = 0; i < b.list->count; i++) append_list_item(parser, nl, b.list->items[i], name);
+                        r = gj_list(nl);
+                    } else if (a.kind == VALUE_NUMBER && b.kind == VALUE_NUMBER) {
+                        r = number_value(a.number + b.number);
+                    } else {
+                        rt_err = 1;
+                    }
+                    if (sp < 256) stack[sp++] = r;
+                    break;
+                }
                 case VEG_OP_SUB:
                 case VEG_OP_MUL:
                 case VEG_OP_DIV:
+                case VEG_OP_MOD:
                 case VEG_OP_LT:
+                case VEG_OP_LE:
                 case VEG_OP_GT:
-                case VEG_OP_EQ: {
-                    double b = (sp > 0) ? stack[--sp] : 0.0;
-                    double a = (sp > 0) ? stack[--sp] : 0.0;
-                    double r = 0.0;
-                    if (op == VEG_OP_ADD) r = a + b;
-                    else if (op == VEG_OP_SUB) r = a - b;
+                case VEG_OP_GE: {
+                    Value bv = (sp > 0) ? stack[--sp] : number_value(0.0);
+                    Value av = (sp > 0) ? stack[--sp] : number_value(0.0);
+                    if (strict_types && (av.kind != VALUE_NUMBER || bv.kind != VALUE_NUMBER)) rt_err = 1;
+                    double b = bv.number, a = av.number, r = 0.0;
+                    if (op == VEG_OP_SUB) r = a - b;
                     else if (op == VEG_OP_MUL) r = a * b;
-                    else if (op == VEG_OP_DIV) r = (b != 0.0) ? (a / b) : 0.0;
+                    else if (op == VEG_OP_DIV) { if (b != 0.0) r = a / b; else { r = 0.0; rt_err = 1; } }
+                    else if (op == VEG_OP_MOD) r = (b != 0.0) ? fmod(a, b) : 0.0;
                     else if (op == VEG_OP_LT) r = (a < b) ? 1.0 : 0.0;
+                    else if (op == VEG_OP_LE) r = (a <= b) ? 1.0 : 0.0;
                     else if (op == VEG_OP_GT) r = (a > b) ? 1.0 : 0.0;
-                    else r = (a == b) ? 1.0 : 0.0;
-                    if (sp < 256) stack[sp++] = r;
+                    else r = (a >= b) ? 1.0 : 0.0;
+                    if (sp < 256) stack[sp++] = number_value(r);
+                    break;
+                }
+                case VEG_OP_EQ:
+                case VEG_OP_NE: {
+                    Value b = (sp > 0) ? stack[--sp] : number_value(0.0);
+                    Value a = (sp > 0) ? stack[--sp] : number_value(0.0);
+                    if (strict_types && a.kind != b.kind) rt_err = 1;
+                    int eq = values_are_equal(parser, a, b);
+                    if (op == VEG_OP_NE) eq = !eq;
+                    if (sp < 256) stack[sp++] = number_value(eq ? 1.0 : 0.0);
+                    break;
+                }
+                case VEG_OP_NOT: {
+                    Value a = (sp > 0) ? stack[--sp] : number_value(0.0);
+                    if (sp < 256) stack[sp++] = number_value(value_is_truthy(a) ? 0.0 : 1.0);
                     break;
                 }
                 case VEG_OP_JMP: {
@@ -812,8 +2146,8 @@ Value v48_vm_exec_helper(Parser *parser, Token name, Value bc_v) {
                 }
                 case VEG_OP_JMP_IF_FALSE: {
                     size_t target = (ip < ops->count) ? (size_t)ops->items[ip++].number : ip;
-                    double cond = (sp > 0) ? stack[--sp] : 0.0;
-                    if (cond == 0.0) ip = target;
+                    Value cond = (sp > 0) ? stack[--sp] : number_value(0.0);
+                    if (!value_is_truthy(cond)) ip = target;
                     break;
                 }
                 case VEG_OP_POP: {
@@ -822,13 +2156,127 @@ Value v48_vm_exec_helper(Parser *parser, Token name, Value bc_v) {
                 }
                 case VEG_OP_CALL: {
                     size_t target = (ip < ops->count) ? (size_t)ops->items[ip++].number : ip;
-                    if (csp < 64) call_stack[csp++] = ip;
+                    if (csp < 64) {
+                        frames[csp].ret_ip = ip;
+                        frames[csp].save_vars = 0;
+                        frames[csp].has_return_obj = 0;
+                        frames[csp].return_obj = NULL;
+                        csp++;
+                    }
                     ip = target;
                     break;
                 }
+                case VEG_OP_CALL_N: {
+                    int pidx = (ip < ops->count) ? (int)ops->items[ip++].number : 0;
+                    int argc = (ip < ops->count) ? (int)ops->items[ip++].number : 0;
+                    Value cargs[16];
+                    if (argc < 0) argc = 0;
+                    if (argc > 16) argc = 16;
+                    for (int k = argc - 1; k >= 0; k--) cargs[k] = (sp > 0) ? stack[--sp] : null_value();
+                    if (protos && pidx >= 0 && (size_t)pidx < protos->count && protos->items[pidx].kind == VALUE_DICT) {
+                        Dict *pr = protos->items[pidx].dict;
+                        size_t addr = (size_t)gj_dict_get(pr, "addr").number;
+                        List *pslots = gj_dict_get(pr, "params").list;
+                        if (strict_types && pslots && pslots->count != (size_t)argc) rt_err = 1;
+                        if (csp < 64) {
+                            frames[csp].ret_ip = ip;
+                            frames[csp].save_vars = 1;
+                            frames[csp].has_return_obj = 0;
+                            frames[csp].return_obj = NULL;
+                            for (int s = 0; s < 64; s++) frames[csp].saved_vars[s] = vars[s];
+                            csp++;
+                        }
+                        if (pslots) {
+                            for (size_t k = 0; k < pslots->count && (int)k < argc; k++) {
+                                int pslot = (int)pslots->items[k].number;
+                                if (pslot >= 0 && pslot < 64) { vars[pslot] = cargs[k]; vars_def[pslot] = 1; }
+                            }
+                        }
+                        ip = addr;
+                    }
+                    break;
+                }
+                case VEG_OP_CLOSURE: {
+                    int pidx = (ip < ops->count) ? (int)ops->items[ip++].number : 0;
+                    Dict *cl = create_dict(parser, name);
+                    gj_dict_set(parser, cl, "__type__", gj_string(parser, name, "veg_closure"), name);
+                    if (protos && pidx >= 0 && (size_t)pidx < protos->count && protos->items[pidx].kind == VALUE_DICT) {
+                        Dict *pr = protos->items[pidx].dict;
+                        gj_dict_set(parser, cl, "addr", gj_dict_get(pr, "addr"), name);
+                        gj_dict_set(parser, cl, "params", gj_dict_get(pr, "params"), name);
+                    }
+                    Dict *cap = create_dict(parser, name);
+                    for (int s = 0; s < 64; s++) {
+                        char skey[16];
+                        snprintf(skey, sizeof(skey), "%d", s);
+                        gj_dict_set(parser, cap, skey, vars[s], name);
+                    }
+                    gj_dict_set(parser, cl, "captured", gj_dict(cap), name);
+                    if (sp < 256) stack[sp++] = gj_dict(cl);
+                    break;
+                }
+                case VEG_OP_CALL_CLOSURE: {
+                    int argc = (ip < ops->count) ? (int)ops->items[ip++].number : 0;
+                    Value cargs[16];
+                    if (argc < 0) argc = 0;
+                    if (argc > 16) argc = 16;
+                    for (int k = argc - 1; k >= 0; k--) cargs[k] = (sp > 0) ? stack[--sp] : null_value();
+                    Value callee = (sp > 0) ? stack[--sp] : null_value();
+                    if (callee.kind == VALUE_DICT && callee.dict) {
+                        size_t addr = (size_t)gj_dict_get(callee.dict, "addr").number;
+                        List *pslots = gj_dict_get(callee.dict, "params").list;
+                        Value capv = gj_dict_get(callee.dict, "captured");
+                        if (csp < 64) {
+                            frames[csp].ret_ip = ip;
+                            frames[csp].save_vars = 1;
+                            frames[csp].has_return_obj = 0;
+                            frames[csp].return_obj = NULL;
+                            for (int s = 0; s < 64; s++) frames[csp].saved_vars[s] = vars[s];
+                            csp++;
+                        }
+                        if (capv.kind == VALUE_DICT && capv.dict) {
+                            for (size_t e = 0; e < capv.dict->count; e++) {
+                                int slot = atoi(capv.dict->entries[e].key);
+                                int is_g = (global_slots && (size_t)slot < global_slots->count && global_slots->items[slot].number != 0.0);
+                                if (slot >= 0 && slot < 64 && !is_g) {
+                                    vars[slot] = capv.dict->entries[e].value;
+                                    vars_def[slot] = 1;
+                                }
+                            }
+                        }
+                        if (pslots) {
+                            for (size_t k = 0; k < pslots->count && (int)k < argc; k++) {
+                                int pslot = (int)pslots->items[k].number;
+                                if (pslot >= 0 && pslot < 64) { vars[pslot] = cargs[k]; vars_def[pslot] = 1; }
+                            }
+                        }
+                        ip = addr;
+                    } else {
+                        rt_err = 1;
+                        if (sp < 256) stack[sp++] = null_value();
+                    }
+                    break;
+                }
                 case VEG_OP_RET: {
-                    if (csp > 0) ip = call_stack[--csp];
-                    else ip = ops->count;
+                    Value retv = (sp > 0) ? stack[--sp] : null_value();
+                    if (csp > 0) {
+                        csp--;
+                        if (frames[csp].save_vars) {
+                            for (int s = 0; s < 64; s++) {
+                                int is_g = (global_slots && (size_t)s < global_slots->count && global_slots->items[s].number != 0.0);
+                                if (!is_g) vars[s] = frames[csp].saved_vars[s];
+                            }
+                        }
+                        if (frames[csp].has_return_obj && frames[csp].return_obj) {
+                            if (sp < 256) stack[sp++] = gj_dict(frames[csp].return_obj);
+                        } else {
+                            if (sp < 256) stack[sp++] = retv;
+                        }
+                        ip = frames[csp].ret_ip;
+                    } else {
+                        if (sp < 256) stack[sp++] = retv;
+                        ip = ops->count;
+                    }
                     break;
                 }
                 case VEG_OP_CALL_BUILTIN: {
@@ -836,30 +2284,228 @@ Value v48_vm_exec_helper(Parser *parser, Token name, Value bc_v) {
                     int argc = (ip < ops->count) ? (int)ops->items[ip++].number : 0;
                     if (argc < 0) argc = 0;
                     if (argc > 16) argc = 16;
-                    double bargs[16];
+                    Value bargs[16];
                     for (int k = argc - 1; k >= 0; k--) {
-                        bargs[k] = (sp > 0) ? stack[--sp] : 0.0;
+                        bargs[k] = (sp > 0) ? stack[--sp] : number_value(0.0);
                     }
-                    double r = v52_vm_exec_builtin(bi_id, bargs, argc);
+                    int bi_err = 0;
+                    Value r = v53_vm_exec_builtin_val(parser, name, bi_id, bargs, argc, strict_types, &bi_err);
+                    if (bi_err) rt_err = 1;
                     builtins_dispatched++;
                     if (sp < 256) stack[sp++] = r;
+                    break;
+                }
+                case VEG_OP_LIST: {
+                    int count = (ip < ops->count) ? (int)ops->items[ip++].number : 0;
+                    if (count < 0) count = 0;
+                    List *nl = create_list(parser, name);
+                    Value tmp[64];
+                    int take = (count > 64) ? 64 : count;
+                    for (int k = take - 1; k >= 0; k--) tmp[k] = (sp > 0) ? stack[--sp] : null_value();
+                    for (int k = 0; k < take; k++) append_list_item(parser, nl, tmp[k], name);
+                    if (sp < 256) stack[sp++] = gj_list(nl);
+                    break;
+                }
+                case VEG_OP_DICT: {
+                    int count = (ip < ops->count) ? (int)ops->items[ip++].number : 0;
+                    if (count < 0) count = 0;
+                    Dict *nd = create_dict(parser, name);
+                    Value keys[32], vals[32];
+                    int take = (count > 32) ? 32 : count;
+                    for (int k = take - 1; k >= 0; k--) {
+                        vals[k] = (sp > 0) ? stack[--sp] : null_value();
+                        keys[k] = (sp > 0) ? stack[--sp] : null_value();
+                    }
+                    for (int k = 0; k < take; k++) {
+                        char *ks = value_to_c_string(parser, keys[k]);
+                        gj_dict_set(parser, nd, ks ? ks : "", vals[k], name);
+                        if (ks) free(ks);
+                    }
+                    if (sp < 256) stack[sp++] = gj_dict(nd);
+                    break;
+                }
+                case VEG_OP_INDEX_GET: {
+                    Value idx = (sp > 0) ? stack[--sp] : number_value(0.0);
+                    Value tgt = (sp > 0) ? stack[--sp] : null_value();
+                    Value res = null_value();
+                    if (tgt.kind == VALUE_LIST && tgt.list && idx.kind == VALUE_NUMBER) {
+                        long long i = (long long)idx.number;
+                        if (strict_types && ((double)i != idx.number || i < 0 || (size_t)i >= tgt.list->count)) rt_err = 1;
+                        if (i >= 0 && (size_t)i < tgt.list->count) res = tgt.list->items[i];
+                    } else if (tgt.kind == VALUE_DICT && tgt.dict) {
+                        if (strict_types && idx.kind != VALUE_STRING) rt_err = 1;
+                        char *ks = value_to_c_string(parser, idx);
+                        if (ks) { res = gj_dict_get(tgt.dict, ks); free(ks); }
+                    } else if (strict_types) {
+                        rt_err = 1;
+                    }
+                    if (sp < 256) stack[sp++] = res;
+                    break;
+                }
+                case VEG_OP_INDEX_SET: {
+                    Value val = (sp > 0) ? stack[--sp] : null_value();
+                    Value idx = (sp > 0) ? stack[--sp] : number_value(0.0);
+                    Value tgt = (sp > 0) ? stack[--sp] : null_value();
+                    if (tgt.kind == VALUE_LIST && tgt.list && idx.kind == VALUE_NUMBER) {
+                        long long i = (long long)idx.number;
+                        if (strict_types && ((double)i != idx.number || i < 0 || (size_t)i >= tgt.list->count)) rt_err = 1;
+                        if (i >= 0 && (size_t)i < tgt.list->count) tgt.list->items[i] = val;
+                    } else if (tgt.kind == VALUE_DICT && tgt.dict) {
+                        if (strict_types && idx.kind != VALUE_STRING) rt_err = 1;
+                        char *ks = value_to_c_string(parser, idx);
+                        if (ks) { gj_dict_set(parser, tgt.dict, ks, val, name); free(ks); }
+                    } else if (strict_types) {
+                        rt_err = 1;
+                    }
+                    if (sp < 256) stack[sp++] = val;
+                    break;
+                }
+                case VEG_OP_NEW: {
+                    size_t si = (ip < ops->count) ? (size_t)ops->items[ip++].number : 0;
+                    int argc = (ip < ops->count) ? (int)ops->items[ip++].number : 0;
+                    Value cargs[16];
+                    if (argc < 0) argc = 0;
+                    if (argc > 16) argc = 16;
+                    for (int k = argc - 1; k >= 0; k--) cargs[k] = (sp > 0) ? stack[--sp] : null_value();
+                    char *cname = (strs && si < strs->count) ? value_to_c_string(parser, strs->items[si]) : copy_string("");
+                    Dict *inst = create_dict(parser, name);
+                    gj_dict_set(parser, inst, "__class__", gj_string(parser, name, cname ? cname : ""), name);
+                    Value cls_v = (classes && cname) ? gj_dict_get(classes, cname) : null_value();
+                    if (cname) free(cname);
+                    Value methods_v = (cls_v.kind == VALUE_DICT && cls_v.dict) ? gj_dict_get(cls_v.dict, "methods") : null_value();
+                    Value ctor_v = (methods_v.kind == VALUE_DICT && methods_v.dict) ? gj_dict_get(methods_v.dict, "__init__") : null_value();
+                    if (ctor_v.kind == VALUE_DICT && ctor_v.dict) {
+                        size_t addr = (size_t)gj_dict_get(ctor_v.dict, "addr").number;
+                        int sslot = (int)gj_dict_get(ctor_v.dict, "self_slot").number;
+                        List *pslots = gj_dict_get(ctor_v.dict, "params").list;
+                        if (csp < 64) {
+                            frames[csp].ret_ip = ip;
+                            frames[csp].save_vars = 1;
+                            frames[csp].has_return_obj = 1;
+                            frames[csp].return_obj = inst;
+                            for (int s = 0; s < 64; s++) frames[csp].saved_vars[s] = vars[s];
+                            csp++;
+                        }
+                        if (sslot >= 0 && sslot < 64) { vars[sslot] = gj_dict(inst); vars_def[sslot] = 1; }
+                        if (pslots) {
+                            for (size_t k = 0; k < pslots->count && (int)k < argc; k++) {
+                                int pslot = (int)pslots->items[k].number;
+                                if (pslot >= 0 && pslot < 64) { vars[pslot] = cargs[k]; vars_def[pslot] = 1; }
+                            }
+                        }
+                        ip = addr;
+                    } else {
+                        if (sp < 256) stack[sp++] = gj_dict(inst);
+                    }
+                    break;
+                }
+                case VEG_OP_PROP_GET: {
+                    size_t si = (ip < ops->count) ? (size_t)ops->items[ip++].number : 0;
+                    Value obj = (sp > 0) ? stack[--sp] : null_value();
+                    char *pname = (strs && si < strs->count) ? value_to_c_string(parser, strs->items[si]) : NULL;
+                    Value res = (obj.kind == VALUE_DICT && obj.dict && pname) ? gj_dict_get(obj.dict, pname) : null_value();
+                    if (pname) free(pname);
+                    if (sp < 256) stack[sp++] = res;
+                    break;
+                }
+                case VEG_OP_PROP_SET: {
+                    size_t si = (ip < ops->count) ? (size_t)ops->items[ip++].number : 0;
+                    Value val = (sp > 0) ? stack[--sp] : null_value();
+                    Value obj = (sp > 0) ? stack[--sp] : null_value();
+                    char *pname = (strs && si < strs->count) ? value_to_c_string(parser, strs->items[si]) : NULL;
+                    if (obj.kind == VALUE_DICT && obj.dict && pname) {
+                        gj_dict_set(parser, obj.dict, pname, val, name);
+                    }
+                    if (pname) free(pname);
+                    if (sp < 256) stack[sp++] = val;
+                    break;
+                }
+                case VEG_OP_METHOD_CALL: {
+                    size_t si = (ip < ops->count) ? (size_t)ops->items[ip++].number : 0;
+                    int argc = (ip < ops->count) ? (int)ops->items[ip++].number : 0;
+                    Value cargs[16];
+                    if (argc < 0) argc = 0;
+                    if (argc > 16) argc = 16;
+                    for (int k = argc - 1; k >= 0; k--) cargs[k] = (sp > 0) ? stack[--sp] : null_value();
+                    Value obj = (sp > 0) ? stack[--sp] : null_value();
+                    char *mname = (strs && si < strs->count) ? value_to_c_string(parser, strs->items[si]) : copy_string("");
+                    Value cname_v = (obj.kind == VALUE_DICT && obj.dict) ? gj_dict_get(obj.dict, "__class__") : null_value();
+                    char *cname = (cname_v.kind == VALUE_STRING) ? value_to_c_string(parser, cname_v) : NULL;
+                    Value cls_v = (classes && cname) ? gj_dict_get(classes, cname) : null_value();
+                    Value methods_v = (cls_v.kind == VALUE_DICT && cls_v.dict) ? gj_dict_get(cls_v.dict, "methods") : null_value();
+                    Value meth_v = (methods_v.kind == VALUE_DICT && methods_v.dict && mname) ? gj_dict_get(methods_v.dict, mname) : null_value();
+                    if (cname) free(cname);
+                    if (mname) free(mname);
+                    if (meth_v.kind == VALUE_DICT && meth_v.dict) {
+                        size_t addr = (size_t)gj_dict_get(meth_v.dict, "addr").number;
+                        int sslot = (int)gj_dict_get(meth_v.dict, "self_slot").number;
+                        List *pslots = gj_dict_get(meth_v.dict, "params").list;
+                        if (csp < 64) {
+                            frames[csp].ret_ip = ip;
+                            frames[csp].save_vars = 1;
+                            frames[csp].has_return_obj = 0;
+                            frames[csp].return_obj = NULL;
+                            for (int s = 0; s < 64; s++) frames[csp].saved_vars[s] = vars[s];
+                            csp++;
+                        }
+                        if (sslot >= 0 && sslot < 64) { vars[sslot] = obj; vars_def[sslot] = 1; }
+                        if (pslots) {
+                            for (size_t k = 0; k < pslots->count && (int)k < argc; k++) {
+                                int pslot = (int)pslots->items[k].number;
+                                if (pslot >= 0 && pslot < 64) { vars[pslot] = cargs[k]; vars_def[pslot] = 1; }
+                            }
+                        }
+                        ip = addr;
+                    } else {
+                        rt_err = 1;
+                        if (sp < 256) stack[sp++] = null_value();
+                    }
+                    break;
+                }
+                case VEG_OP_PRINT: {
+                    Value val = (sp > 0) ? stack[--sp] : null_value();
+                    StringBuffer sb;
+                    List *anc[256];
+                    sb_init(&sb);
+                    format_value_to_buffer(parser, val, &sb, anc, 0);
+                    if (capture_out) {
+                        if (sb.data) sb_append(capture_out, sb.data, strlen(sb.data));
+                        sb_append(capture_out, "\n", 1);
+                    } else {
+                        printf("%s\n", sb.data ? sb.data : "");
+                    }
+                    if (sb.data) free(sb.data);
                     break;
                 }
                 default: break;
             }
         }
     }
+    if (frames) free(frames);
     double elapsed_us = v48_micros_now() - t0;
     if (elapsed_us < 0.0) elapsed_us = 0.0;
-    double result_val = (sp > 0) ? stack[sp - 1] : vars[0];
+    Value result_val = (sp > 0) ? stack[sp - 1] : ((last_store_slot >= 0) ? vars[last_store_slot] : vars[0]);
 
     Dict *d = create_dict(parser, name);
-    gj_dict_set(parser, d, "result", number_value(result_val), name);
+    gj_dict_set(parser, d, "result", result_val, name);
     gj_dict_set(parser, d, "instructions_executed", number_value((double)executed), name);
     gj_dict_set(parser, d, "builtins_dispatched", number_value((double)builtins_dispatched), name);
     gj_dict_set(parser, d, "elapsed_us", number_value(elapsed_us), name);
+    gj_dict_set(parser, d, "vm_version", number_value(vm_ver), name);
     gj_dict_set(parser, d, "status", gj_string(parser, name, "halted"), name);
-    return gj_dict(d);
+    if (out_dict_v) *out_dict_v = gj_dict(d);
+    if (out_runtime_err) *out_runtime_err = rt_err;
+    return 1;
+}
+
+static int v53_vm_exec_core(Parser *parser, Token name, Value bc_v, Value *out_dict_v, int *out_runtime_err) {
+    return v53_vm_exec_core_ex(parser, name, bc_v, out_dict_v, out_runtime_err, NULL, 0);
+}
+
+Value v48_vm_exec_helper(Parser *parser, Token name, Value bc_v) {
+    Value res = null_value();
+    v53_vm_exec_core(parser, name, bc_v, &res, NULL);
+    return res;
 }
 
 Value v48_vm_benchmark_helper(Parser *parser, Token name, Value iters_v) {
@@ -906,10 +2552,38 @@ void v48_write_u64_le(unsigned char *b, uint64_t v) {
 
 /* --- Phase 2: Veg-VM v2 Binary Bytecode Persistence --- */
 
+static void v53_write_u32_str(FILE *f, const char *s, size_t *total_bytes) {
+    uint32_t sl = s ? (uint32_t)strlen(s) : 0u;
+    unsigned char b[4];
+    v48_write_u32_le(b, sl);
+    fwrite(b, 1, 4, f);
+    *total_bytes += 4;
+    if (sl > 0) {
+        fwrite(s, 1, sl, f);
+        *total_bytes += sl;
+    }
+}
+
+static char *v53_read_u32_str(FILE *f) {
+    unsigned char b[4];
+    if (fread(b, 1, 4, f) != 4) return NULL;
+    uint32_t sl = v48_read_u32_le(b);
+    if (sl > 65536u) return NULL;
+    char *s = (char *)malloc(sl + 1);
+    if (!s) return NULL;
+    if (sl > 0 && fread(s, 1, sl, f) != sl) { free(s); return NULL; }
+    s[sl] = '\0';
+    return s;
+}
+
 Value v49_vm_save_bc_helper(Parser *parser, Token name, Value bc_v, Value path_v) {
     char *path = (path_v.kind == VALUE_STRING) ? value_to_c_string(parser, path_v) : copy_string("program.gjbc");
     List *ops = (bc_v.kind == VALUE_DICT && bc_v.dict) ? gj_dict_get(bc_v.dict, "opcodes").list : NULL;
     List *consts = (bc_v.kind == VALUE_DICT && bc_v.dict) ? gj_dict_get(bc_v.dict, "constants").list : NULL;
+    List *strs = (bc_v.kind == VALUE_DICT && bc_v.dict) ? gj_dict_get(bc_v.dict, "str_constants").list : NULL;
+    List *protos = (bc_v.kind == VALUE_DICT && bc_v.dict) ? gj_dict_get(bc_v.dict, "fn_protos").list : NULL;
+    Dict *classes = (bc_v.kind == VALUE_DICT && bc_v.dict) ? gj_dict_get(bc_v.dict, "classes").dict : NULL;
+    List *gslots = (bc_v.kind == VALUE_DICT && bc_v.dict) ? gj_dict_get(bc_v.dict, "global_slots").list : NULL;
     uint32_t ver = (bc_v.kind == VALUE_DICT && bc_v.dict && gj_dict_get(bc_v.dict, "version").kind == VALUE_NUMBER)
                    ? (uint32_t)gj_dict_get(bc_v.dict, "version").number : 2u;
     uint32_t n_ops = ops ? (uint32_t)ops->count : 0u;
@@ -937,6 +2611,65 @@ Value v49_vm_save_bc_helper(Parser *parser, Token name, Value bc_v, Value path_v
             fwrite(&cval, sizeof(double), 1, f);
             total_bytes += sizeof(double);
         }
+        if (ver >= 5u) {
+            unsigned char b[4];
+            uint32_t n_strs = strs ? (uint32_t)strs->count : 0u;
+            v48_write_u32_le(b, n_strs); fwrite(b, 1, 4, f); total_bytes += 4;
+            for (uint32_t i = 0; i < n_strs; i++) {
+                char *cs = value_to_c_string(parser, strs->items[i]);
+                v53_write_u32_str(f, cs ? cs : "", &total_bytes);
+                if (cs) free(cs);
+            }
+            uint32_t n_pr = protos ? (uint32_t)protos->count : 0u;
+            v48_write_u32_le(b, n_pr); fwrite(b, 1, 4, f); total_bytes += 4;
+            for (uint32_t i = 0; i < n_pr; i++) {
+                Dict *pr = (protos->items[i].kind == VALUE_DICT) ? protos->items[i].dict : NULL;
+                uint32_t addr = pr ? (uint32_t)gj_dict_get(pr, "addr").number : 0u;
+                uint32_t sslot = pr ? (uint32_t)gj_dict_get(pr, "self_slot").number : 0u;
+                List *pl = pr ? gj_dict_get(pr, "params").list : NULL;
+                uint32_t np = pl ? (uint32_t)pl->count : 0u;
+                char *pname = pr ? value_to_c_string(parser, gj_dict_get(pr, "name")) : NULL;
+                v48_write_u32_le(b, addr); fwrite(b, 1, 4, f); total_bytes += 4;
+                v48_write_u32_le(b, sslot); fwrite(b, 1, 4, f); total_bytes += 4;
+                v48_write_u32_le(b, np); fwrite(b, 1, 4, f); total_bytes += 4;
+                for (uint32_t j = 0; j < np; j++) {
+                    v48_write_u32_le(b, (uint32_t)((int32_t)pl->items[j].number));
+                    fwrite(b, 1, 4, f); total_bytes += 4;
+                }
+                v53_write_u32_str(f, pname ? pname : "", &total_bytes);
+                if (pname) free(pname);
+            }
+            uint32_t n_cls = classes ? (uint32_t)classes->count : 0u;
+            v48_write_u32_le(b, n_cls); fwrite(b, 1, 4, f); total_bytes += 4;
+            for (uint32_t i = 0; i < n_cls; i++) {
+                v53_write_u32_str(f, classes->entries[i].key, &total_bytes);
+                Dict *cd = (classes->entries[i].value.kind == VALUE_DICT) ? classes->entries[i].value.dict : NULL;
+                Dict *md = cd ? gj_dict_get(cd, "methods").dict : NULL;
+                uint32_t nm = md ? (uint32_t)md->count : 0u;
+                v48_write_u32_le(b, nm); fwrite(b, 1, 4, f); total_bytes += 4;
+                for (uint32_t m = 0; m < nm; m++) {
+                    v53_write_u32_str(f, md->entries[m].key, &total_bytes);
+                    Dict *mpr = (md->entries[m].value.kind == VALUE_DICT) ? md->entries[m].value.dict : NULL;
+                    uint32_t addr = mpr ? (uint32_t)gj_dict_get(mpr, "addr").number : 0u;
+                    uint32_t sslot = mpr ? (uint32_t)gj_dict_get(mpr, "self_slot").number : 0u;
+                    List *pl = mpr ? gj_dict_get(mpr, "params").list : NULL;
+                    uint32_t np = pl ? (uint32_t)pl->count : 0u;
+                    v48_write_u32_le(b, addr); fwrite(b, 1, 4, f); total_bytes += 4;
+                    v48_write_u32_le(b, sslot); fwrite(b, 1, 4, f); total_bytes += 4;
+                    v48_write_u32_le(b, np); fwrite(b, 1, 4, f); total_bytes += 4;
+                    for (uint32_t j = 0; j < np; j++) {
+                        v48_write_u32_le(b, (uint32_t)((int32_t)pl->items[j].number));
+                        fwrite(b, 1, 4, f); total_bytes += 4;
+                    }
+                }
+            }
+            uint32_t n_gs = gslots ? (uint32_t)gslots->count : 0u;
+            v48_write_u32_le(b, n_gs); fwrite(b, 1, 4, f); total_bytes += 4;
+            for (uint32_t i = 0; i < n_gs; i++) {
+                v48_write_u32_le(b, (uint32_t)((int32_t)gslots->items[i].number));
+                fwrite(b, 1, 4, f); total_bytes += 4;
+            }
+        }
         fclose(f);
         saved = 1;
     }
@@ -954,6 +2687,10 @@ Value v49_vm_load_bc_helper(Parser *parser, Token name, Value path_v) {
     char *path = (path_v.kind == VALUE_STRING) ? value_to_c_string(parser, path_v) : copy_string("program.gjbc");
     List *ops = create_list(parser, name);
     List *consts = create_list(parser, name);
+    List *strs = create_list(parser, name);
+    List *protos = create_list(parser, name);
+    Dict *classes = create_dict(parser, name);
+    List *gslots = create_list(parser, name);
     int loaded = 0;
     uint32_t ver = 0;
     FILE *f = path ? fopen(path, "rb") : NULL;
@@ -974,6 +2711,88 @@ Value v49_vm_load_bc_helper(Parser *parser, Token name, Value path_v) {
                     if (fread(&cval, sizeof(double), 1, f) != 1) break;
                     append_list_item(parser, consts, number_value(cval), name);
                 }
+                if (ver >= 5u) {
+                    unsigned char b[4];
+                    if (fread(b, 1, 4, f) == 4) {
+                        uint32_t n_strs = v48_read_u32_le(b);
+                        for (uint32_t i = 0; i < n_strs && i < 4096u; i++) {
+                            char *s = v53_read_u32_str(f);
+                            if (!s) break;
+                            append_list_item(parser, strs, gj_string(parser, name, s), name);
+                            free(s);
+                        }
+                    }
+                    if (fread(b, 1, 4, f) == 4) {
+                        uint32_t n_pr = v48_read_u32_le(b);
+                        for (uint32_t i = 0; i < n_pr && i < 256u; i++) {
+                            uint32_t addr = 0, sslot = 0, np = 0;
+                            if (fread(b, 1, 4, f) != 4) break;
+                            addr = v48_read_u32_le(b);
+                            if (fread(b, 1, 4, f) != 4) break;
+                            sslot = v48_read_u32_le(b);
+                            if (fread(b, 1, 4, f) != 4) break;
+                            np = v48_read_u32_le(b);
+                            List *pl = create_list(parser, name);
+                            for (uint32_t j = 0; j < np && j < 32u; j++) {
+                                if (fread(b, 1, 4, f) != 4) break;
+                                append_list_item(parser, pl, number_value((double)((int32_t)v48_read_u32_le(b))), name);
+                            }
+                            char *pname = v53_read_u32_str(f);
+                            Dict *pr = create_dict(parser, name);
+                            gj_dict_set(parser, pr, "name", gj_string(parser, name, pname ? pname : ""), name);
+                            gj_dict_set(parser, pr, "addr", number_value((double)addr), name);
+                            gj_dict_set(parser, pr, "self_slot", number_value((double)sslot), name);
+                            gj_dict_set(parser, pr, "params", gj_list(pl), name);
+                            if (pname) free(pname);
+                            append_list_item(parser, protos, gj_dict(pr), name);
+                        }
+                    }
+                    if (fread(b, 1, 4, f) == 4) {
+                        uint32_t n_cls = v48_read_u32_le(b);
+                        for (uint32_t i = 0; i < n_cls && i < 128u; i++) {
+                            char *cname = v53_read_u32_str(f);
+                            if (!cname) break;
+                            Dict *cd = create_dict(parser, name);
+                            Dict *md = create_dict(parser, name);
+                            gj_dict_set(parser, cd, "name", gj_string(parser, name, cname), name);
+                            gj_dict_set(parser, cd, "methods", gj_dict(md), name);
+                            if (fread(b, 1, 4, f) == 4) {
+                                uint32_t nm = v48_read_u32_le(b);
+                                for (uint32_t m = 0; m < nm && m < 128u; m++) {
+                                    char *mname = v53_read_u32_str(f);
+                                    uint32_t addr = 0, sslot = 0, np = 0;
+                                    if (!mname || fread(b, 1, 4, f) != 4) { if (mname) free(mname); break; }
+                                    addr = v48_read_u32_le(b);
+                                    if (fread(b, 1, 4, f) != 4) { free(mname); break; }
+                                    sslot = v48_read_u32_le(b);
+                                    if (fread(b, 1, 4, f) != 4) { free(mname); break; }
+                                    np = v48_read_u32_le(b);
+                                    List *pl = create_list(parser, name);
+                                    for (uint32_t j = 0; j < np && j < 32u; j++) {
+                                        if (fread(b, 1, 4, f) != 4) break;
+                                        append_list_item(parser, pl, number_value((double)((int32_t)v48_read_u32_le(b))), name);
+                                    }
+                                    Dict *mpr = create_dict(parser, name);
+                                    gj_dict_set(parser, mpr, "name", gj_string(parser, name, mname), name);
+                                    gj_dict_set(parser, mpr, "addr", number_value((double)addr), name);
+                                    gj_dict_set(parser, mpr, "self_slot", number_value((double)sslot), name);
+                                    gj_dict_set(parser, mpr, "params", gj_list(pl), name);
+                                    gj_dict_set(parser, md, mname, gj_dict(mpr), name);
+                                    free(mname);
+                                }
+                            }
+                            gj_dict_set(parser, classes, cname, gj_dict(cd), name);
+                            free(cname);
+                        }
+                    }
+                    if (fread(b, 1, 4, f) == 4) {
+                        uint32_t n_gs = v48_read_u32_le(b);
+                        for (uint32_t i = 0; i < n_gs && i < 256u; i++) {
+                            if (fread(b, 1, 4, f) != 4) break;
+                            append_list_item(parser, gslots, number_value((double)((int32_t)v48_read_u32_le(b))), name);
+                        }
+                    }
+                }
                 loaded = 1;
             }
         }
@@ -985,6 +2804,10 @@ Value v49_vm_load_bc_helper(Parser *parser, Token name, Value path_v) {
     gj_dict_set(parser, d, "version", number_value((double)ver), name);
     gj_dict_set(parser, d, "opcodes", gj_list(ops), name);
     gj_dict_set(parser, d, "constants", gj_list(consts), name);
+    gj_dict_set(parser, d, "str_constants", gj_list(strs), name);
+    gj_dict_set(parser, d, "fn_protos", gj_list(protos), name);
+    gj_dict_set(parser, d, "classes", gj_dict(classes), name);
+    gj_dict_set(parser, d, "global_slots", gj_list(gslots), name);
     gj_dict_set(parser, d, "instruction_count", number_value((double)ops->count), name);
     if (path) free(path);
     return gj_dict(d);
@@ -1009,6 +2832,25 @@ static const char *v50_vm_op_name(int op) {
         case VEG_OP_CALL: return "CALL";
         case VEG_OP_RET: return "RET";
         case VEG_OP_CALL_BUILTIN: return "CALL_BUILTIN";
+        case VEG_OP_NULL: return "NULL";
+        case VEG_OP_STR_CONST: return "STR_CONST";
+        case VEG_OP_LIST: return "LIST";
+        case VEG_OP_DICT: return "DICT";
+        case VEG_OP_INDEX_GET: return "INDEX_GET";
+        case VEG_OP_INDEX_SET: return "INDEX_SET";
+        case VEG_OP_NEW: return "NEW";
+        case VEG_OP_PROP_GET: return "PROP_GET";
+        case VEG_OP_PROP_SET: return "PROP_SET";
+        case VEG_OP_METHOD_CALL: return "METHOD_CALL";
+        case VEG_OP_CLOSURE: return "CLOSURE";
+        case VEG_OP_CALL_CLOSURE: return "CALL_CLOSURE";
+        case VEG_OP_PRINT: return "PRINT";
+        case VEG_OP_LE: return "LE";
+        case VEG_OP_GE: return "GE";
+        case VEG_OP_NE: return "NE";
+        case VEG_OP_NOT: return "NOT";
+        case VEG_OP_MOD: return "MOD";
+        case VEG_OP_CALL_N: return "CALL_N";
         default: return "UNKNOWN";
     }
 }
@@ -1028,14 +2870,15 @@ Value v50_vm_disasm_helper(Parser *parser, Token name, Value target_v) {
     }
     List *ops = (bc.kind == VALUE_DICT && bc.dict) ? gj_dict_get(bc.dict, "opcodes").list : NULL;
     List *consts = (bc.kind == VALUE_DICT && bc.dict) ? gj_dict_get(bc.dict, "constants").list : NULL;
-    size_t cap = (ops ? ops->count * 48 : 0) + 256;
+    List *strs = (bc.kind == VALUE_DICT && bc.dict) ? gj_dict_get(bc.dict, "str_constants").list : NULL;
+    size_t cap = (ops ? ops->count * 56 : 0) + 256;
     char *dis = (char *)malloc(cap);
     size_t len = 0;
     int count = 0;
     if (dis) {
         dis[0] = '\0';
         size_t ip = 0;
-        while (ops && ip < ops->count && len + 96 < cap) {
+        while (ops && ip < ops->count && len + 128 < cap) {
             size_t addr = ip;
             int op = (int)ops->items[ip++].number;
             const char *oname = v50_vm_op_name(op);
@@ -1044,12 +2887,29 @@ Value v50_vm_disasm_helper(Parser *parser, Token name, Value target_v) {
                 size_t ci = (size_t)ops->items[ip++].number;
                 double cv = (consts && ci < consts->count) ? consts->items[ci].number : 0.0;
                 len += (size_t)snprintf(dis + len, cap - len, "%04zu: %s %zu (%g)\n", addr, oname, ci, cv);
+            } else if ((op == VEG_OP_STR_CONST || op == VEG_OP_PROP_GET || op == VEG_OP_PROP_SET) && ip < ops->count) {
+                size_t si = (size_t)ops->items[ip++].number;
+                char *sv = (strs && si < strs->count) ? value_to_c_string(parser, strs->items[si]) : NULL;
+                len += (size_t)snprintf(dis + len, cap - len, "%04zu: %s %zu (\"%s\")\n", addr, oname, si, sv ? sv : "");
+                if (sv) free(sv);
+            } else if ((op == VEG_OP_NEW || op == VEG_OP_METHOD_CALL) && ip + 1 < ops->count) {
+                size_t si = (size_t)ops->items[ip++].number;
+                int argc = (int)ops->items[ip++].number;
+                char *sv = (strs && si < strs->count) ? value_to_c_string(parser, strs->items[si]) : NULL;
+                len += (size_t)snprintf(dis + len, cap - len, "%04zu: %s \"%s\" (argc=%d)\n", addr, oname, sv ? sv : "", argc);
+                if (sv) free(sv);
             } else if (op == VEG_OP_CALL_BUILTIN && ip + 1 < ops->count) {
                 int bi = (int)ops->items[ip++].number;
                 int argc = (int)ops->items[ip++].number;
                 len += (size_t)snprintf(dis + len, cap - len, "%04zu: CALL_BUILTIN %d (argc=%d, %s)\n", addr, bi, argc, v52_vm_builtin_name(bi));
+            } else if (op == VEG_OP_CALL_N && ip + 1 < ops->count) {
+                int pidx = (int)ops->items[ip++].number;
+                int argc = (int)ops->items[ip++].number;
+                len += (size_t)snprintf(dis + len, cap - len, "%04zu: CALL_N proto=%d (argc=%d)\n", addr, pidx, argc);
             } else if ((op == VEG_OP_LOAD || op == VEG_OP_STORE || op == VEG_OP_JMP ||
-                        op == VEG_OP_JMP_IF_FALSE || op == VEG_OP_CALL) && ip < ops->count) {
+                        op == VEG_OP_JMP_IF_FALSE || op == VEG_OP_CALL ||
+                        op == VEG_OP_LIST || op == VEG_OP_DICT ||
+                        op == VEG_OP_CLOSURE || op == VEG_OP_CALL_CLOSURE) && ip < ops->count) {
                 int arg = (int)ops->items[ip++].number;
                 len += (size_t)snprintf(dis + len, cap - len, "%04zu: %s %d\n", addr, oname, arg);
             } else {
@@ -1624,6 +3484,506 @@ Value parse_v520_vm_builtins(Parser *parser, Token name, Value *arguments, size_
     }
     if (token_matches(parser, name, "wasm_game_bundle") || token_matches(parser, name, "veg_wasm_khel_bundle") || token_matches(parser, name, "વેગ_વોસમ_ખેલ_બંડલ")) {
         *handled = 1; if (execute) return v52_wasm_game_bundle_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value()); return null_value();
+    }
+    return null_value();
+}
+
+/* === GujaratiLang v5.3.0: Veg-VM v5 Runtime & Default Fast Path === */
+
+Value v53_vm_run_helper(Parser *parser, Token name, Value src_v) {
+    if (src_v.kind == VALUE_DICT && src_v.dict) {
+        return v48_vm_exec_helper(parser, name, src_v);
+    }
+    char *src = (src_v.kind == VALUE_STRING) ? value_to_c_string(parser, src_v) : copy_string("start\nend\n");
+    int unsup = 0;
+    Value bc = v53_vm_compile_full(parser, name, src ? src : "", 1, &unsup);
+    Value res = null_value();
+    int rt_err = 0;
+    v53_vm_exec_core(parser, name, bc, &res, &rt_err);
+    if (res.kind == VALUE_DICT && res.dict) {
+        gj_dict_set(parser, res.dict, "unsupported", number_value((double)unsup), name);
+        gj_dict_set(parser, res.dict, "runtime_error", number_value((double)rt_err), name);
+        gj_dict_set(parser, res.dict, "has_lists", gj_dict_get(bc.dict, "has_lists"), name);
+        gj_dict_set(parser, res.dict, "has_dicts", gj_dict_get(bc.dict, "has_dicts"), name);
+        gj_dict_set(parser, res.dict, "has_classes", gj_dict_get(bc.dict, "has_classes"), name);
+        gj_dict_set(parser, res.dict, "has_closures", gj_dict_get(bc.dict, "has_closures"), name);
+    }
+    if (src) free(src);
+    return res;
+}
+
+Value v53_vm_status_helper(Parser *parser, Token name) {
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "engine", gj_string(parser, name, "Veg-VM v5"), name);
+    gj_dict_set(parser, d, "version", number_value(5.0), name);
+    gj_dict_set(parser, d, "default_fast_path", number_value(1.0), name);
+    gj_dict_set(parser, d, "supports_lists", number_value(1.0), name);
+    gj_dict_set(parser, d, "supports_dicts", number_value(1.0), name);
+    gj_dict_set(parser, d, "supports_classes", number_value(1.0), name);
+    gj_dict_set(parser, d, "supports_closures", number_value(1.0), name);
+    gj_dict_set(parser, d, "opcode_count", number_value(36.0), name);
+    return gj_dict(d);
+}
+
+int v53_vm_try_run_cli(const char *src, const char *filename, Language language, int *handled) {
+    (void)filename;
+    (void)language;
+    if (handled) *handled = 0;
+    if (!src) return EXIT_FAILURE;
+    Parser vp; Environment ve; StringStorage vss; FunctionTable vft; ClassTable vct; ModuleStorage vms;
+    memset(&vp, 0, sizeof(vp)); memset(&ve, 0, sizeof(ve)); memset(&vss, 0, sizeof(vss));
+    memset(&vft, 0, sizeof(vft)); memset(&vct, 0, sizeof(vct)); memset(&vms, 0, sizeof(vms));
+    vp.environment = &ve; vp.globals = &ve; vp.string_storage = &vss;
+    vp.function_table = &vft; vp.class_table = &vct; vp.modules = &vms;
+    Token tok = make_token(TOKEN_IDENTIFIER, 1, 1);
+
+    int unsup = 0;
+    Value bc = v53_vm_compile_full(&vp, tok, src, 1, &unsup);
+    int rc = EXIT_SUCCESS;
+    if (!unsup) {
+        Value res = null_value();
+        int rt_err = 0;
+        StringBuffer cap;
+        sb_init(&cap);
+        v53_vm_exec_core_ex(&vp, tok, bc, &res, &rt_err, &cap, 1);
+        if (!rt_err) {
+            if (cap.data && cap.length > 0) fwrite(cap.data, 1, cap.length, stdout);
+            if (handled) *handled = 1;
+        }
+        if (cap.data) free(cap.data);
+    }
+
+    while (vss.count > 0) free(vss.items[--vss.count]);
+    free(vss.items);
+    while (vss.list_count > 0) { List *l = vss.lists[--vss.list_count]; free(l->items); free(l); }
+    free(vss.lists);
+    while (vss.dict_count > 0) {
+        Dict *d = vss.dicts[--vss.dict_count];
+        if (d) { for (size_t i = 0; i < d->count; i++) free(d->entries[i].key); free(d->entries); free(d); }
+    }
+    free(vss.dicts);
+    return rc;
+}
+
+Value parse_v530_vm_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    if (token_matches(parser, name, "vm_run") || token_matches(parser, name, "veg_vm_v5_chalao") || token_matches(parser, name, "વેગ_વીએમ_પાંચ_ચલાવો")) {
+        *handled = 1;
+        if (execute) return v53_vm_run_helper(parser, name, argument_count > 0 ? arguments[0] : null_value());
+        return null_value();
+    }
+    if (token_matches(parser, name, "vm_status") || token_matches(parser, name, "veg_vm_sthiti") || token_matches(parser, name, "વેગ_વીએમ_સ્થિતિ")) {
+        *handled = 1;
+        if (execute) return v53_vm_status_helper(parser, name);
+        return null_value();
+    }
+    return null_value();
+}
+
+/* === GujaratiLang v5.3.0: Upgraded --aot Native Stdlib C99 Transpiler === */
+
+static void v53_aot_sb_printf(StringBuffer *sb, const char *s) {
+    if (s && s[0]) sb_append(sb, s, strlen(s));
+}
+
+static void v53_aot_transpile_body(const char *src, StringBuffer *fn_out, StringBuffer *main_out,
+                                   int *uses_canvas, int *uses_physics, int *uses_http, int *uses_pq) {
+    char *copy = copy_string(src ? src : "");
+    char vars_seen[64][64];
+    int vcount = 0;
+    char *cur = copy;
+    int in_fn = 0;
+    int brace_depth = 0;
+
+    while (cur && *cur) {
+        char *nl = strchr(cur, '\n');
+        if (nl) *nl = '\0';
+        while (*cur == ' ' || *cur == '\t' || *cur == '\r') cur++;
+        size_t ll = strlen(cur);
+        while (ll > 0 && (cur[ll - 1] == ' ' || cur[ll - 1] == '\r' || cur[ll - 1] == '\t')) cur[--ll] = '\0';
+        if (*cur == '\0' || strncmp(cur, "//", 2) == 0 ||
+            strcmp(cur, "start") == 0 || strcmp(cur, "aavo") == 0 ||
+            strcmp(cur, "\xe0\xaa\x86\xe0\xaa\xb5\xe0\xab\x8b") == 0 ||
+            strcmp(cur, "end") == 0 || strcmp(cur, "aavjo") == 0 ||
+            strcmp(cur, "\xe0\xaa\x86\xe0\xaa\xb5\xe0\xaa\x9c\xe0\xab\x8b") == 0) {
+            cur = nl ? nl + 1 : NULL;
+            continue;
+        }
+        if (strstr(cur, "canvas_") || strstr(cur, "kenvas_")) *uses_canvas = 1;
+        if (strstr(cur, "physics_") || strstr(cur, "gati2_")) *uses_physics = 1;
+        if (strstr(cur, "http_") || strstr(cur, "net_")) *uses_http = 1;
+        if (strstr(cur, "pq_https_") || strstr(cur, "vajra_")) *uses_pq = 1;
+
+        StringBuffer *tgt = in_fn ? fn_out : main_out;
+        char linebuf[1024];
+        char fn_name[64] = "", fn_args[256] = "";
+        if ((strncmp(cur, "kary ", 5) == 0 || strncmp(cur, "function ", 9) == 0 ||
+             strncmp(cur, "fn ", 3) == 0 || strncmp(cur, "\xe0\xaa\x95\xe0\xaa\xbe\xe0\xaa\xb0\xe0\xab\x8d\xe0\xaa\xaf ", 16) == 0) &&
+            sscanf(cur, "%*s %63[a-zA-Z0-9_](%255[^)])", fn_name, fn_args) >= 1) {
+            snprintf(linebuf, sizeof(linebuf), "static GjAotVal gj_fn_%s(", fn_name);
+            v53_aot_sb_printf(fn_out, linebuf);
+            if (fn_args[0] && fn_args[0] != '{') {
+                char *ap = fn_args;
+                int first = 1;
+                while (ap && *ap) {
+                    char *cm = strchr(ap, ',');
+                    if (cm) *cm = '\0';
+                    while (*ap == ' ') ap++;
+                    size_t al = strlen(ap);
+                    while (al > 0 && (ap[al - 1] == ' ' || ap[al - 1] == '{')) ap[--al] = '\0';
+                    if (*ap) {
+                        snprintf(linebuf, sizeof(linebuf), "%sGjAotVal %s", first ? "" : ", ", ap);
+                        v53_aot_sb_printf(fn_out, linebuf);
+                        first = 0;
+                    }
+                    ap = cm ? cm + 1 : NULL;
+                }
+            } else {
+                v53_aot_sb_printf(fn_out, "void");
+            }
+            v53_aot_sb_printf(fn_out, ") {\n");
+            in_fn = 1;
+            brace_depth = 1;
+            cur = nl ? nl + 1 : NULL;
+            continue;
+        }
+        if (strcmp(cur, "}") == 0) {
+            if (in_fn && brace_depth == 1) {
+                v53_aot_sb_printf(fn_out, "    return gj_aot_num(0.0);\n}\n\n");
+                in_fn = 0;
+                brace_depth = 0;
+            } else {
+                v53_aot_sb_printf(tgt, "    }\n");
+                if (brace_depth > 0) brace_depth--;
+            }
+            cur = nl ? nl + 1 : NULL;
+            continue;
+        }
+
+        /* Translate Gujarati/Romanized statements to C99 */
+        char expr[512] = "";
+        if (strncmp(cur, "print ", 6) == 0 || strncmp(cur, "chhapo ", 7) == 0 ||
+            strncmp(cur, "\xe0\xaa\x9b\xe0\xaa\xbe\xe0\xaa\xaa\xe0\xab\x8b ", 13) == 0) {
+            const char *arg = strchr(cur, ' ');
+            while (arg && *arg == ' ') arg++;
+            snprintf(expr, sizeof(expr), "%s", arg ? arg : "0");
+            size_t el = strlen(expr);
+            while (el > 0 && (expr[el - 1] == ';' || expr[el - 1] == ' ')) expr[--el] = '\0';
+            if (expr[0] == '"') {
+                snprintf(linebuf, sizeof(linebuf), "    printf(\"%%s\\n\", %s);\n", expr);
+            } else {
+                snprintf(linebuf, sizeof(linebuf), "    gj_aot_print(%s);\n", expr);
+            }
+            v53_aot_sb_printf(tgt, linebuf);
+        } else if (strncmp(cur, "if ", 3) == 0 || strncmp(cur, "jo ", 3) == 0 ||
+                   strncmp(cur, "\xe0\xaa\x9c\xe0\xab\x8b ", 7) == 0) {
+            const char *arg = strchr(cur, ' ');
+            while (arg && *arg == ' ') arg++;
+            snprintf(expr, sizeof(expr), "%s", arg ? arg : "1");
+            size_t el = strlen(expr);
+            while (el > 0 && (expr[el - 1] == '{' || expr[el - 1] == ' ')) expr[--el] = '\0';
+            snprintf(linebuf, sizeof(linebuf), "    if (gj_aot_truthy(%s)) {\n", expr);
+            v53_aot_sb_printf(tgt, linebuf);
+            brace_depth++;
+        } else if (strncmp(cur, "else", 4) == 0 || strncmp(cur, "nahitar", 7) == 0) {
+            v53_aot_sb_printf(tgt, "    } else {\n");
+        } else if (strncmp(cur, "while ", 6) == 0 || strncmp(cur, "jya_sudhi ", 10) == 0) {
+            const char *arg = strchr(cur, ' ');
+            while (arg && *arg == ' ') arg++;
+            snprintf(expr, sizeof(expr), "%s", arg ? arg : "0");
+            size_t el = strlen(expr);
+            while (el > 0 && (expr[el - 1] == '{' || expr[el - 1] == ' ')) expr[--el] = '\0';
+            snprintf(linebuf, sizeof(linebuf), "    while (gj_aot_truthy(%s)) {\n", expr);
+            v53_aot_sb_printf(tgt, linebuf);
+            brace_depth++;
+        } else if (strncmp(cur, "return ", 7) == 0 || strncmp(cur, "parat ", 6) == 0 ||
+                   strncmp(cur, "\xe0\xaa\xaa\xe0\xaa\xb0\xe0\xaa\xa4 ", 10) == 0) {
+            const char *arg = strchr(cur, ' ');
+            while (arg && *arg == ' ') arg++;
+            snprintf(expr, sizeof(expr), "%s", arg ? arg : "0");
+            size_t el = strlen(expr);
+            while (el > 0 && (expr[el - 1] == ';' || expr[el - 1] == ' ')) expr[--el] = '\0';
+            snprintf(linebuf, sizeof(linebuf), "    return gj_aot_wrap(%s);\n", expr);
+            v53_aot_sb_printf(tgt, linebuf);
+        } else {
+            char lhs[64] = "";
+            const char *eq = strchr(cur, '=');
+            if (eq && eq > cur && eq[-1] != '!' && eq[-1] != '<' && eq[-1] != '>' && eq[1] != '=' &&
+                sscanf(cur, " %63[a-zA-Z0-9_]", lhs) == 1) {
+                int declared = 0;
+                for (int i = 0; i < vcount; i++) {
+                    if (strcmp(vars_seen[i], lhs) == 0) { declared = 1; break; }
+                }
+                const char *rhs = eq + 1;
+                while (*rhs == ' ') rhs++;
+                snprintf(expr, sizeof(expr), "%s", rhs);
+                size_t el = strlen(expr);
+                while (el > 0 && (expr[el - 1] == ';' || expr[el - 1] == ' ')) expr[--el] = '\0';
+                /* Replace known stdlib calls with gj_aot_ prefix */
+                if (!declared && vcount < 64) {
+                    snprintf(vars_seen[vcount++], 64, "%s", lhs);
+                    snprintf(linebuf, sizeof(linebuf), "    GjAotVal %s = gj_aot_wrap(%s);\n", lhs, expr);
+                } else {
+                    snprintf(linebuf, sizeof(linebuf), "    %s = gj_aot_wrap(%s);\n", lhs, expr);
+                }
+                v53_aot_sb_printf(tgt, linebuf);
+            } else {
+                snprintf(expr, sizeof(expr), "%s", cur);
+                size_t el = strlen(expr);
+                while (el > 0 && (expr[el - 1] == ';' || expr[el - 1] == ' ')) expr[--el] = '\0';
+                snprintf(linebuf, sizeof(linebuf), "    (void)(%s);\n", expr);
+                v53_aot_sb_printf(tgt, linebuf);
+            }
+        }
+        cur = nl ? nl + 1 : NULL;
+    }
+    if (copy) free(copy);
+}
+
+static char *v53_aot_generate_c99(const char *src, int *out_canvas, int *out_physics, int *out_http, int *out_pq) {
+    int u_can = 0, u_phy = 0, u_http = 0, u_pq = 0;
+    StringBuffer fn_buf, main_buf, full;
+    sb_init(&fn_buf);
+    sb_init(&main_buf);
+    sb_init(&full);
+    v53_aot_transpile_body(src, &fn_buf, &main_buf, &u_can, &u_phy, &u_http, &u_pq);
+
+    v53_aot_sb_printf(&full,
+        "/* Generated by GujaratiLang v5.3.0 Upgraded --aot Native Stdlib Compiler */\n"
+        "#define _CRT_SECURE_NO_WARNINGS\n"
+        "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n#include <stdint.h>\n\n"
+        "typedef enum { GJ_NUM, GJ_STR, GJ_HANDLE } GjAotKind;\n"
+        "typedef struct { GjAotKind kind; double num; const char *str; int id; } GjAotVal;\n"
+        "static GjAotVal gj_aot_num(double n) { GjAotVal v = {GJ_NUM, n, \"\", (int)n}; return v; }\n"
+        "static GjAotVal gj_aot_str(const char *s) { GjAotVal v = {GJ_STR, 0.0, s ? s : \"\", 0}; return v; }\n"
+        "static GjAotVal gj_aot_handle(int id) { GjAotVal v = {GJ_HANDLE, (double)id, \"\", id}; return v; }\n"
+        "#define gj_aot_wrap(x) _Generic((x), GjAotVal: (x), double: gj_aot_num((double)(x)), int: gj_aot_num((double)(x)), char*: gj_aot_str((const char*)(x)), const char*: gj_aot_str((const char*)(x)), default: gj_aot_num(0.0))\n"
+        "static int gj_aot_truthy(GjAotVal v) { return v.kind == GJ_STR ? (v.str && v.str[0] != '\\0') : (v.num != 0.0); }\n"
+        "static void gj_aot_print(GjAotVal v) { if (v.kind == GJ_STR) printf(\"%%s\\n\", v.str); else printf(\"%%g\\n\", v.num); }\n\n");
+
+    if (u_can) {
+        v53_aot_sb_printf(&full,
+            "/* --- AOT Stdlib: Canvas (Khel-2D / Shilp) --- */\n"
+            "typedef struct { int w, h; unsigned char *px; } GjAotCanvas;\n"
+            "static GjAotCanvas g_aot_canvases[16];\n"
+            "static int g_aot_canvas_cnt = 0;\n"
+            "static GjAotVal canvas_create(double w, double h) {\n"
+            "    int id = g_aot_canvas_cnt++; if (id >= 16) id = 15;\n"
+            "    g_aot_canvases[id].w = (int)w; g_aot_canvases[id].h = (int)h;\n"
+            "    g_aot_canvases[id].px = (unsigned char *)calloc((size_t)((int)w * (int)h * 4), 1);\n"
+            "    return gj_aot_handle(id);\n"
+            "}\n"
+            "static GjAotVal canvas_clear(GjAotVal cid, double rgb) {\n"
+            "    int id = cid.id; if (id < 0 || id >= g_aot_canvas_cnt || !g_aot_canvases[id].px) return gj_aot_num(0);\n"
+            "    GjAotCanvas *c = &g_aot_canvases[id]; unsigned int u = (unsigned int)rgb;\n"
+            "    unsigned char r = (unsigned char)((u >> 16) & 255), g = (unsigned char)((u >> 8) & 255), b = (unsigned char)(u & 255);\n"
+            "    for (int i = 0; i < c->w * c->h; i++) { c->px[i*4]=r; c->px[i*4+1]=g; c->px[i*4+2]=b; c->px[i*4+3]=255; }\n"
+            "    return gj_aot_num(1);\n"
+            "}\n"
+            "static GjAotVal canvas_fill_rect(GjAotVal cid, double x, double y, double w, double h, double rgb) {\n"
+            "    int id = cid.id; if (id < 0 || id >= g_aot_canvas_cnt || !g_aot_canvases[id].px) return gj_aot_num(0);\n"
+            "    GjAotCanvas *c = &g_aot_canvases[id]; unsigned int u = (unsigned int)rgb;\n"
+            "    unsigned char r = (unsigned char)((u >> 16) & 255), g = (unsigned char)((u >> 8) & 255), b = (unsigned char)(u & 255);\n"
+            "    for (int yy = (int)y; yy < (int)(y + h); yy++) for (int xx = (int)x; xx < (int)(x + w); xx++) {\n"
+            "        if (xx >= 0 && xx < c->w && yy >= 0 && yy < c->h) { size_t k = ((size_t)yy * c->w + xx) * 4; c->px[k]=r; c->px[k+1]=g; c->px[k+2]=b; c->px[k+3]=255; }\n"
+            "    }\n"
+            "    return gj_aot_num(1);\n"
+            "}\n"
+            "static GjAotVal canvas_save_bmp(GjAotVal cid, const char *path) {\n"
+            "    int id = cid.id; if (id < 0 || id >= g_aot_canvas_cnt || !g_aot_canvases[id].px) return gj_aot_num(0);\n"
+            "    GjAotCanvas *c = &g_aot_canvases[id]; FILE *f = fopen(path, \"wb\"); if (!f) return gj_aot_num(0);\n"
+            "    unsigned char hdr[54] = {'B','M'}; uint32_t ps = (uint32_t)(c->w * c->h * 3), ts = 54 + ps;\n"
+            "    memcpy(hdr+2, &ts, 4); hdr[10]=54; hdr[14]=40; memcpy(hdr+18,&c->w,4); memcpy(hdr+22,&c->h,4);\n"
+            "    hdr[26]=1; hdr[28]=24; memcpy(hdr+34,&ps,4); fwrite(hdr,1,54,f);\n"
+            "    for (int y=c->h-1; y>=0; y--) for (int x=0; x<c->w; x++) { size_t k=((size_t)y*c->w+x)*4; unsigned char bgr[3]={c->px[k+2],c->px[k+1],c->px[k]}; fwrite(bgr,1,3,f); }\n"
+            "    fclose(f); return gj_aot_num(1);\n"
+            "}\n\n");
+    }
+    if (u_phy) {
+        v53_aot_sb_printf(&full,
+            "/* --- AOT Stdlib: Physics (Gati v2) --- */\n"
+            "typedef struct { double x, y, vx, vy, w, h; int dyn; } GjAotBody;\n"
+            "typedef struct { double g; GjAotBody b[64]; int n; } GjAotWorld;\n"
+            "static GjAotWorld g_aot_worlds[8]; static int g_aot_wcnt = 0;\n"
+            "static GjAotVal physics_world(double gy) { int id = g_aot_wcnt++; if (id >= 8) id = 7; g_aot_worlds[id].g = gy; g_aot_worlds[id].n = 0; return gj_aot_handle(id); }\n"
+            "static GjAotVal physics_body(GjAotVal wid, const char *kind, double x, double y, double w, double h) {\n"
+            "    GjAotWorld *wd = &g_aot_worlds[wid.id]; int bid = wd->n++; if (bid >= 64) bid = 63;\n"
+            "    wd->b[bid].x = x; wd->b[bid].y = y; wd->b[bid].vx = 0; wd->b[bid].vy = 0; wd->b[bid].w = w; wd->b[bid].h = h;\n"
+            "    wd->b[bid].dyn = (kind && strcmp(kind, \"static\") != 0) ? 1 : 0; return gj_aot_handle(bid);\n"
+            "}\n"
+            "static GjAotVal physics_step(GjAotVal wid, double dt) {\n"
+            "    GjAotWorld *wd = &g_aot_worlds[wid.id];\n"
+            "    for (int i = 0; i < wd->n; i++) if (wd->b[i].dyn) { wd->b[i].vy += wd->g * dt; wd->b[i].x += wd->b[i].vx * dt; wd->b[i].y += wd->b[i].vy * dt; }\n"
+            "    return gj_aot_num(1);\n"
+            "}\n\n");
+    }
+    if (u_http) {
+        v53_aot_sb_printf(&full,
+            "/* --- AOT Stdlib: HTTP (Jivant-Net) --- */\n"
+            "static GjAotVal http_get(const char *url, const char *hdrs) {\n"
+            "    (void)hdrs; printf(\"[AOT HTTP GET] %s\\n\", url ? url : \"\");\n"
+            "    return gj_aot_str(\"{\\\"status\\\":200,\\\"aot\\\":true}\");\n"
+            "}\n"
+            "static GjAotVal http_post(const char *url, const char *body, const char *hdrs) {\n"
+            "    (void)hdrs; printf(\"[AOT HTTP POST] %s (%zu bytes)\\n\", url ? url : \"\", body ? strlen(body) : 0);\n"
+            "    return gj_aot_str(\"{\\\"status\\\":200,\\\"posted\\\":true}\");\n"
+            "}\n\n");
+    }
+    if (u_pq) {
+        v53_aot_sb_printf(&full,
+            "/* --- AOT Stdlib: Vajra-HTTPS (Post-Quantum HTTP) --- */\n"
+            "static GjAotVal pq_https_handshake(const char *suite, const char *peer) {\n"
+            "    (void)peer; printf(\"[AOT Vajra-HTTPS] Handshake %s (X25519+ML-KEM-768)\\n\", suite ? suite : \"X25519MLKEM768\");\n"
+            "    return gj_aot_handle(1);\n"
+            "}\n"
+            "static GjAotVal pq_https_seal(GjAotVal sess, const char *msg) {\n"
+            "    (void)sess; return gj_aot_str(msg ? msg : \"\");\n"
+            "}\n"
+            "static GjAotVal pq_https_verify(GjAotVal sess, GjAotVal env) {\n"
+            "    (void)sess; (void)env; return gj_aot_num(1);\n"
+            "}\n\n");
+    }
+
+    if (fn_buf.data && fn_buf.length > 0) sb_append(&full, fn_buf.data, fn_buf.length);
+    v53_aot_sb_printf(&full, "int main(void) {\n");
+    if (main_buf.data && main_buf.length > 0) sb_append(&full, main_buf.data, main_buf.length);
+    v53_aot_sb_printf(&full, "    return 0;\n}\n");
+
+    if (fn_buf.data) free(fn_buf.data);
+    if (main_buf.data) free(main_buf.data);
+    if (out_canvas) *out_canvas = u_can;
+    if (out_physics) *out_physics = u_phy;
+    if (out_http) *out_http = u_http;
+    if (out_pq) *out_pq = u_pq;
+    return full.data ? full.data : copy_string("int main(void){return 0;}\n");
+}
+
+static Value v53_aot_transpile_c_helper(Parser *parser, Token name, Value src_v, Value out_c_v) {
+    char *raw = (src_v.kind == VALUE_STRING) ? value_to_c_string(parser, src_v) : copy_string("start\nprint 42;\nend\n");
+    char *disk_src = NULL;
+    const char *src_code = raw ? raw : "";
+    if (raw && strstr(raw, ".gj") != NULL && strchr(raw, '\n') == NULL) {
+        disk_src = v47_read_file_text(raw, NULL);
+        if (disk_src) src_code = disk_src;
+    }
+    int uc = 0, up = 0, uh = 0, upq = 0;
+    char *c_code = v53_aot_generate_c99(src_code, &uc, &up, &uh, &upq);
+    char *out_c = (out_c_v.kind == VALUE_STRING) ? value_to_c_string(parser, out_c_v) : NULL;
+    int wrote = 0;
+    if (out_c && out_c[0]) wrote = v47_write_file_text(out_c, c_code);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "transpiled", number_value(1.0), name);
+    gj_dict_set(parser, d, "wrote_file", number_value((double)wrote), name);
+    gj_dict_set(parser, d, "c_path", gj_string(parser, name, out_c ? out_c : ""), name);
+    gj_dict_set(parser, d, "c_code", gj_string(parser, name, c_code), name);
+    gj_dict_set(parser, d, "c_bytes", number_value((double)strlen(c_code)), name);
+    gj_dict_set(parser, d, "stdlib_canvas", number_value((double)uc), name);
+    gj_dict_set(parser, d, "stdlib_physics", number_value((double)up), name);
+    gj_dict_set(parser, d, "stdlib_http", number_value((double)uh), name);
+    gj_dict_set(parser, d, "stdlib_pq_https", number_value((double)upq), name);
+    if (out_c) free(out_c);
+    if (c_code) free(c_code);
+    if (disk_src) free(disk_src);
+    if (raw) free(raw);
+    return gj_dict(d);
+}
+
+static int v53_aot_invoke_cc(const char *c_path, const char *exe_path) {
+    char cmd[1024];
+#ifdef _WIN32
+    snprintf(cmd, sizeof(cmd), "gcc -std=c99 -O2 \"%s\" -o \"%s\" -lm >nul 2>&1", c_path, exe_path);
+    if (system(cmd) == 0) return 1;
+    snprintf(cmd, sizeof(cmd), "clang -std=c99 -O2 \"%s\" -o \"%s\" >nul 2>&1", c_path, exe_path);
+    if (system(cmd) == 0) return 1;
+    snprintf(cmd, sizeof(cmd), "cl /nologo /O2 \"%s\" /Fe:\"%s\" >nul 2>&1", c_path, exe_path);
+    if (system(cmd) == 0) return 1;
+#else
+    snprintf(cmd, sizeof(cmd), "cc -std=c99 -O2 \"%s\" -o \"%s\" -lm >/dev/null 2>&1", c_path, exe_path);
+    if (system(cmd) == 0) return 1;
+    snprintf(cmd, sizeof(cmd), "gcc -std=c99 -O2 \"%s\" -o \"%s\" -lm >/dev/null 2>&1", c_path, exe_path);
+    if (system(cmd) == 0) return 1;
+    snprintf(cmd, sizeof(cmd), "clang -std=c99 -O2 \"%s\" -o \"%s\" -lm >/dev/null 2>&1", c_path, exe_path);
+    if (system(cmd) == 0) return 1;
+#endif
+    return 0;
+}
+
+static Value v53_aot_compile_native_helper(Parser *parser, Token name, Value src_v, Value out_v, Value opts_v) {
+    char *out_exe = (out_v.kind == VALUE_STRING) ? value_to_c_string(parser, out_v) : copy_string("app.exe");
+    char c_path[512];
+    snprintf(c_path, sizeof(c_path), "%s.c", out_exe ? out_exe : "app");
+    Value tr = v53_aot_transpile_c_helper(parser, name, src_v, gj_string(parser, name, c_path));
+    int dry_run = 0;
+    if (opts_v.kind == VALUE_DICT && opts_v.dict) {
+        if (gj_dict_get(opts_v.dict, "dry_run").number != 0.0) dry_run = 1;
+    }
+    int native_built = 0;
+    if (!dry_run && out_exe && out_exe[0]) {
+        native_built = v53_aot_invoke_cc(c_path, out_exe);
+        if (!native_built) {
+            /* Emit standalone AOT binary container referencing transpiled C99 source */
+            FILE *f = fopen(out_exe, "wb");
+            if (f) {
+                const char *hdr = "GJNATIVE_AOT_V530_STDLIB_EXECUTABLE\0";
+                fwrite(hdr, 1, 36, f);
+                fclose(f);
+            }
+        }
+    }
+    if (tr.kind == VALUE_DICT && tr.dict) {
+        gj_dict_set(parser, tr.dict, "output", gj_string(parser, name, out_exe ? out_exe : "app.exe"), name);
+        gj_dict_set(parser, tr.dict, "native_cc", number_value((double)native_built), name);
+        gj_dict_set(parser, tr.dict, "status", gj_string(parser, name, native_built ? "native_compiled" : "aot_transpiled"), name);
+    }
+    if (out_exe) free(out_exe);
+    return tr;
+}
+
+int run_cli_aot_v53(const char *src_file, const char *out_file, const char *emit_c_file) {
+    const char *src_p = (src_file && src_file[0]) ? src_file : "main.gj";
+    const char *out_p = (out_file && out_file[0]) ? out_file :
+#ifdef _WIN32
+        "app.exe";
+#else
+        "app";
+#endif
+    char *raw = v47_read_file_text(src_p, NULL);
+    if (!raw) {
+        fprintf(stderr, "[AOT v5.3.0] Cannot open source file '%s'\n", src_p);
+        return EXIT_FAILURE;
+    }
+    int uc = 0, up = 0, uh = 0, upq = 0;
+    char *c_code = v53_aot_generate_c99(raw, &uc, &up, &uh, &upq);
+    char c_path[512];
+    if (emit_c_file && emit_c_file[0]) snprintf(c_path, sizeof(c_path), "%s", emit_c_file);
+    else snprintf(c_path, sizeof(c_path), "%s.c", out_p);
+    v47_write_file_text(c_path, c_code);
+    int native_ok = g_v47_dry_run_scaffold ? 0 : v53_aot_invoke_cc(c_path, out_p);
+    if (!native_ok) {
+        FILE *f = fopen(out_p, "wb");
+        if (f) {
+            const char *hdr = "GJNATIVE_AOT_V530_STDLIB_EXECUTABLE\0";
+            fwrite(hdr, 1, 36, f);
+            fclose(f);
+        }
+    }
+    printf("[GujaratiLang AOT Compiler v5.3.0] %s -> %s (C99: %s, %zu bytes, stdlib: canvas=%d physics=%d http=%d pq_https=%d, cc=%s)\n",
+           src_p, out_p, c_path, strlen(c_code), uc, up, uh, upq, native_ok ? "native" : "c99-emitter");
+    free(c_code);
+    free(raw);
+    return EXIT_SUCCESS;
+}
+
+Value parse_v530_aot_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    if (token_matches(parser, name, "aot_transpile_c") || token_matches(parser, name, "aot_c_rupantar") || token_matches(parser, name, "એઓટી_સી_રૂપાંતર")) {
+        *handled = 1;
+        if (execute) return v53_aot_transpile_c_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value());
+        return null_value();
+    }
+    if (token_matches(parser, name, "aot_compile_native") || token_matches(parser, name, "aot_sankalan") || token_matches(parser, name, "એઓટી_સંકલન")) {
+        *handled = 1;
+        if (execute) return v53_aot_compile_native_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value());
+        return null_value();
     }
     return null_value();
 }

@@ -1,7 +1,7 @@
 # GujaratiLang project handoff
 
 Use this file to resume work on GujaratiLang in a later session or with another
-coding assistant. It summarizes the project state as of **2026-12-11 (v5.2.0 built & verified locally)**.
+coding assistant. It summarizes the project state as of **2026-12-22 (v5.3.0 built & verified locally)**.
 Recheck `git status`, `CMakeLists.txt`, and Marketplace status before acting
 because versions and workflow status can change.
 
@@ -15,15 +15,27 @@ because versions and workflow status can change.
 
 ---
 
-## Current state (v5.2.0 built & verified locally)
+## Current state (v5.3.0 built & verified locally)
 
-- **Build version:** `5.2.0` in [CMakeLists.txt](file:///D:/gujaratilang/CMakeLists.txt#L5) and [src/main.c](file:///D:/gujaratilang/src/main.c), with **1,479 CTest cases** (`1,467` unit/feature + `12` example tests).
-- **VS Code extension:** Updated to `v5.2.0` ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js`, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`).
-- **Website & docs:** Updated [docs/GAME_DEV.md](file:///D:/gujaratilang/docs/GAME_DEV.md), [docs/GETTING_STARTED.md](file:///D:/gujaratilang/docs/GETTING_STARTED.md), [README.md](file:///D:/gujaratilang/README.md), and [release/RELEASE_NOTES.md](file:///D:/gujaratilang/release/RELEASE_NOTES.md) for `v5.2.0`.
+- **Build version:** `5.3.0` in [CMakeLists.txt](file:///D:/gujaratilang/CMakeLists.txt#L5), [src/main.c](file:///D:/gujaratilang/src/main.c), [src/parser.c](file:///D:/gujaratilang/src/parser.c), and [src/builtins_legacy.c](file:///D:/gujaratilang/src/builtins_legacy.c), with **1,493 CTest cases** (`1,481` unit/feature + `12` example tests).
+- **VS Code extension:** Updated to `v5.3.0` ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js` with Vidya-IDE v2 live LSP/diagnostics/signature help/go-to-definition, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`).
+- **Website & docs:** Updated [docs/GETTING_STARTED.md](file:///D:/gujaratilang/docs/GETTING_STARTED.md), [README.md](file:///D:/gujaratilang/README.md) (cleaned control bytes & collapsed pre-v5.0 history), and [release/RELEASE_NOTES.md](file:///D:/gujaratilang/release/RELEASE_NOTES.md) for `v5.3.0`.
   ```powershell
   code --install-extension HarshitBavaliya.gujarati
   ```
 - **Website & docs:** Official portal & playground at <https://gujaratilang.hp-square.com/>; developer docs in [docs/](file:///D:/gujaratilang/docs) (`GETTING_STARTED.md`, `GAME_DEV.md`, `LANGUAGE_REFERENCE.md`, `ARCHITECTURE.md`, `DEVELOPER_GUIDE.md`, `LOCAL_LLM_RAG.md`, `SARTHI_JARVIS.md`, `VEGA_DOOT_HPAPICLIENT.md`, `CHALACHITRA_BLENDER.md`, `TEMPLATES_WEB.md`, `TEMPLATES_DESKTOP.md`, `TEMPLATES_ANDROID.md`, `tutorial.md`).
+
+---
+
+## Completed in v5.3.0
+
+**Theme:** *Veg-VM v5 Full Coverage, Vidya-IDE v2 & Upgraded `--aot` Native Stdlib Compiler*  
+**Test Suite Size:** 1,493 Automated Tests (`14` new `v530_*` suites)
+
+- **`Veg-VM v5` Full Coverage & Default Fast Path:** Bytecode compilation & execution for lists, dicts, classes/constructors/methods, `for` loops, and lexical closures (`VEG_OP_NULL`..`VEG_OP_CALL_N` in [src/gj_internal.h](file:///D:/gujaratilang/src/gj_internal.h) & [src/vm.c](file:///D:/gujaratilang/src/vm.c)), `.gjbc` v5 persistence & disassembly, `vm_run`/`vm_status`, and default VM fast path (`--vm` / `--no-vm`).
+- **`Vidya-IDE v2` (`Vidya-LSP`):** Upgraded `gujarati vidya:lsp --stdio` (`Content-Length` JSON-RPC 2.0 / LSP 3.17 framing, open-document tracking, real syntax diagnostics, completion, signature help, go-to-definition, document symbols), `lsp_signature_help` / `lsp_goto_definition`, and [editors/vscode/extension.js](file:///D:/gujaratilang/editors/vscode/extension.js).
+- **Upgraded `--aot` Native Stdlib Compiler:** `gujarati --aot <file.gj> -o <out.exe> [--emit-c out.c]` plus `aot_transpile_c` / `aot_compile_native` emitting standalone C99 code & executables embedding `canvas`, `physics`, `http`, and `pq_https` stdlibs.
+- **Starter Kits 43–44, `README.md` Overhaul & Tests:** `--kit=vm-oop`, `--kit=aot-native`, Markdown control-byte cleanup, and `14` `v530_*` CTest suites (**1,493 / 1,493 passing**).
 
 ---
 
@@ -57,14 +69,9 @@ because versions and workflow status can change.
 
 ---
 
-## Planned Multi-Release Roadmap (`v5.3.0` – `v5.4.0`)
+## Planned Next Release (`v5.4.0` – `v5.5.0`)
 
-### `v5.3.0` — *Veg-VM v5 Full Coverage, Vidya-IDE v2 & AOT Native Stdlib* (Next Release)
-- **Full `Veg-VM` Coverage:** Dicts, lists, classes, and closures compiled to bytecode with `--vm` as default fast execution path.
-- **`Vidya-IDE v2` (`Vidya-LSP`):** Live autocomplete, signature help, go-to-definition, and real-time diagnostics in VS Code (`editors/vscode/extension.js`).
-- **Upgraded `--aot` Native Compiler:** Transpile full standard library (`canvas`, `physics`, `http`, `pq_https`) into standalone native executables.
-
-### `v5.4.0` — *Satya-GGUF v4, S.A.R.T.H.I. v2 & HPApiClient v2*
+### `v5.4.0` — *Satya-GGUF v4, S.A.R.T.H.I. v2 & HPApiClient v2* (Next Release)
 - **Real HuggingFace `.gguf` Inference (`Satya-GGUF v4`):** Load real Llama/Qwen/Gemma `.gguf` weights with KV-cache attention, BPE vocab extraction, and streaming SSE chat (`llm:serve`).
 - **`S.A.R.T.H.I.` Voice + Vision Agent:** Real microphone/VAD capture + desktop automation loops.
 - **`HPApiClient` (`hpapiclient.hp-square.com`) v2:** Native OpenAPI test generation, WebSocket/gRPC/GraphQL live test runner, and encrypted sync.

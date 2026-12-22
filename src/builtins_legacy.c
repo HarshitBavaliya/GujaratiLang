@@ -3771,7 +3771,7 @@ Value bundle_info_helper(Parser *parser, Token name, Value path_v) {
     gj_dict_set(parser, d, "સ્વતંત્ર", number_value(1.0), name);
     gj_dict_set(parser, d, "entry", gj_string(parser, name, "main.gj"), name);
     gj_dict_set(parser, d, "પ્રવેશ", gj_string(parser, name, "main.gj"), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.2.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.3.0"), name);
     gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "1.7.0"), name);
     gj_dict_set(parser, d, "size", number_value(204800.0), name);
     gj_dict_set(parser, d, "કદ", number_value(204800.0), name);
@@ -5871,8 +5871,8 @@ Value lsp_semantic_tokens_helper(Parser *parser, Token name, Value src_v) {
 
 Value sys_lts_info_helper(Parser *parser, Token name) {
     Dict *d = create_dict(parser, name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.2.0"), name);
-    gj_dict_set(parser, d, "વર્ઝન", gj_string(parser, name, "5.2.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.3.0"), name);
+    gj_dict_set(parser, d, "વર્ઝન", gj_string(parser, name, "5.3.0"), name);
     gj_dict_set(parser, d, "is_lts", number_value(1.0), name);
     gj_dict_set(parser, d, "એલટીએસ", number_value(1.0), name);
     gj_dict_set(parser, d, "support_tier", gj_string(parser, name, "Long-Term Support (LTS) 2026-2031"), name);
@@ -6824,8 +6824,8 @@ static Value android_device_info_helper(Parser *parser, Token name) {
     gj_dict_set(parser, d, "sdk", number_value(34.0), name);
     gj_dict_set(parser, d, "brand", gj_string(parser, name, "GujaratiLang"), name);
     gj_dict_set(parser, d, "model", gj_string(parser, name, "Mobile"), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.2.0"), name);
-    gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "5.2.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.3.0"), name);
+    gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "5.3.0"), name);
     return gj_dict(d);
 }
 
@@ -7700,7 +7700,7 @@ static Value compiler_target_helper(Parser *parser, Token name) {
     gj_dict_set(parser, d, "lts", number_value(1.0), name);
     gj_dict_set(parser, d, "એલટીએસ", number_value(1.0), name);
     gj_dict_set(parser, d, "એઓટી", number_value(1.0), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.2.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.3.0"), name);
     gj_dict_set(parser, d, "લક્ષ્ય", gj_string(parser, name, fmt), name);
     gj_dict_set(parser, d, "આર્કિટેક્ચર", gj_string(parser, name, arch), name);
     gj_dict_set(parser, d, "ઓપરેટિંગ_સિસ્ટમ", gj_string(parser, name, os), name);
@@ -7948,7 +7948,7 @@ static Value android_keystore_read_helper(Parser *parser, Token name, Value key_
 static Value lts_guarantees_helper(Parser *parser, Token name) {
     Dict *d = create_dict(parser, name);
     gj_dict_set(parser, d, "lts", number_value(1.0), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.2.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.3.0"), name);
     gj_dict_set(parser, d, "support_window", gj_string(parser, name, "2026-2031"), name);
     gj_dict_set(parser, d, "enterprise_ready", number_value(1.0), name);
     gj_dict_set(parser, d, "tests_passed", number_value(500.0), name);
@@ -9292,6 +9292,18 @@ int run_cli_new_starter_kit(const char *proj_name, const char *kit_type) {
         printf("[GujaratiLang Starter Kit 42] Scaffolding 'Veg-WASM HTML5 Canvas Game Kit' into './%s'...\n", p);
         printf("  ✓ Created main.gj (True .gj -> .wasm Bytecode + HTML5 WebAudio Runner)\n");
         printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
+    if (strcmp(k, "vm-oop") == 0) {
+        printf("[GujaratiLang Starter Kit 43] Scaffolding 'Veg-VM v5 OOP, Closures, Lists & Dicts Kit' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (Veg-VM v5 Bytecode Classes, Closures & Collections)\n");
+        printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
+    if (strcmp(k, "aot-native") == 0) {
+        printf("[GujaratiLang Starter Kit 44] Scaffolding 'Upgraded --aot Native Stdlib Executable Kit' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (C99 Transpiler with Canvas, Physics, HTTP & Vajra-HTTPS)\n");
+        printf("  ✓ Run with: gujarati --aot ./%s/main.gj -o app.exe\n", p);
         return 0;
     }
     if (strcmp(k, "pq-api") == 0) {
@@ -17470,7 +17482,7 @@ Value memory_info_helper(Parser *parser, Token name)
     gj_dict_set(parser, d, "variables_count", number_value((double)(parser->environment ? parser->environment->variable_count : 0)), name);
     gj_dict_set(parser, d, "functions_count", number_value((double)(parser->function_table ? parser->function_table->count : 0)), name);
     gj_dict_set(parser, d, "classes_count", number_value((double)(parser->class_table ? parser->class_table->count : 0)), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.2.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.3.0"), name);
     return gj_dict(d);
 }
 
@@ -18604,6 +18616,24 @@ int v47_scaffold_kit_files(const char *proj_dir, const char *kit_name, int write
             "src = \"start\\nscore = 77;\\npx = 100;\\nwhile tick < 60 {\\n  px = px + 2;\\n  canvas_blit();\\n}\\nend\";\n"
             "w = wasm_compile_game(src, \"\");\n"
             "print \"[Veg-WASM Game] Magic: \" + lakhan(w[\"magic_valid\"]) + \" | Bytes: \" + lakhan(w[\"byte_length\"]);\n"
+            "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "vm-oop") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "src = \"start\\nclass Counter {\\n  constructor(v) { this.n = v; }\\n  function add(d) { this.n = this.n + d; return this.n; }\\n}\\nc = new Counter(10);\\nc.add(32);\\nprint c.n;\\nend\";\n"
+            "r = vm_run(src);\n"
+            "print \"[Veg-VM v5] Version: \" + lakhan(r[\"vm_version\"]);\n"
+            "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "aot-native") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "src = \"start\\ncv = canvas_create(64, 64);\\ncanvas_clear(cv, 0x102030);\\nw = physics_world(9.8);\\nprint 42;\\nend\";\n"
+            "t = aot_transpile_c(src, \"\");\n"
+            "print \"[AOT Native] Transpiled: \" + lakhan(t[\"transpiled\"]) + \" | Canvas: \" + lakhan(t[\"stdlib_canvas\"]) + \" | Physics: \" + lakhan(t[\"stdlib_physics\"]);\n"
             "end\n");
         if (v47_write_file_text(path, content)) count++;
     } else if (strcmp(kit, "pq-api") == 0) {

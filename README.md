@@ -1,8 +1,6 @@
 # GujaratiLang
 
-GujaratiLang is a small programming language runtime implemented in C, following
-the general approach used by languages such as PHP: programs are parsed and run
-by an interpreter rather than translated into C source.
+**GujaratiLang (`v5.3.0`)** is a trilingual, zero-dependency programming language runtime implemented in modular pure ANSI C99, featuring an AST interpreter, the **Veg-VM v5** bytecode virtual machine (lists, dicts, classes, and closures as the default fast execution path), **Vidya-IDE v2** LSP tooling, a **Veg-WASM** `.wasm` emitter, and an upgraded **`--aot` C99 native stdlib compiler**.
 
 New to GujaratiLang? Visit the official website and try the interactive playground at [gujaratilang.hp-square.com](https://gujaratilang.hp-square.com/), or start with the [beginner tutorial](docs/tutorial.md). If
 you use Visual Studio Code, install the
@@ -13,13 +11,22 @@ you use Visual Studio Code, install the
 Whether you are writing applications in GujaratiLang or contributing to the C99 engine itself, explore our comprehensive developer guides:
 
 - 🎮 **[Game Development Guide](docs/GAME_DEV.md)**: Build 2D/3D games with Khel-Window, Khel-2D, Gati v2 physics, Niyantran v2 ECS, Dhwani-SFX, Khel-Web HTML5 bundling, Khel-3D & Underbash-Setu.
-- 🚀 **[Getting Started Guide](docs/GETTING_STARTED.md)**: Quick installation, writing programs across all 3 language styles, REPL usage, and scaffolding projects with the 16 pre-coded starter kits.
+- 🚀 **[Getting Started Guide](docs/GETTING_STARTED.md)**: Quick installation, writing programs across all 3 language styles, REPL usage, and scaffolding projects with the 44 pre-coded starter kits.
 - 🛠️ **[Core Engine Developer Guide](docs/DEVELOPER_GUIDE.md)**: Definitive guide for contributing to the C99 interpreter, compiler, build workflows (MSVC / GCC / Clang), and a step-by-step tutorial on adding new built-in functions.
 - 🏛️ **[Runtime Architecture](docs/ARCHITECTURE.md)**: Deep dive into lexical analysis, recursive descent AST parsing, the tagged union `Value` system, environment scoping, and zero-dependency subsystems.
 - 📖 **[Complete Language Reference](docs/LANGUAGE_REFERENCE.md)**: Exhaustive catalog of trilingual keywords, operators, control flow, object-oriented classes, and standard library built-ins.
 - 🤝 **[Contributing Guidelines](CONTRIBUTING.md)**: Code of conduct, pull request checklist, and quality assurance rules (C99 purity, trilingual parity, 100% test pass rate).
 
 ## Current features
+
+### What's New in v5.3.0: Veg-VM v5, Vidya-IDE v2 & Upgraded `--aot` Native Stdlib Compiler (1,493 Automated Tests Milestone)
+
+GujaratiLang **v5.3.0** advances the bytecode engine, editor intelligence, and native compilation pipeline to **1,493 Automated Tests (100% Pass Rate)** with zero external dependencies:
+
+- **Veg-VM v5 Full Coverage & Default Fast Path**: Compiles lists (`VEG_OP_LIST`, `VEG_OP_INDEX_GET`/`SET`), dicts (`VEG_OP_DICT`), classes & constructors/methods (`VEG_OP_NEW`, `VEG_OP_PROP_GET`/`SET`, `VEG_OP_METHOD_CALL`), and first-class lexical closures (`VEG_OP_CLOSURE`, `VEG_OP_CALL_CLOSURE`) to `.gjbc` v5 bytecode. `gujarati <file.gj>` and `--vm` execute on Veg-VM v5 by default (`--no-vm` forces the AST interpreter), alongside new `vm_run` (`veg_vm_v5_chalao` / `વેગ_વીએમ_પાંચ_ચલાવો`) and `vm_status` (`veg_vm_sthiti` / `વેગ_વીએમ_સ્થિતિ`) built-ins.
+- **Vidya-IDE v2 (`Vidya-LSP` + VS Code)**: Full LSP 3.17 `Content-Length` stdio server (`gujarati vidya:lsp --stdio`) and VS Code extension ([editors/vscode/extension.js](editors/vscode/extension.js)) delivering live diagnostics, expanded auto-completion, parameter signature help (`lsp_signature_help` / `vidya_sahay_sanket`), go-to-definition (`lsp_goto_definition` / `vidya_vyakhya_sthan`), and document symbols.
+- **Upgraded `--aot` Native Stdlib Compiler**: Pure-C99 transpiler and compiler (`gujarati --aot <file.gj> -o <app.exe> [--emit-c out.c]`, `aot_transpile_c` / `aot_c_rupantar`, `aot_compile_native` / `aot_sankalan`) embedding `canvas`, `physics`, `http`, and `pq_https` standard library runtimes into standalone native executables.
+- **Starter Kits 43–44 & Test Suite**: `--kit=vm-oop` (`kit:vm-oop`) and `--kit=aot-native` (`kit:aot-native`), plus **14 new `v530_*` CTest suites** (**1,493 total**).
 
 ### What's New in v5.2.0: Khel-Net, Veg-WASM & Modular C99 Core (1,479 Automated Tests Milestone)
 
@@ -51,10 +58,13 @@ GujaratiLang **v5.0.0** delivers a **100-Point Sovereign Flagship Milestone** ac
 
 - **Vajra-HTTPS (Post-Quantum & Zero-Trust Encrypted HTTP)**: Hybrid X25519+ML-KEM-768 / ML-KEM-1024 + ML-DSA-65 + HMAC-SHA256 authenticated SHA256-CTR AEAD envelopes (pq_https_handshake, pq_https_seal, pq_https_open, pq_https_verify), pure-C99 live TLS 1.3 X25519MLKEM768 wire auditor (pq_audit_url, CLI pq:audit), and loopback proxy (pq_https_serve_once, CLI pq:proxy).
 - **gjx Instant Runner & Kosh v2**: Zero-install script & package execution (gjx <target>, gujarati x <target>, gjx_exec, .gjx_cache/), gujarati.json scripts (gujarati run <script>, kosh_run_script), cache listing (kosh_cache_list), and upgraded pkg:add/kosh_add_dependency with remote HTTPS fetch & gujarati.lock SHA-256 verification.
-- **gjfmt, gjtest & Bhasha-Live Web Bundler**: Native code formatter (gj_format_code, CLI mt), native test runner (gj_test_run, CLI 	est, ssert), and single-file interactive HTML5 bundler (web_bundle_html, CLI web:bundle <app.gj> -o app.html).
-- **Veg-VM v3 (Functions & Disassembler)**: User-defined function compilation and calls (VEG_OP_CALL, VEG_OP_RET), bytecode disassembler (m_disasm, CLI m:disasm), and direct .gjbc execution (gujarati app.gjbc).
-- **Chalachitra v2 (Pro Blender 3D Studio)**: Extruded 3D typography (lender_add_text3d), 360-degree camera orbit (lender_camera_orbit), Cycles/EEVEE Next engine control (lender_set_engine), audio-reactive keyframes (lender_audio_sync), and automatic host lender.exe/Blender.app discovery ([docs/CHALACHITRA_BLENDER.md](docs/CHALACHITRA_BLENDER.md)).
+- **gjfmt, gjtest & Bhasha-Live Web Bundler**: Native code formatter (gj_format_code, CLI `fmt`), native test runner (gj_test_run, CLI `test`, `assert`), and single-file interactive HTML5 bundler (web_bundle_html, CLI web:bundle <app.gj> -o app.html).
+- **Veg-VM v3 (Functions & Disassembler)**: User-defined function compilation and calls (VEG_OP_CALL, VEG_OP_RET), bytecode disassembler (`vm_disasm`, CLI `vm:disasm`), and direct .gjbc execution (gujarati app.gjbc).
+- **Chalachitra v2 (Pro Blender 3D Studio)**: Extruded 3D typography (`blender_add_text3d`), 360-degree camera orbit (`blender_camera_orbit`), Cycles/EEVEE Next engine control (`blender_set_engine`), audio-reactive keyframes (`blender_audio_sync`), and automatic host `blender.exe`/`Blender.app` discovery ([docs/CHALACHITRA_BLENDER.md](docs/CHALACHITRA_BLENDER.md)).
 - **Satya-GGUF v3 & Starter Kits 32–35**: Autoregressive multi-token GGUF generation (gguf_generate_tokens) and 4 new starter kits (--kit=pq-api, --kit=gjx-cli, --kit=blender-logo, --kit=web-bundle).
+
+<details>
+<summary>📜 Release History (v1.1.0 – v4.9.0)</summary>
 
 ### What's New in v4.9.0: Jivant-Net, Veg-VM v2, Satya-Core & Chalachitra — Live TCP Relays, Control-Flow Bytecode, Q4/Q8 GGUF, WAV/Screen & Zero-UI Code-to-Blender 3D Studio (1,292 Automated Tests Milestone)
 
@@ -277,7 +287,7 @@ GujaratiLang v4.0.0 is the monumental major milestone uniting four cutting-edge 
   - `wasm_memory_define(module, min, max)` / `wasm_smruti_bnavo` / `વાસ્મ_સ્મૃતિ_બનાવો`: Configures linear memory bounds.
   - `wasm_export_symbol(module, internal, export_name, kind)` / `wasm_nikas_chinha` / `વાસ્મ_નિકાસ_ચિહ્ન`: Exports symbols for browser/Wasm runtimes.
   - `wasm_emit_binary(module)` / `wasm_binary_kramit` / `વાસ્મ_બાઈનરી_ક્રમિત`: Generates standard `.wasm` binary bytecodes.
-  - `wasm_validate(wasm_bytes)` / `wasm_chakasani` / `વાસ્મ_ચકાસણી`: Validates magic header ` asm` and LEB128 section alignment.
+  - `wasm_validate(wasm_bytes)` / `wasm_chakasani` / `વાસ્મ_ચકાસણી`: Validates magic header `\0asm` and LEB128 section alignment.
   - `wasm_disassemble(wasm_bytes)` / `wasm_vigathan` / `વાસ્મ_વિઘટન`: Disassembles bytecode into WebAssembly Text (WAT).
   - CLI: `gujarati wasm:compile <file.gj> [out.wasm]`: Compiles GujaratiLang into standalone `.wasm` binaries.
 
@@ -920,6 +930,8 @@ GujaratiLang v1.1.0 delivers 30 major enhancements spanning Object-Oriented Prog
   - `gujarati --tokens <source.gj>`: Inspect lexer token stream
   - `gujarati --ast <source.gj>`: Dump program syntax tree
   - `gujarati --format <source.gj>` / `--fmt <source.gj>` (optional `-w`): Automatic code formatter
+
+</details>
 
 ### Core Language Features
 

@@ -509,7 +509,26 @@ enum {
     VEG_OP_POP = 13,
     VEG_OP_CALL = 14,
     VEG_OP_RET = 15,
-    VEG_OP_CALL_BUILTIN = 16
+    VEG_OP_CALL_BUILTIN = 16,
+    VEG_OP_NULL = 17,
+    VEG_OP_STR_CONST = 18,
+    VEG_OP_LIST = 19,
+    VEG_OP_DICT = 20,
+    VEG_OP_INDEX_GET = 21,
+    VEG_OP_INDEX_SET = 22,
+    VEG_OP_NEW = 23,
+    VEG_OP_PROP_GET = 24,
+    VEG_OP_PROP_SET = 25,
+    VEG_OP_METHOD_CALL = 26,
+    VEG_OP_CLOSURE = 27,
+    VEG_OP_CALL_CLOSURE = 28,
+    VEG_OP_PRINT = 29,
+    VEG_OP_LE = 30,
+    VEG_OP_GE = 31,
+    VEG_OP_NE = 32,
+    VEG_OP_NOT = 33,
+    VEG_OP_MOD = 34,
+    VEG_OP_CALL_N = 35
 };
 
 #define V51_MAX_WINDOWS 8
@@ -1257,5 +1276,14 @@ Value parse_v520_vm_builtins(Parser *parser, Token name, Value *arguments, size_
 Value parse_v520_game_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
 Value parse_v520_ai_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
 int run_cli_wasm_game(const char *src_path, const char *out_wasm, const char *bundle_html);
+
+/* === GujaratiLang v5.3.0 Shared Prototypes (Veg-VM v5, Vidya-IDE v2, AOT Stdlib) === */
+Value v53_vm_run_helper(Parser *parser, Token name, Value src_v);
+Value v53_vm_status_helper(Parser *parser, Token name);
+int v53_vm_try_run_cli(const char *src, const char *filename, Language language, int *handled);
+Value parse_v530_vm_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+Value parse_v530_ai_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+Value parse_v530_aot_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+int run_cli_aot_v53(const char *src_file, const char *out_file, const char *emit_c_file);
 
 #endif /* GJ_INTERNAL_H */
