@@ -1,7 +1,7 @@
 # GujaratiLang project handoff
 
 Use this file to resume work on GujaratiLang in a later session or with another
-coding assistant. It summarizes the project state as of **2026-12-22 (v5.5.0 built & verified locally)**.
+coding assistant. It summarizes the project state as of **2026-12-23 (v5.6.0 built & verified locally)**.
 Recheck `git status`, `CMakeLists.txt`, and Marketplace status before acting
 because versions and workflow status can change.
 
@@ -15,15 +15,28 @@ because versions and workflow status can change.
 
 ---
 
-## Current state (v5.5.0 built & verified locally)
+## Current state (v5.6.0 built & verified locally)
 
-- **Build version:** `5.5.0` across 10 modular C99 files (`CMakeLists.txt`, `src/gj_internal.h`, `src/win32_hw.c`, etc.), with **1,534 CTest cases** (`1,522` unit/feature + `12` example tests).
-- **VS Code extension:** Updated to `v5.5.0` ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js`, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`).
-- **Website & docs:** Updated [docs/GETTING_STARTED.md](file:///D:/gujaratilang/docs/GETTING_STARTED.md), [README.md](file:///D:/gujaratilang/README.md), [release/RELEASE_NOTES.md](file:///D:/gujaratilang/release/RELEASE_NOTES.md), and the local `website/` portal (`index.html`, `docs.html`, `history.html`).
+- **Build version:** `5.6.0` across 11 modular C99 files (`CMakeLists.txt`, `src/gj_internal.h`, `src/gpu.c`, `src/win32_hw.c`, etc.), with **1,548 CTest cases** (`1,536` unit/feature + `12` example tests).
+- **VS Code extension:** Updated to `v5.6.0` with F5 `Vidya-DAP` debugger integration ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js`, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`).
+- **Website & docs:** Updated [docs/GETTING_STARTED.md](file:///D:/gujaratilang/docs/GETTING_STARTED.md), [README.md](file:///D:/gujaratilang/README.md), [release/RELEASE_NOTES.md](file:///D:/gujaratilang/release/RELEASE_NOTES.md), and the `website/` portal (`index.html`, `docs.html`, `history.html`, `sitemap.xml`).
   ```powershell
   code --install-extension HarshitBavaliya.gujarati
   ```
 - **Website & docs:** Official portal & playground at <https://gujaratilang.hp-square.com/>; developer docs in [docs/](file:///D:/gujaratilang/docs) (`GETTING_STARTED.md`, `GAME_DEV.md`, `LANGUAGE_REFERENCE.md`, `ARCHITECTURE.md`, `DEVELOPER_GUIDE.md`, `LOCAL_LLM_RAG.md`, `SARTHI_JARVIS.md`, `VEGA_DOOT_HPAPICLIENT.md`, `CHALACHITRA_BLENDER.md`, `TEMPLATES_WEB.md`, `TEMPLATES_DESKTOP.md`, `TEMPLATES_ANDROID.md`, `tutorial.md`).
+
+---
+
+## Completed in v5.6.0
+
+**Theme:** *Veg-VM Actor Supervision & Channels, Live F5 Vidya-DAP Server, Native GPU Compute Runtime & UIA/Unix Hardware Parity*  
+**Test Suite Size:** 1,548 Automated Tests (`14` new `v560_*` suites)
+
+- **`Veg-VM` Supervision & Bounded Channels (`src/vm.c`):** `vm_chan_create`/`send`/`recv`/`stats` (`drop_newest`/`drop_oldest`/`block`/`error`), `vm_supervisor_create`/`add_child`/`run` (`one_for_one`/`all_for_one`), and CLI `vm:supervise`.
+- **Live F5 `Vidya-DAP` Server (`src/ai.c` & `editors/vscode/`):** `dap_handle_packet`, `dap_server_listen_once`, `gujarati vidya:dap --listen|--stdio`, and VS Code `DebugAdapterDescriptorFactory` + `contributes.debuggers`.
+- **Native GPU Compute Runtime (`src/gpu.c`):** Dynamic Vulkan / DirectX 12 Compute / Metal probing + aligned SIMD fallback (`gpu_compute_info`, `gpu_buffer_*`, `gpu_vector_add`, `gpu_matmul`, `gpu_fft_batch`, CLI `gpu:info`, `gpu:bench`).
+- **UIA Controls, Camera Snapshot, Hotkeys & POSIX Parity (`src/win32_hw.c`):** `win_uia_find`/`click`/`get_text`, `hw_camera_snapshot`, `win_hotkey_poll`, plus POSIX `termios` `/dev/tty*` & `statvfs` parity.
+- **Starter Kits 54–56 & Tests:** `--kit=actor-sup`, `--kit=gpu-compute`, `--kit=win-uia`, VS Code `5.6.0`, and `14` `v560_*` CTest suites (**1,548 / 1,548 passing**).
 
 ---
 
@@ -94,9 +107,9 @@ because versions and workflow status can change.
 
 ---
 
-## Planned Next Release (`v5.6.0`)
+## Planned Next Release (`v5.7.0`)
 
-Future `v5.6.0` focus candidates: live multi-threaded actor supervision & channel backpressure in `Veg-VM`, interactive WebSocket DAP transport bridge for VS Code / Chrome DevTools, and native Vulkan/Metal compute shader bindings.
+Future `v5.7.0` focus candidates: live distributed actor clustering across hosts, Vulkan SPIR-V custom shader compiler pass in `src/gpu.c`, and Linux/macOS Wayland/XTest/Accessibility parity.
 
 ---
 

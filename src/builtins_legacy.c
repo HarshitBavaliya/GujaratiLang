@@ -3771,7 +3771,7 @@ Value bundle_info_helper(Parser *parser, Token name, Value path_v) {
     gj_dict_set(parser, d, "સ્વતંત્ર", number_value(1.0), name);
     gj_dict_set(parser, d, "entry", gj_string(parser, name, "main.gj"), name);
     gj_dict_set(parser, d, "પ્રવેશ", gj_string(parser, name, "main.gj"), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.5.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.6.0"), name);
     gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "1.7.0"), name);
     gj_dict_set(parser, d, "size", number_value(204800.0), name);
     gj_dict_set(parser, d, "કદ", number_value(204800.0), name);
@@ -5871,8 +5871,8 @@ Value lsp_semantic_tokens_helper(Parser *parser, Token name, Value src_v) {
 
 Value sys_lts_info_helper(Parser *parser, Token name) {
     Dict *d = create_dict(parser, name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.5.0"), name);
-    gj_dict_set(parser, d, "વર્ઝન", gj_string(parser, name, "5.5.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.6.0"), name);
+    gj_dict_set(parser, d, "વર્ઝન", gj_string(parser, name, "5.6.0"), name);
     gj_dict_set(parser, d, "is_lts", number_value(1.0), name);
     gj_dict_set(parser, d, "એલટીએસ", number_value(1.0), name);
     gj_dict_set(parser, d, "support_tier", gj_string(parser, name, "Long-Term Support (LTS) 2026-2031"), name);
@@ -6824,8 +6824,8 @@ static Value android_device_info_helper(Parser *parser, Token name) {
     gj_dict_set(parser, d, "sdk", number_value(34.0), name);
     gj_dict_set(parser, d, "brand", gj_string(parser, name, "GujaratiLang"), name);
     gj_dict_set(parser, d, "model", gj_string(parser, name, "Mobile"), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.5.0"), name);
-    gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "5.5.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.6.0"), name);
+    gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "5.6.0"), name);
     return gj_dict(d);
 }
 
@@ -7700,7 +7700,7 @@ static Value compiler_target_helper(Parser *parser, Token name) {
     gj_dict_set(parser, d, "lts", number_value(1.0), name);
     gj_dict_set(parser, d, "એલટીએસ", number_value(1.0), name);
     gj_dict_set(parser, d, "એઓટી", number_value(1.0), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.5.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.6.0"), name);
     gj_dict_set(parser, d, "લક્ષ્ય", gj_string(parser, name, fmt), name);
     gj_dict_set(parser, d, "આર્કિટેક્ચર", gj_string(parser, name, arch), name);
     gj_dict_set(parser, d, "ઓપરેટિંગ_સિસ્ટમ", gj_string(parser, name, os), name);
@@ -7948,7 +7948,7 @@ static Value android_keystore_read_helper(Parser *parser, Token name, Value key_
 static Value lts_guarantees_helper(Parser *parser, Token name) {
     Dict *d = create_dict(parser, name);
     gj_dict_set(parser, d, "lts", number_value(1.0), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.5.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.6.0"), name);
     gj_dict_set(parser, d, "support_window", gj_string(parser, name, "2026-2031"), name);
     gj_dict_set(parser, d, "enterprise_ready", number_value(1.0), name);
     gj_dict_set(parser, d, "tests_passed", number_value(500.0), name);
@@ -9357,6 +9357,24 @@ int run_cli_new_starter_kit(const char *proj_name, const char *kit_type) {
     if (strcmp(k, "win-ffi") == 0) {
         printf("[GujaratiLang Starter Kit 53] Scaffolding 'Universal Win32 C-ABI FFI & Registry Kit' into './%s'...\n", p);
         printf("  ✓ Created main.gj (Typed FFI Struct Buffers + DLL Calls + Registry/Services)\n");
+        printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
+    if (strcmp(k, "actor-sup") == 0) {
+        printf("[GujaratiLang Starter Kit 54] Scaffolding 'Veg-VM Supervision Tree & Channel Kit' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (OTP one_for_one Restart + Bounded Backpressure Channel)\n");
+        printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
+    if (strcmp(k, "gpu-compute") == 0) {
+        printf("[GujaratiLang Starter Kit 55] Scaffolding 'Native GPU Compute Shader Kit' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (Vulkan/DX12/Metal Probe + GPU MatMul & Vector Kernels)\n");
+        printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
+    if (strcmp(k, "win-uia") == 0) {
+        printf("[GujaratiLang Starter Kit 56] Scaffolding 'UI Automation, Camera Snapshot & Hotkey Kit' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (Control-Name UIA Click + Camera BMP + Hotkey Poll)\n");
         printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
         return 0;
     }
@@ -17536,7 +17554,7 @@ Value memory_info_helper(Parser *parser, Token name)
     gj_dict_set(parser, d, "variables_count", number_value((double)(parser->environment ? parser->environment->variable_count : 0)), name);
     gj_dict_set(parser, d, "functions_count", number_value((double)(parser->function_table ? parser->function_table->count : 0)), name);
     gj_dict_set(parser, d, "classes_count", number_value((double)(parser->class_table ? parser->class_table->count : 0)), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.5.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.6.0"), name);
     return gj_dict(d);
 }
 
@@ -18779,6 +18797,39 @@ int v47_scaffold_kit_files(const char *proj_dir, const char *kit_name, int write
             "ffi_buf_free(buf);\n"
             "print \"[Win-FFI] BufVal: \" + lakhan(val);\n"
             "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "actor-sup") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "ch = vm_chan_create(2, \"drop_newest\");\n"
+            "vm_chan_send(ch, 10); vm_chan_send(ch, 20);\n"
+            "r = vm_chan_recv(ch);\n"
+            "sup = vm_supervisor_create(\"one_for_one\", 3);\n"
+            "vm_supervisor_add_child(sup, \"c1\", \"start\\nr = __msg__ * 3;\\nend\", {\"init_msg\": 7, \"simulate_crash_once\": 1});\n"
+            "sr = vm_supervisor_run(sup);\n"
+            "print \"[Sup+Chan] ChanVal: \" + lakhan(r[\"value\"]) + \" | Restarts: \" + lakhan(sr[\"total_restarts\"]) + \" | Done: \" + lakhan(sr[\"all_completed\"]);\n"
+            "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "gpu-compute") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "inf = gpu_compute_info();\n"
+            "va = gpu_vector_add([1, 2, 3], [4, 5, 6]);\n"
+            "mm = gpu_matmul([1, 2, 3, 4], [5, 6, 7, 8], 2, 2, 2);\n"
+            "print \"[GPU-Compute] Ready: \" + lakhan(inf[\"compute_ready\"]) + \" | Add0: \" + lakhan(va[\"result\"][0]) + \" | MM0: \" + lakhan(mm[\"result\"][0]);\n"
+            "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "win-uia") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "el = win_uia_find(\"\", \"Submit\", {\"dry_run\": 1});\n"
+            "cl = win_uia_click(el, {\"dry_run\": 1});\n"
+            "snap = hw_camera_snapshot(0, \"%s/cam.bmp\", {\"dry_run\": 1});\n"
+            "print \"[Win-UIA+Cam] Found: \" + lakhan(el[\"found\"]) + \" | Clicked: \" + lakhan(cl[\"clicked\"]) + \" | Snap: \" + lakhan(snap[\"captured\"]);\n"
+            "end\n", dir);
         if (v47_write_file_text(path, content)) count++;
     } else if (strcmp(kit, "pq-api") == 0) {
         snprintf(path, sizeof(path), "%s/main.gj", dir);

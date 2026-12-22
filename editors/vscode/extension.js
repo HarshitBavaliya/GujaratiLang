@@ -1,8 +1,15 @@
-// Zero-dependency VS Code extension host for GujaratiLang (v5.5.0 Vidya-IDE v2 + Vidya-DAP)
+// Zero-dependency VS Code extension host for GujaratiLang (v5.6.0 Vidya-IDE v2 + Live F5 Vidya-DAP)
 const vscode = require("vscode");
 const { spawn } = require("child_process");
 
 const BUILTIN_DOCS = [
+  { name: "vm_chan_create", sig: "vm_chan_create(capacity, policy)", doc: "Create a thread-safe bounded Veg-VM channel ('drop_newest', 'drop_oldest', 'block', 'error')." },
+  { name: "vm_supervisor_create", sig: "vm_supervisor_create(strategy, max_restarts)", doc: "Create an OTP-style Veg-VM actor supervision tree ('one_for_one' or 'all_for_one')." },
+  { name: "dap_handle_packet", sig: "dap_handle_packet(session, request_json)", doc: "Process a Debug Adapter Protocol JSON-RPC request in Vidya-DAP." },
+  { name: "gpu_compute_info", sig: "gpu_compute_info()", doc: "Probe Vulkan, DX12 Compute, and Metal drivers alongside DXGI adapter info." },
+  { name: "gpu_matmul", sig: "gpu_matmul(a, b, m, k, n)", doc: "Execute dense matrix multiplication on GPU compute buffer/list." },
+  { name: "win_uia_find", sig: "win_uia_find(window, query, opts)", doc: "Find a Windows child UI control by text or class name without screen coordinates." },
+  { name: "hw_camera_snapshot", sig: "hw_camera_snapshot(cam_idx, out_bmp, opts)", doc: "Capture camera preview frame to 24-bit BMP." },
   { name: "vm_actor_spawn", sig: "vm_actor_spawn(name, source, init_msg)", doc: "Spawn a thread-isolated Veg-VM v5.5 actor with an initial mailbox message." },
   { name: "vm_actor_send", sig: "vm_actor_send(actor, msg)", doc: "Push a message into a Veg-VM actor mailbox." },
   { name: "vm_actor_run_pool", sig: "vm_actor_run_pool(actors, threads)", doc: "Execute Veg-VM actors concurrently across OS worker threads." },
@@ -321,6 +328,17 @@ function activate(context) {
 
   vscode.workspace.textDocuments.forEach(validateDoc);
   probeVidyaLsp();
+
+  if (vscode.debug && typeof vscode.debug.registerDebugAdapterDescriptorFactory === "function") {
+    context.subscriptions.push(
+      vscode.debug.registerDebugAdapterDescriptorFactory("gujarati", {
+        createDebugAdapterDescriptor(session) {
+          const prog = (session && session.configuration && session.configuration.program) || "";
+          return new vscode.DebugAdapterExecutable("gujarati", ["vidya:dap", prog, "0", "--stdio"]);
+        }
+      })
+    );
+  }
 }
 
 function deactivate() {}

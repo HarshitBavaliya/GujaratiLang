@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 if(POLICY CMP0091)
     cmake_policy(SET CMP0091 NEW)
 endif()
-project(gujaratilang VERSION 5.5.0 LANGUAGES C)
+project(gujaratilang VERSION 5.6.0 LANGUAGES C)
 
 include(CTest)
 
@@ -16,6 +16,7 @@ add_executable(gujarati
     src/ai.c
     src/underbash.c
     src/win32_hw.c
+    src/gpu.c
     src/builtins_legacy.c
 )
 if(WIN32)
@@ -1557,7 +1558,21 @@ if(BUILD_TESTING)
             v550_trilingual_hw_gujarati
             v550_kit_win_rpa_run
             v550_kit_hw_serial_run
-            v550_kit_win_ffi_run)
+            v550_kit_win_ffi_run
+            v560_version_cli_560
+            v560_vm_bounded_chan_backpressure
+            v560_vm_otp_supervisor_restarts
+            v560_cli_vm_supervise
+            v560_vidya_dap_live_packets
+            v560_vidya_dap_tcp_loopback
+            v560_gpu_compute_info_and_kernels
+            v560_cli_gpu_info_and_bench
+            v560_hw_uia_camera_hotkey
+            v560_trilingual_v560_roman
+            v560_trilingual_v560_gujarati
+            v560_kit_actor_sup_run
+            v560_kit_gpu_compute_run
+            v560_kit_win_uia_run)
         add_test(
             NAME ${test_case}
             COMMAND "${CMAKE_COMMAND}"

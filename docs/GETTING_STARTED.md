@@ -20,7 +20,7 @@ Extract the archive and add the directory to your system's `PATH`:
 ```bash
 # Verify installation
 gujarati --version
-# Output: 5.5.0
+# Output: 5.6.0
 ```
 
 ### Option B: Build from Source (Any Platform with C99 & CMake)
@@ -129,7 +129,7 @@ cd synth_studio
 gujarati app.gj
 ```
 
-New **v4.9.0–v5.5.0 Starter Kits (29–53)** cover API CI (`kit:api-ci`), S.A.R.T.H.I. v2 (`kit:sarthi-agent`), Chalachitra Blender (`kit:blender`), Vajra-HTTPS (`kit:pq-api`), GJX (`kit:gjx-cli`), Khel 2D/3D/Multiplayer/WASM (`kit:game-2d`, `kit:game-3d`, `kit:ws-coop`, `kit:wasm-game`), Veg-VM v5 OOP (`kit:vm-oop`), `--aot` native stdlib (`kit:aot-native`), Satya-GGUF v4 (`kit:gguf-chat`), HPApiClient v2 (`kit:hpapi-v2`), Veg-VM Parallel Actor Pool (`kit:actor-pool`), Vidya-DAP WebSocket Debugger (`kit:vidya-dap`), Android NDK + Veg-WASM ES6 Packaging (`kit:mobile-wasm`), Windows Input RPA (`kit:win-rpa`), Hardware Census & Serial/HID I/O (`kit:hw-serial`), and Universal Win32 FFI (`kit:win-ffi`).
+New **v4.9.0–v5.6.0 Starter Kits (29–56)** cover API CI (`kit:api-ci`), S.A.R.T.H.I. v2 (`kit:sarthi-agent`), Chalachitra Blender (`kit:blender`), Vajra-HTTPS (`kit:pq-api`), GJX (`kit:gjx-cli`), Khel 2D/3D/Multiplayer/WASM (`kit:game-2d`, `kit:game-3d`, `kit:ws-coop`, `kit:wasm-game`), Veg-VM v5 OOP (`kit:vm-oop`), `--aot` native stdlib (`kit:aot-native`), Satya-GGUF v4 (`kit:gguf-chat`), HPApiClient v2 (`kit:hpapi-v2`), Veg-VM Parallel Actor Pool (`kit:actor-pool`), Vidya-DAP (`kit:vidya-dap`), Android NDK + Veg-WASM ES6 Packaging (`kit:mobile-wasm`), Windows Input RPA (`kit:win-rpa`), Hardware Census & Serial/HID (`kit:hw-serial`), Universal Win32 FFI (`kit:win-ffi`), OTP Supervision & Channels (`kit:actor-sup`), Native GPU Compute (`kit:gpu-compute`), and UI Automation + Camera (`kit:win-uia`).
 
 ---
 

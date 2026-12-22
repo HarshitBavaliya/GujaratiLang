@@ -1,8 +1,8 @@
 {
   "name": "gujarati",
   "displayName": "GujaratiLang",
-  "description": "Syntax highlighting, autocomplete, signature help, go-to-definition, and real-time diagnostics for GujaratiLang (v5.5.0 Veg-VM Actor Pool, Vidya-DAP, Android/WASM Packaging & Full Windows Hardware/OS Automation).",
-  "version": "5.5.0",
+  "description": "Syntax highlighting, autocomplete, signature help, go-to-definition, F5 Vidya-DAP debugging, and diagnostics for GujaratiLang (v5.6.0 Supervision/Channels, GPU Compute & UIA).",
+  "version": "5.6.0",
   "main": "./extension.js",
   "activationEvents": [
     "onLanguage:gujarati"
@@ -61,6 +61,37 @@
       {
         "language": "gujarati",
         "path": "./snippets/gujarati.code-snippets"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "gujarati",
+        "label": "GujaratiLang Vidya-DAP",
+        "languages": [
+          "gujarati"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "Absolute path to a .gj program file.",
+                "default": "${file}"
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "gujarati",
+            "request": "launch",
+            "name": "Debug Active GujaratiLang File",
+            "program": "${file}"
+          }
+        ]
       }
     ]
   }

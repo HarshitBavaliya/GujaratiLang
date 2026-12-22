@@ -3189,7 +3189,7 @@ p = platform_nam();
 chhapo (p == "windows" || p == "linux" || p == "macos");
 aavjo
 ]=])
-    set(expected_stdout "5.5.0\n1\n")
+    set(expected_stdout "5.6.0\n1\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "builtin_env")
@@ -3604,7 +3604,7 @@ chhapo 1;
 aavjo
 ]=])
     set(program_arguments "-v")
-    set(expected_stdout "5.5.0\n")
+    set(expected_stdout "5.6.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v120_url_and_static_web")
@@ -3963,7 +3963,7 @@ tr = debug_trace(0);
 chhapo tr;
 aavjo
 ]=])
-    set(expected_stdout "5.5.0\n1\n0\n")
+    set(expected_stdout "5.6.0\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
@@ -3987,7 +3987,7 @@ elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
 છાપો મેમ["version"];
 આવજો
 ]=])
-    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n5.5.0\n")
+    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n5.6.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -4907,7 +4907,7 @@ ver = bhasha_avrutti();
 print ver;
 end
 ]=])
-    set(expected_stdout "5.5.0\n1\n1\n5.5.0\n")
+    set(expected_stdout "5.6.0\n1\n1\n5.6.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
@@ -4955,7 +4955,7 @@ elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
 છાપો ખોટું_મૂલ્ય;
 આવજો
 ]=])
-    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n5.5.0\n1\n1\n0\n")
+    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n5.6.0\n1\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5212,7 +5212,7 @@ connected
 હર્ષિત
 ખાતા
 નમસ્તે, ગુજરાતી!
-5.5.0
+5.6.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5354,7 +5354,7 @@ Android
 હર્ષિત
 નમસ્તે ભારત
 દબાવો
-5.5.0
+5.6.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5453,7 +5453,7 @@ elseif(TEST_CASE STREQUAL "v230_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n5.5.0\n")
+    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n5.6.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5563,7 +5563,7 @@ elseif(TEST_CASE STREQUAL "v240_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n5.5.0\n")
+    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n5.6.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5578,7 +5578,7 @@ end
 ]=])
     set(expected_stdout "1
 1
-5.5.0
+5.6.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5828,7 +5828,7 @@ elseif(TEST_CASE STREQUAL "v250_gujarati_syntax")
 મોકલેલ
 1
 ગુપ્ત_૧૨૩
-5.5.0
+5.6.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -8015,7 +8015,7 @@ print 1;
 end
 ]=])
     set(program_arguments "--version")
-    set(expected_stdout [=[5.5.0
+    set(expected_stdout [=[5.6.0
 ]=])
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -18677,7 +18677,7 @@ elseif(TEST_CASE STREQUAL "v490_cli_help_v490")
     set(source "start\nend\n")
     set(program_arguments "--help")
     set(expected_stdout [=[
-GujaratiLang v5.5.0 — The Sovereign Gujarati Programming Language
+GujaratiLang v5.6.0 — The Sovereign Gujarati Programming Language
 Usage:
   gujarati <file.gj|file.gjbc>             Run via Veg-VM v5 fast execution path
   gujarati --vm <file.gj>                  Run explicitly via Veg-VM v5 bytecode engine
@@ -21277,7 +21277,7 @@ elseif(TEST_CASE STREQUAL "v520_version_cli_520")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.5.0\n")
+    set(expected_stdout "5.6.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -21679,7 +21679,7 @@ elseif(TEST_CASE STREQUAL "v530_version_cli_530")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.5.0\n")
+    set(expected_stdout "5.6.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -21921,7 +21921,7 @@ elseif(TEST_CASE STREQUAL "v540_version_cli_540")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.5.0\n")
+    set(expected_stdout "5.6.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -22126,7 +22126,7 @@ elseif(TEST_CASE STREQUAL "v550_version_cli_550")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.5.0\n")
+    set(expected_stdout "5.6.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -22500,6 +22500,208 @@ elseif(TEST_CASE STREQUAL "v550_kit_win_ffi_run")
     set(source_path "${TEST_BINARY_DIR}/v55_kit_wffi/main.gj")
     file(READ "${source_path}" source)
     set(expected_stdout "[Win-FFI] BufVal: 2026\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v560_version_cli_560")
+    set(source [=[start
+end]=])
+    set(program_arguments "--version")
+    set(expected_stdout "5.6.0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v560_vm_bounded_chan_backpressure")
+    set(source [=[start
+c1 = vm_chan_create(2, "drop_newest");
+s1 = vm_chan_send(c1, 100);
+s2 = vm_chan_send(c1, 200);
+s3 = vm_chan_send(c1, 300);
+r1 = vm_chan_recv(c1);
+r2 = vm_chan_recv(c1);
+st = vm_chan_stats(c1);
+print s1["sent"];
+print s3["sent"];
+print s3["backpressured"];
+print r1["value"];
+print r2["value"];
+print st["dropped_total"];
+
+c2 = vm_chan_create(2, "drop_oldest");
+vm_chan_send(c2, 1);
+vm_chan_send(c2, 2);
+vm_chan_send(c2, 3);
+x = vm_chan_recv(c2);
+print x["value"];
+end]=])
+    set(expected_stdout "1\n0\n1\n100\n200\n1\n2\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v560_vm_otp_supervisor_restarts")
+    set(source [=[start
+sup = vm_supervisor_create("one_for_one", 3);
+vm_supervisor_add_child(sup, "c1", "start\nr = __msg__ + 10;\nend", {"init_msg": 5, "simulate_crash_once": 1});
+vm_supervisor_add_child(sup, "c2", "start\nr = __msg__ * 2;\nend", 9);
+res = vm_supervisor_run(sup);
+print res["strategy"];
+print res["children_count"];
+print res["completed_count"];
+print res["total_restarts"];
+print res["all_completed"];
+print res["results"][0];
+print res["results"][1];
+end]=])
+    set(expected_stdout "one_for_one\n2\n2\n1\n1\n15\n18\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v560_cli_vm_supervise")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[start
+r = __msg__ * 10;
+end]=])
+    set(program_arguments "vm:supervise" "${source_path}" "one_for_one")
+    set(expected_stdout "[Veg-VM Supervisor v5.6.0] Strategy: one_for_one | Completed: 2/2 | Restarts: 1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v560_vidya_dap_live_packets")
+    set(source [=[start
+ds = dap_session_start("start\nx = 15;\ny = x + 27;\nend", [3], {});
+p1 = dap_handle_packet(ds, "{\"seq\":1,\"command\":\"initialize\"}");
+p2 = dap_handle_packet(ds, "{\"seq\":2,\"command\":\"threads\"}");
+p3 = dap_handle_packet(ds, "{\"seq\":3,\"command\":\"continue\"}");
+p4 = dap_handle_packet(ds, "{\"seq\":4,\"command\":\"evaluate\",\"arguments\":{\"expression\":\"x\"}}");
+print p1["ok"];
+print (shodho(p1["response_json"], "supportsEvaluateForHovers") >= 0);
+print (shodho(p2["response_json"], "Veg-VM Main Thread") >= 0);
+print (shodho(p3["response_json"], "breakpoint") >= 0);
+print (shodho(p4["response_json"], "15") >= 0);
+end]=])
+    set(expected_stdout "1\n1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v560_vidya_dap_tcp_loopback")
+    set(source [=[start
+srv = dap_server_listen_once(0, "start\na = 7;\nb = a * 6;\nend");
+print srv["exchanged"];
+print (srv["port"] > 0);
+print (shodho(srv["response_json"], "\"command\":\"continue\"") >= 0);
+end]=])
+    set(expected_stdout "1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v560_gpu_compute_info_and_kernels")
+    set(source [=[start
+info = gpu_compute_info();
+ba = gpu_buffer_create(4);
+bb = gpu_buffer_create(4);
+gpu_buffer_write(ba, [1, 2, 3, 4]);
+gpu_buffer_write(bb, [10, 20, 30, 40]);
+rd = gpu_buffer_read(ba);
+va = gpu_vector_add(ba, bb);
+mm = gpu_matmul(ba, [5, 6, 7, 8], 2, 2, 2);
+ff = gpu_fft_batch([1, 0, -1, 0]);
+print info["compute_ready"];
+print rd[2];
+print va["result"][3];
+print mm["result"][0];
+print mm["result"][3];
+print ff["bins"];
+print (ff["magnitudes"][1] > 1.5);
+end]=])
+    set(expected_stdout "1\n3\n44\n19\n50\n4\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v560_cli_gpu_info_and_bench")
+    set(source [=[start
+inf = gpu_compute_info();
+print inf["compute_ready"];
+end]=])
+    set(expected_stdout "1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v560_hw_uia_camera_hotkey")
+    set(source [=[start
+u1 = win_uia_find("", "Submit", {"dry_run": 1});
+u2 = win_uia_click(u1, {"dry_run": 1});
+u3 = win_uia_get_text(u1, {"dry_run": 1});
+cm = hw_camera_snapshot(0, "${TEST_BINARY_DIR}/v56_cam.bmp", {"dry_run": 1});
+hk = win_hotkey_poll("f8", {"dry_run": 1});
+print u1["found"];
+print u2["clicked"];
+print u3["text"];
+print cm["captured"];
+print (hk["vk"] > 0);
+end]=])
+    set(expected_stdout "1\n1\nSubmit\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v560_trilingual_v560_roman")
+    set(source [=[aavo
+c = veg_chan_banavo(4, "drop_newest");
+veg_chan_moklo(c, 55);
+r = veg_chan_melavo(c);
+s = veg_sup_banavo("one_for_one", 2);
+veg_sup_umero(s, "w1", "start\nx = 11;\nend", 1);
+sr = veg_sup_chalavo(s);
+g = gpu_yantra_mahiti();
+u = tantra_uia_shodh("", "Next", {"dry_run": 1});
+chhapo r["value"];
+chhapo sr["all_completed"];
+chhapo g["compute_ready"];
+chhapo u["found"];
+aavjo]=])
+    set(expected_stdout "55\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v560_trilingual_v560_gujarati")
+    set(source [=[આવો
+ચ = વેગ_ચેનલ_બનાવો(4, "drop_newest");
+વેગ_ચેનલ_મોકલો(ચ, 77);
+મ = વેગ_ચેનલ_મેળવો(ચ);
+સ = વેગ_સુપર_બનાવો("one_for_one", 2);
+વેગ_સુપર_ઉમેરો(સ, "ક૧", "start\nx = 9;\nend", 1);
+અ = વેગ_સુપર_ચલાવો(સ);
+જ = જીપીયુ_યંત્ર_માહિતી();
+ય = તંત્ર_યુઆઈએ_શોધ("", "Go", {"dry_run": 1});
+છાપો મ["value"];
+છાપો અ["all_completed"];
+છાપો જ["compute_ready"];
+છાપો ય["found"];
+આવજો]=])
+    set(expected_stdout "77\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v560_kit_actor_sup_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:actor-sup" "${TEST_BINARY_DIR}/v56_kit_sup" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v56_kit_sup/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[Sup+Chan] ChanVal: 10 | Restarts: 1 | Done: 1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v560_kit_gpu_compute_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:gpu-compute" "${TEST_BINARY_DIR}/v56_kit_gpu" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v56_kit_gpu/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[GPU-Compute] Ready: 1 | Add0: 5 | MM0: 19\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v560_kit_win_uia_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:win-uia" "${TEST_BINARY_DIR}/v56_kit_uia" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v56_kit_uia/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[Win-UIA+Cam] Found: 1 | Clicked: 1 | Snap: 1\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 

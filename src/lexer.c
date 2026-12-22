@@ -3360,6 +3360,33 @@ static int is_builtin_v55(Parser *parser, Token name)
     return 0;
 }
 
+/* === GujaratiLang v5.6.0: Actor Supervision/Channels, Live DAP, GPU Compute & UIA/Camera === */
+static int is_builtin_v56(Parser *parser, Token name)
+{
+    if (token_matches(parser, name, "vm_chan_create") || token_matches(parser, name, "veg_chan_banavo") || token_matches(parser, name, "વેગ_ચેનલ_બનાવો")) return 1;
+    if (token_matches(parser, name, "vm_chan_send") || token_matches(parser, name, "veg_chan_moklo") || token_matches(parser, name, "વેગ_ચેનલ_મોકલો")) return 1;
+    if (token_matches(parser, name, "vm_chan_recv") || token_matches(parser, name, "veg_chan_melavo") || token_matches(parser, name, "વેગ_ચેનલ_મેળવો")) return 1;
+    if (token_matches(parser, name, "vm_chan_stats") || token_matches(parser, name, "veg_chan_sthiti") || token_matches(parser, name, "વેગ_ચેનલ_સ્થિતિ")) return 1;
+    if (token_matches(parser, name, "vm_supervisor_create") || token_matches(parser, name, "veg_sup_banavo") || token_matches(parser, name, "વેગ_સુપર_બનાવો")) return 1;
+    if (token_matches(parser, name, "vm_supervisor_add_child") || token_matches(parser, name, "veg_sup_umero") || token_matches(parser, name, "વેગ_સુપર_ઉમેરો")) return 1;
+    if (token_matches(parser, name, "vm_supervisor_run") || token_matches(parser, name, "veg_sup_chalavo") || token_matches(parser, name, "વેગ_સુપર_ચલાવો")) return 1;
+    if (token_matches(parser, name, "dap_handle_packet") || token_matches(parser, name, "vidya_dap_sandesh") || token_matches(parser, name, "વિદ્યા_ડેપ_સંદેશ")) return 1;
+    if (token_matches(parser, name, "dap_server_listen_once") || token_matches(parser, name, "vidya_dap_seva")) return 1;
+    if (token_matches(parser, name, "gpu_compute_info") || token_matches(parser, name, "gpu_yantra_mahiti") || token_matches(parser, name, "જીપીયુ_યંત્ર_માહિતી")) return 1;
+    if (token_matches(parser, name, "gpu_buffer_create") || token_matches(parser, name, "gpu_buffer_banavo") || token_matches(parser, name, "જીપીયુ_બફર_બનાવો")) return 1;
+    if (token_matches(parser, name, "gpu_buffer_write") || token_matches(parser, name, "gpu_buffer_lakho") || token_matches(parser, name, "જીપીયુ_બફર_લખો")) return 1;
+    if (token_matches(parser, name, "gpu_buffer_read") || token_matches(parser, name, "gpu_buffer_vancho") || token_matches(parser, name, "જીપીયુ_બફર_વાંચો")) return 1;
+    if (token_matches(parser, name, "gpu_vector_add") || token_matches(parser, name, "gpu_vector_sarvalo") || token_matches(parser, name, "જીપીયુ_વેક્ટર_સરવાળો")) return 1;
+    if (token_matches(parser, name, "gpu_matmul") || token_matches(parser, name, "gpu_matrix_gunakar") || token_matches(parser, name, "જીપીયુ_મેટ્રિક્સ_ગુણાકાર")) return 1;
+    if (token_matches(parser, name, "gpu_fft_batch") || token_matches(parser, name, "gpu_fft_ganatari") || token_matches(parser, name, "જીપીયુ_એફએફટી_ગણતરી")) return 1;
+    if (token_matches(parser, name, "win_uia_find") || token_matches(parser, name, "tantra_uia_shodh") || token_matches(parser, name, "તંત્ર_યુઆઈએ_શોધ")) return 1;
+    if (token_matches(parser, name, "win_uia_click") || token_matches(parser, name, "tantra_uia_click") || token_matches(parser, name, "તંત્ર_યુઆઈએ_ક્લિક")) return 1;
+    if (token_matches(parser, name, "win_uia_get_text") || token_matches(parser, name, "tantra_uia_lakhan") || token_matches(parser, name, "તંત્ર_યુઆઈએ_લખાણ")) return 1;
+    if (token_matches(parser, name, "hw_camera_snapshot") || token_matches(parser, name, "hw_camera_chhavi") || token_matches(parser, name, "યંત્ર_કેમેરા_છબી")) return 1;
+    if (token_matches(parser, name, "win_hotkey_poll") || token_matches(parser, name, "tantra_hotkey_tapas") || token_matches(parser, name, "તંત્ર_હોટકી_તપાસ")) return 1;
+    return 0;
+}
+
 /* === GujaratiLang v5.4.0: Satya-GGUF v4, S.A.R.T.H.I. v2 & HPApiClient v2 === */
 static int is_builtin_v54(Parser *parser, Token name)
 {
@@ -4183,6 +4210,7 @@ static int is_builtin_v40(Parser *parser, Token name)
 
 int is_builtin_function_name(Parser *parser, Token name)
 {
+    if (is_builtin_v56(parser, name)) return 1;
     if (is_builtin_v55(parser, name)) return 1;
     if (is_builtin_v54(parser, name)) return 1;
     if (is_builtin_v53(parser, name)) return 1;

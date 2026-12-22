@@ -3413,5 +3413,32 @@
       "hw_serial_close(sp);"
     ],
     "description": "Inspect connected GPUs, disks, monitors, USB/HID devices and talk to Serial/COM ports."
+  },
+  "Veg-VM Supervision Tree & Channel (v5.6.0)": {
+    "prefix": [
+      "vm_supervisor_create",
+      "vm_chan_create"
+    ],
+    "body": [
+      "ch = vm_chan_create(4, \"drop_newest\");",
+      "vm_chan_send(ch, 100);",
+      "sup = vm_supervisor_create(\"one_for_one\", 3);",
+      "vm_supervisor_add_child(sup, \"w1\", \"start\\nr = __msg__ * 2;\\nend\", {\"init_msg\": 21, \"simulate_crash_once\": 1});",
+      "sr = vm_supervisor_run(sup);",
+      "print(\"Restarts: \" + lakhan(sr[\"total_restarts\"]) + \" | Result: \" + lakhan(sr[\"results\"][0]));"
+    ],
+    "description": "Create bounded backpressure channels and OTP-style supervised actor trees in Veg-VM v5.6."
+  },
+  "Native GPU Compute Kernels (v5.6.0)": {
+    "prefix": [
+      "gpu_compute_info",
+      "gpu_matmul"
+    ],
+    "body": [
+      "inf = gpu_compute_info();",
+      "mm = gpu_matmul([1, 2, 3, 4], [5, 6, 7, 8], 2, 2, 2);",
+      "print(\"Backend: \" + inf[\"active_backend\"] + \" | MatMul[0]: \" + lakhan(mm[\"result\"][0]));"
+    ],
+    "description": "Probe Vulkan/DX12/Metal compute drivers and dispatch dense GPU matrix multiplication."
   }
 }

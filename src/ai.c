@@ -5295,5 +5295,272 @@ Value parse_v550_ai_builtins(Parser *parser, Token name, Value *arguments, size_
     return null_value();
 }
 
+/* ========================================================================= */
+/* GujaratiLang v5.6.0 Phase 2: Live Vidya-DAP TCP/WebSocket/Stdio Server    */
+/* ========================================================================= */
+
+static int v56_dap_extract_json_str(const char *json, const char *key, char *out, size_t out_sz) {
+    if (!json || !key || !out || out_sz == 0) return 0;
+    out[0] = '\0';
+    char pat[96];
+    snprintf(pat, sizeof(pat), "\"%s\"", key);
+    const char *p = strstr(json, pat);
+    if (!p) return 0;
+    p = strchr(p + strlen(pat), ':');
+    if (!p) return 0;
+    p++;
+    while (*p == ' ' || *p == '\t') p++;
+    if (*p != '"') return 0;
+    p++;
+    size_t k = 0;
+    while (*p && *p != '"' && k + 1 < out_sz) {
+        if (*p == '\\' && p[1]) p++;
+        out[k++] = *p++;
+    }
+    out[k] = '\0';
+    return 1;
+}
+
+static int v56_dap_extract_json_int(const char *json, const char *key, int def_val) {
+    if (!json || !key) return def_val;
+    char pat[96];
+    snprintf(pat, sizeof(pat), "\"%s\"", key);
+    const char *p = strstr(json, pat);
+    if (!p) return def_val;
+    p = strchr(p + strlen(pat), ':');
+    if (!p) return def_val;
+    p++;
+    while (*p == ' ' || *p == '\t') p++;
+    if (!isdigit((unsigned char)*p) && *p != '-') return def_val;
+    return atoi(p);
+}
+
+static void v56_dap_dispatch_json(Parser *parser, Token name, Value sess_v, const char *req_json, char *resp_buf, size_t cap) {
+    int seq = v56_dap_extract_json_int(req_json, "seq", 1);
+    char cmd[64] = "initialize";
+    v56_dap_extract_json_str(req_json, "command", cmd, sizeof(cmd));
+
+    if (strcmp(cmd, "initialize") == 0) {
+        snprintf(resp_buf, cap,
+            "{\"seq\":%d,\"type\":\"response\",\"request_seq\":%d,\"success\":true,\"command\":\"initialize\","
+            "\"body\":{\"supportsConfigurationDoneRequest\":true,\"supportsEvaluateForHovers\":true,\"supportsSteppingGranularity\":true}}",
+            seq * 2, seq);
+    } else if (strcmp(cmd, "launch") == 0) {
+        snprintf(resp_buf, cap,
+            "{\"seq\":%d,\"type\":\"response\",\"request_seq\":%d,\"success\":true,\"command\":\"launch\",\"body\":{\"stopped_at_entry\":true}}",
+            seq * 2, seq);
+    } else if (strcmp(cmd, "setBreakpoints") == 0) {
+        int ln = v56_dap_extract_json_int(req_json, "line", 1);
+        int sid = v51_extract_handle(sess_v, 0);
+        if (sid >= 0 && sid < V55_MAX_DAP_SESSIONS && g_v55_dap_sessions[sid].used && ln >= 1 && ln <= V55_MAX_DAP_LINES) {
+            g_v55_dap_sessions[sid].breakpoints[ln - 1] = 1;
+        }
+        snprintf(resp_buf, cap,
+            "{\"seq\":%d,\"type\":\"response\",\"request_seq\":%d,\"success\":true,\"command\":\"setBreakpoints\","
+            "\"body\":{\"breakpoints\":[{\"verified\":true,\"line\":%d}]}}",
+            seq * 2, seq, ln);
+    } else if (strcmp(cmd, "threads") == 0) {
+        snprintf(resp_buf, cap,
+            "{\"seq\":%d,\"type\":\"response\",\"request_seq\":%d,\"success\":true,\"command\":\"threads\","
+            "\"body\":{\"threads\":[{\"id\":1,\"name\":\"Veg-VM Main Thread\"}]}}",
+            seq * 2, seq);
+    } else if (strcmp(cmd, "stackTrace") == 0) {
+        int sid = v51_extract_handle(sess_v, 0);
+        int cur = (sid >= 0 && sid < V55_MAX_DAP_SESSIONS && g_v55_dap_sessions[sid].used) ? g_v55_dap_sessions[sid].pc : 1;
+        snprintf(resp_buf, cap,
+            "{\"seq\":%d,\"type\":\"response\",\"request_seq\":%d,\"success\":true,\"command\":\"stackTrace\","
+            "\"body\":{\"stackFrames\":[{\"id\":1,\"name\":\"start\",\"line\":%d,\"column\":1}],\"totalFrames\":1}}",
+            seq * 2, seq, cur);
+    } else if (strcmp(cmd, "scopes") == 0) {
+        snprintf(resp_buf, cap,
+            "{\"seq\":%d,\"type\":\"response\",\"request_seq\":%d,\"success\":true,\"command\":\"scopes\","
+            "\"body\":{\"scopes\":[{\"name\":\"Locals\",\"variablesReference\":1,\"expensive\":false}]}}",
+            seq * 2, seq);
+    } else if (strcmp(cmd, "variables") == 0) {
+        int sid = v51_extract_handle(sess_v, 0);
+        char vbuf[1024] = "[";
+        if (sid >= 0 && sid < V55_MAX_DAP_SESSIONS && g_v55_dap_sessions[sid].used) {
+            V55DapSession *s = &g_v55_dap_sessions[sid];
+            for (int i = 0; i < s->var_count; i++) {
+                char item[128];
+                snprintf(item, sizeof(item), "%s{\"name\":\"%s\",\"value\":\"%.15g\",\"variablesReference\":0}",
+                         (i > 0) ? "," : "", s->var_names[i], s->var_vals[i]);
+                if (strlen(vbuf) + strlen(item) + 4 < sizeof(vbuf)) strcat(vbuf, item);
+            }
+        }
+        strcat(vbuf, "]");
+        snprintf(resp_buf, cap,
+            "{\"seq\":%d,\"type\":\"response\",\"request_seq\":%d,\"success\":true,\"command\":\"variables\",\"body\":{\"variables\":%s}}",
+            seq * 2, seq, vbuf);
+    } else if (strcmp(cmd, "next") == 0 || strcmp(cmd, "continue") == 0) {
+        Value st = v55_dap_step_helper(parser, name, sess_v, gj_string(parser, name, cmd));
+        int cl = (st.kind == VALUE_DICT && st.dict) ? (int)gj_dict_get(st.dict, "current_line").number : 1;
+        Value rsn = (st.kind == VALUE_DICT && st.dict) ? gj_dict_get(st.dict, "stop_reason") : null_value();
+        char *rs = (rsn.kind == VALUE_STRING) ? value_to_c_string(parser, rsn) : copy_string("step");
+        snprintf(resp_buf, cap,
+            "{\"seq\":%d,\"type\":\"response\",\"request_seq\":%d,\"success\":true,\"command\":\"%s\","
+            "\"body\":{\"line\":%d,\"reason\":\"%s\"}}",
+            seq * 2, seq, cmd, cl, rs ? rs : "step");
+        if (rs) free(rs);
+    } else if (strcmp(cmd, "evaluate") == 0) {
+        char expr[128] = "x";
+        v56_dap_extract_json_str(req_json, "expression", expr, sizeof(expr));
+        Value ev = v55_dap_evaluate_helper(parser, name, sess_v, gj_string(parser, name, expr));
+        double val = (ev.kind == VALUE_DICT && ev.dict) ? gj_dict_get(ev.dict, "value").number : 0.0;
+        snprintf(resp_buf, cap,
+            "{\"seq\":%d,\"type\":\"response\",\"request_seq\":%d,\"success\":true,\"command\":\"evaluate\","
+            "\"body\":{\"result\":\"%.15g\",\"variablesReference\":0}}",
+            seq * 2, seq, val);
+    } else {
+        snprintf(resp_buf, cap,
+            "{\"seq\":%d,\"type\":\"response\",\"request_seq\":%d,\"success\":true,\"command\":\"%s\",\"body\":{}}",
+            seq * 2, seq, cmd);
+    }
+}
+
+static Value v56_dap_handle_packet_helper(Parser *parser, Token name, Value sess_v, Value pkt_v) {
+    char *req = (pkt_v.kind == VALUE_STRING) ? value_to_c_string(parser, pkt_v) : copy_string("{\"seq\":1,\"command\":\"initialize\"}");
+    char resp[2048];
+    resp[0] = '\0';
+    v56_dap_dispatch_json(parser, name, sess_v, req ? req : "{}", resp, sizeof(resp));
+    char cmd[64] = "";
+    v56_dap_extract_json_str(req ? req : "", "command", cmd, sizeof(cmd));
+    if (req) free(req);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "ok", number_value(1.0), name);
+    gj_dict_set(parser, d, "command", gj_string(parser, name, cmd), name);
+    gj_dict_set(parser, d, "response_json", gj_string(parser, name, resp), name);
+    gj_dict_set(parser, d, "bytes", number_value((double)strlen(resp)), name);
+    return gj_dict(d);
+}
+
+static Value v56_dap_server_listen_once_helper(Parser *parser, Token name, Value port_v, Value src_v) {
+    int port = (port_v.kind == VALUE_NUMBER && port_v.number >= 0.0) ? (int)port_v.number : 0;
+    char *src = (src_v.kind == VALUE_STRING) ? value_to_c_string(parser, src_v) : copy_string("start\nx = 21;\ny = x * 2;\nend");
+    Value sess = v55_dap_session_start_helper(parser, name, gj_string(parser, name, src ? src : ""), number_value(3.0), null_value());
+    if (src) free(src);
+
+    int bound_port = port;
+    int exchanged = 0;
+    char last_resp[2048] = "";
+    v49_ensure_wsa();
+    socket_t srv = socket(AF_INET, SOCK_STREAM, 0);
+    if (!IS_INVALID_SOCKET(srv)) {
+        struct sockaddr_in addr;
+        memset(&addr, 0, sizeof(addr));
+        addr.sin_family = AF_INET;
+        addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        addr.sin_port = htons((unsigned short)port);
+        if (bind(srv, (struct sockaddr *)&addr, sizeof(addr)) == 0 && listen(srv, 2) == 0) {
+            socklen_t alen = sizeof(addr);
+            if (getsockname(srv, (struct sockaddr *)&addr, &alen) == 0) bound_port = (int)ntohs(addr.sin_port);
+            socket_t cli = socket(AF_INET, SOCK_STREAM, 0);
+            if (!IS_INVALID_SOCKET(cli)) {
+                struct sockaddr_in caddr;
+                memset(&caddr, 0, sizeof(caddr));
+                caddr.sin_family = AF_INET;
+                caddr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+                caddr.sin_port = htons((unsigned short)bound_port);
+                if (connect(cli, (struct sockaddr *)&caddr, sizeof(caddr)) == 0) {
+                    socket_t acc = accept(srv, NULL, NULL);
+                    if (!IS_INVALID_SOCKET(acc)) {
+                        const char *req_pkt = "{\"seq\":1,\"type\":\"request\",\"command\":\"continue\"}";
+                        char cl_req[512];
+                        snprintf(cl_req, sizeof(cl_req), "Content-Length: %zu\r\n\r\n%s", strlen(req_pkt), req_pkt);
+                        send(cli, cl_req, (int)strlen(cl_req), 0);
+                        char rbuf[1024];
+                        int rn = recv(acc, rbuf, sizeof(rbuf) - 1, 0);
+                        if (rn > 0) {
+                            rbuf[rn] = '\0';
+                            const char *body = strstr(rbuf, "\r\n\r\n");
+                            v56_dap_dispatch_json(parser, name, sess, body ? body + 4 : rbuf, last_resp, sizeof(last_resp));
+                            char sr_buf[2304];
+                            snprintf(sr_buf, sizeof(sr_buf), "Content-Length: %zu\r\n\r\n%s", strlen(last_resp), last_resp);
+                            send(acc, sr_buf, (int)strlen(sr_buf), 0);
+                            char cr_buf[2304];
+                            int cn = recv(cli, cr_buf, sizeof(cr_buf) - 1, 0);
+                            if (cn > 0) exchanged = 1;
+                        }
+                        CLOSE_SOCKET(acc);
+                    }
+                }
+                CLOSE_SOCKET(cli);
+            }
+        }
+        CLOSE_SOCKET(srv);
+    }
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "exchanged", number_value((double)exchanged), name);
+    gj_dict_set(parser, d, "port", number_value((double)bound_port), name);
+    gj_dict_set(parser, d, "response_json", gj_string(parser, name, last_resp), name);
+    return gj_dict(d);
+}
+
+int run_cli_vidya_dap_server(const char *src_file, const char *port_str, int stdio_mode, int once_mode) {
+    Parser dp; Environment de; StringStorage dss; FunctionTable dft; ClassTable dct; ModuleStorage dms;
+    memset(&dp, 0, sizeof(dp)); memset(&de, 0, sizeof(de)); memset(&dss, 0, sizeof(dss));
+    memset(&dft, 0, sizeof(dft)); memset(&dct, 0, sizeof(dct)); memset(&dms, 0, sizeof(dms));
+    dp.environment = &de; dp.globals = &de; dp.string_storage = &dss;
+    dp.function_table = &dft; dp.class_table = &dct; dp.modules = &dms;
+    Token tok = make_token(TOKEN_IDENTIFIER, 1, 1);
+
+    if (stdio_mode) {
+        char *raw = (src_file && src_file[0]) ? v47_read_file_text(src_file, NULL) : NULL;
+        Value sess = v55_dap_session_start_helper(&dp, tok, gj_string(&dp, tok, raw ? raw : "start\nx=10;\ny=x+32;\nend"), number_value(2.0), null_value());
+        char hdr[512];
+        while (fgets(hdr, sizeof(hdr), stdin)) {
+            int cl = 0;
+            if (STR_NICMP(hdr, "Content-Length:", 15) == 0) cl = atoi(hdr + 15);
+            while (fgets(hdr, sizeof(hdr), stdin)) {
+                if (strcmp(hdr, "\r\n") == 0 || strcmp(hdr, "\n") == 0) break;
+                if (STR_NICMP(hdr, "Content-Length:", 15) == 0) cl = atoi(hdr + 15);
+            }
+            if (cl <= 0 || cl > 65536) break;
+            char *body = (char *)malloc((size_t)cl + 1);
+            if (!body) break;
+            size_t got = fread(body, 1, (size_t)cl, stdin);
+            body[got] = '\0';
+            char resp[2048];
+            v56_dap_dispatch_json(&dp, tok, sess, body, resp, sizeof(resp));
+            printf("Content-Length: %zu\r\n\r\n%s", strlen(resp), resp);
+            fflush(stdout);
+            free(body);
+            if (strstr(resp, "\"disconnect\"") != NULL) break;
+        }
+        if (raw) free(raw);
+    } else {
+        int port = (port_str && atoi(port_str) > 0) ? atoi(port_str) : (once_mode ? 0 : 9229);
+        Value res = v56_dap_server_listen_once_helper(&dp, tok, number_value((double)port), gj_string(&dp, tok, src_file ? src_file : "start\nx = 21;\ny = x * 2;\nend"));
+        int ok = (int)gj_dict_get(res.dict, "exchanged").number;
+        int bp = (int)gj_dict_get(res.dict, "port").number;
+        printf("[Vidya-DAP Server v5.6.0] Port: %d | LoopbackExchanged: %d | Protocol: DAP-1.6\n", bp, ok);
+    }
+
+    while (dss.count > 0) free(dss.items[--dss.count]);
+    free(dss.items);
+    while (dss.list_count > 0) { List *l = dss.lists[--dss.list_count]; free(l->items); free(l); }
+    free(dss.lists);
+    while (dss.dict_count > 0) {
+        Dict *d = dss.dicts[--dss.dict_count];
+        if (d) { for (size_t i = 0; i < d->count; i++) free(d->entries[i].key); free(d->entries); free(d); }
+    }
+    free(dss.dicts);
+    return 0;
+}
+
+Value parse_v560_ai_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    Value a0 = argument_count > 0 ? arguments[0] : null_value();
+    Value a1 = argument_count > 1 ? arguments[1] : null_value();
+    if (token_matches(parser, name, "dap_handle_packet") || token_matches(parser, name, "vidya_dap_sandesh") || token_matches(parser, name, "વિદ્યા_ડેપ_સંદેશ")) {
+        *handled = 1; return execute ? v56_dap_handle_packet_helper(parser, name, a0, a1) : null_value();
+    }
+    if (token_matches(parser, name, "dap_server_listen_once") || token_matches(parser, name, "vidya_dap_seva")) {
+        *handled = 1; return execute ? v56_dap_server_listen_once_helper(parser, name, a0, a1) : null_value();
+    }
+    return null_value();
+}
+
 
 

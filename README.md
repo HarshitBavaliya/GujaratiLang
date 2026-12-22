@@ -1,6 +1,6 @@
 # GujaratiLang
 
-**GujaratiLang (`v5.5.0`)** is a trilingual, zero-dependency programming language runtime implemented in modular pure ANSI C99, featuring an AST interpreter, the **Veg-VM v5.5** parallel actor bytecode VM, **Vidya-IDE v2 & Vidya-DAP** WebSocket debugger, **Satya-GGUF v4** KV-cache inference, **S.A.R.T.H.I. v2** voice/vision agents, **HPApiClient v2**, an **Android NDK + Veg-WASM ES6** packager, and an **`--aot` C99 native stdlib compiler**.
+**GujaratiLang (`v5.6.0`)** is a trilingual, zero-dependency programming language runtime implemented in modular pure ANSI C99 (**11 source units**), featuring an AST interpreter, the **Veg-VM v5.6** parallel actor/supervision bytecode VM, live **Vidya-DAP** TCP/Stdio VS Code debugger, **GPU Compute** (Vulkan/DX12/Metal), **Windows UIA/RPA & Physical Hardware I/O**, **Satya-GGUF v4** KV-cache inference, **S.A.R.T.H.I. v2**, **HPApiClient v2**, **Android NDK + Veg-WASM ES6** packaging, and an **`--aot` C99 native stdlib compiler**.
 
 New to GujaratiLang? Visit the official website and try the interactive playground at [gujaratilang.hp-square.com](https://gujaratilang.hp-square.com/), or start with the [beginner tutorial](docs/tutorial.md). If
 you use Visual Studio Code, install the
@@ -11,13 +11,23 @@ you use Visual Studio Code, install the
 Whether you are writing applications in GujaratiLang or contributing to the C99 engine itself, explore our comprehensive developer guides:
 
 - 🎮 **[Game Development Guide](docs/GAME_DEV.md)**: Build 2D/3D games with Khel-Window, Khel-2D, Gati v2 physics, Niyantran v2 ECS, Dhwani-SFX, Khel-Web HTML5 bundling, Khel-3D & Underbash-Setu.
-- 🚀 **[Getting Started Guide](docs/GETTING_STARTED.md)**: Quick installation, writing programs across all 3 language styles, REPL usage, and scaffolding projects with the 53 pre-coded starter kits.
+- 🚀 **[Getting Started Guide](docs/GETTING_STARTED.md)**: Quick installation, writing programs across all 3 language styles, REPL usage, and scaffolding projects with the 56 pre-coded starter kits.
 - 🛠️ **[Core Engine Developer Guide](docs/DEVELOPER_GUIDE.md)**: Definitive guide for contributing to the C99 interpreter, compiler, build workflows (MSVC / GCC / Clang), and a step-by-step tutorial on adding new built-in functions.
 - 🏛️ **[Runtime Architecture](docs/ARCHITECTURE.md)**: Deep dive into lexical analysis, recursive descent AST parsing, the tagged union `Value` system, environment scoping, and zero-dependency subsystems.
 - 📖 **[Complete Language Reference](docs/LANGUAGE_REFERENCE.md)**: Exhaustive catalog of trilingual keywords, operators, control flow, object-oriented classes, and standard library built-ins.
 - 🤝 **[Contributing Guidelines](CONTRIBUTING.md)**: Code of conduct, pull request checklist, and quality assurance rules (C99 purity, trilingual parity, 100% test pass rate).
 
 ## Current features
+
+### What's New in v5.6.0: Actor Supervision/Channels, Live F5 Vidya-DAP, GPU Compute Runtime & UIA/Unix Parity (1,548 Automated Tests Milestone)
+
+GujaratiLang **v5.6.0** delivers fault-tolerant OTP actor supervision, a live VS Code **F5** Debug Adapter Protocol server, a dynamic Vulkan/DX12/Metal GPU compute runtime, and UI control automation + Linux/macOS serial & disk parity, reaching **1,548 Automated Tests (100% Pass Rate)** across **11 modular C99 files** with zero external dependencies:
+
+- **Veg-VM OTP Supervision & Bounded Channels (`vm_chan_create`, `vm_chan_send`, `vm_chan_recv`, `vm_chan_stats`, `vm_supervisor_create`, `vm_supervisor_add_child`, `vm_supervisor_run`, `gujarati vm:supervise`)**: Thread-safe mutex-protected bounded ring channels (`drop_newest`, `drop_oldest`, `block`, `error`) and `"one_for_one"` / `"all_for_one"` child restart supervision trees.
+- **Live F5 Vidya-DAP Server & VS Code Adapter (`dap_handle_packet`, `dap_server_listen_once`, `gujarati vidya:dap --listen|--stdio`)**: Full DAP JSON-RPC server (`initialize`, `launch`, `setBreakpoints`, `threads`, `stackTrace`, `scopes`, `variables`, `evaluate`, `next`, `continue`, `disconnect`) wired directly to VS Code **F5** (`contributes.debuggers`).
+- **Native GPU Compute Runtime (`src/gpu.c`, `gpu_compute_info`, `gpu_buffer_*`, `gpu_vector_add`, `gpu_matmul`, `gpu_fft_batch`, `gujarati gpu:info`, `gujarati gpu:bench`)**: Pure-C99 dynamic Vulkan (`vulkan-1.dll`/`libvulkan.so.1`), DirectX 12 Compute (`d3d12.dll`), and Apple Metal probing with aligned compute buffers, vector/matrix/FFT kernels, and deterministic SIMD fallback.
+- **UI Automation, Camera Snapshot, Hotkeys & POSIX Hardware Parity (`win_uia_find`, `win_uia_click`, `win_uia_get_text`, `hw_camera_snapshot`, `win_hotkey_poll`)**: Click/read Windows child UI controls by name (`EnumChildWindows`), capture camera preview BMPs, poll global hotkeys (`RegisterHotKey`), and use real POSIX `termios` `/dev/tty*` serial I/O & `statvfs` storage census on Linux/macOS.
+- **Starter Kits 54–56 & Test Suite**: `--kit=actor-sup`, `--kit=gpu-compute`, and `--kit=win-uia`, plus **14 new `v560_*` CTest suites** (**1,548 total**).
 
 ### What's New in v5.5.0: Veg-VM Parallel Actor Pool, Vidya-DAP, Android/WASM Packaging & Windows Hardware/OS Automation (1,534 Automated Tests Milestone)
 

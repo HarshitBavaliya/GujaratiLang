@@ -1306,4 +1306,13 @@ int run_cli_wasm_package(const char *entry_gj, const char *out_dir);
 int run_cli_hw_scan(void);
 int run_cli_win_rpa(const char *action, const char *arg1, const char *arg2, int dry_run);
 
+/* === GujaratiLang v5.6.0 Shared Prototypes (Supervision/Channels, Live DAP Server, GPU Compute, UIA/Camera/Unix) === */
+Value parse_v560_vm_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+Value parse_v560_ai_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+Value parse_v560_gpu_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+Value parse_v560_hw_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+int run_cli_vm_supervise(const char *src_file, const char *strategy_str);
+int run_cli_vidya_dap_server(const char *src_file, const char *port_str, int stdio_mode, int once_mode);
+int run_cli_gpu_info_or_bench(int is_bench);
+
 #endif /* GJ_INTERNAL_H */

@@ -4420,4 +4420,406 @@ Value parse_v550_vm_builtins(Parser *parser, Token name, Value *arguments, size_
     return null_value();
 }
 
+/* ========================================================================= */
+/* GujaratiLang v5.6.0 Phase 1: Bounded Channels & OTP Supervision Trees     */
+/* ========================================================================= */
+
+#define V56_MAX_CHANS 16
+#define V56_CHAN_RING 256
+#define V56_MAX_SUPS 8
+#define V56_SUP_CHILDREN 16
+
+typedef struct {
+    int used;
+    int capacity;
+    int policy; /* 0=block/drop_newest on sync single-thread, 1=drop_newest, 2=drop_oldest, 3=error */
+    double items[V56_CHAN_RING];
+    int head;
+    int tail;
+    int count;
+    size_t sent_total;
+    size_t dropped_total;
+    size_t recv_total;
+    int mtx_init;
+#ifdef _WIN32
+    CRITICAL_SECTION mtx;
+#else
+    pthread_mutex_t mtx;
+#endif
+} V56ChanSlot;
+
+typedef struct {
+    char name[64];
+    char *source;
+    double init_msg;
+    int simulate_crash_once;
+    int restarts;
+    int completed;
+    double last_result;
+    char status[32];
+} V56SupChild;
+
+typedef struct {
+    int used;
+    char strategy[32]; /* one_for_one | all_for_one */
+    int max_restarts;
+    int total_restarts;
+    int child_count;
+    V56SupChild children[V56_SUP_CHILDREN];
+} V56SupSlot;
+
+static V56ChanSlot g_v56_chans[V56_MAX_CHANS];
+static V56SupSlot g_v56_sups[V56_MAX_SUPS];
+
+static void v56_chan_lock_init(V56ChanSlot *c) {
+    if (!c->mtx_init) {
+#ifdef _WIN32
+        InitializeCriticalSection(&c->mtx);
+#else
+        pthread_mutex_init(&c->mtx, NULL);
+#endif
+        c->mtx_init = 1;
+    }
+}
+
+static void v56_chan_lock(V56ChanSlot *c) {
+    v56_chan_lock_init(c);
+#ifdef _WIN32
+    EnterCriticalSection(&c->mtx);
+#else
+    pthread_mutex_lock(&c->mtx);
+#endif
+}
+
+static void v56_chan_unlock(V56ChanSlot *c) {
+#ifdef _WIN32
+    LeaveCriticalSection(&c->mtx);
+#else
+    pthread_mutex_unlock(&c->mtx);
+#endif
+}
+
+static int v56_extract_chan_id(Value v) {
+    int id = v51_extract_handle(v, -1);
+    if (id < 0 && v.kind == VALUE_DICT && v.dict) {
+        Value iv = gj_dict_get(v.dict, "id");
+        if (iv.kind == VALUE_NUMBER) id = (int)iv.number;
+    }
+    return id;
+}
+
+static Value v56_vm_chan_create_helper(Parser *parser, Token name, Value cap_v, Value pol_v) {
+    int cap = (cap_v.kind == VALUE_NUMBER && cap_v.number >= 1.0) ? (int)cap_v.number : 16;
+    if (cap > V56_CHAN_RING) cap = V56_CHAN_RING;
+    char *pol = (pol_v.kind == VALUE_STRING) ? value_to_c_string(parser, pol_v) : copy_string("drop_newest");
+    int pol_id = 1;
+    if (pol) {
+        if (strcmp(pol, "block") == 0) pol_id = 0;
+        else if (strcmp(pol, "drop_oldest") == 0) pol_id = 2;
+        else if (strcmp(pol, "error") == 0) pol_id = 3;
+    }
+    int slot = -1;
+    for (int i = 0; i < V56_MAX_CHANS; i++) {
+        if (!g_v56_chans[i].used) { slot = i; break; }
+    }
+    if (slot < 0) slot = 0;
+    V56ChanSlot *c = &g_v56_chans[slot];
+    int was_init = c->mtx_init;
+#ifdef _WIN32
+    CRITICAL_SECTION old_m = c->mtx;
+#else
+    pthread_mutex_t old_m = c->mtx;
+#endif
+    memset(c, 0, sizeof(*c));
+    c->mtx_init = was_init;
+    c->mtx = old_m;
+    v56_chan_lock_init(c);
+    c->used = 1;
+    c->capacity = cap;
+    c->policy = pol_id;
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "__type__", gj_string(parser, name, "vm_channel"), name);
+    gj_dict_set(parser, d, "handle", number_value((double)slot), name);
+    gj_dict_set(parser, d, "id", number_value((double)slot), name);
+    gj_dict_set(parser, d, "capacity", number_value((double)cap), name);
+    gj_dict_set(parser, d, "policy", gj_string(parser, name, pol ? pol : "drop_newest"), name);
+    if (pol) free(pol);
+    return gj_dict(d);
+}
+
+static Value v56_vm_chan_send_helper(Parser *parser, Token name, Value ch_v, Value val_v) {
+    int id = v56_extract_chan_id(ch_v);
+    double val = (val_v.kind == VALUE_NUMBER) ? val_v.number : 1.0;
+    int ok = 0, backpressured = 0, count_now = 0;
+    if (id >= 0 && id < V56_MAX_CHANS && g_v56_chans[id].used) {
+        V56ChanSlot *c = &g_v56_chans[id];
+        v56_chan_lock(c);
+        if (c->count < c->capacity) {
+            c->items[c->tail] = val;
+            c->tail = (c->tail + 1) % c->capacity;
+            c->count++;
+            c->sent_total++;
+            ok = 1;
+        } else {
+            backpressured = 1;
+            if (c->policy == 2) {
+                /* drop_oldest: advance head and overwrite */
+                c->head = (c->head + 1) % c->capacity;
+                c->items[c->tail] = val;
+                c->tail = (c->tail + 1) % c->capacity;
+                c->dropped_total++;
+                c->sent_total++;
+                ok = 1;
+            } else {
+                c->dropped_total++;
+            }
+        }
+        count_now = c->count;
+        v56_chan_unlock(c);
+    }
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "sent", number_value((double)ok), name);
+    gj_dict_set(parser, d, "backpressured", number_value((double)backpressured), name);
+    gj_dict_set(parser, d, "count", number_value((double)count_now), name);
+    return gj_dict(d);
+}
+
+static Value v56_vm_chan_recv_helper(Parser *parser, Token name, Value ch_v) {
+    int id = v56_extract_chan_id(ch_v);
+    int ok = 0, count_now = 0;
+    double val = 0.0;
+    if (id >= 0 && id < V56_MAX_CHANS && g_v56_chans[id].used) {
+        V56ChanSlot *c = &g_v56_chans[id];
+        v56_chan_lock(c);
+        if (c->count > 0) {
+            val = c->items[c->head];
+            c->head = (c->head + 1) % c->capacity;
+            c->count--;
+            c->recv_total++;
+            ok = 1;
+        }
+        count_now = c->count;
+        v56_chan_unlock(c);
+    }
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "ok", number_value((double)ok), name);
+    gj_dict_set(parser, d, "value", ok ? number_value(val) : null_value(), name);
+    gj_dict_set(parser, d, "count", number_value((double)count_now), name);
+    return gj_dict(d);
+}
+
+static Value v56_vm_chan_stats_helper(Parser *parser, Token name, Value ch_v) {
+    int id = v56_extract_chan_id(ch_v);
+    Dict *d = create_dict(parser, name);
+    if (id >= 0 && id < V56_MAX_CHANS && g_v56_chans[id].used) {
+        V56ChanSlot *c = &g_v56_chans[id];
+        v56_chan_lock(c);
+        gj_dict_set(parser, d, "valid", number_value(1.0), name);
+        gj_dict_set(parser, d, "capacity", number_value((double)c->capacity), name);
+        gj_dict_set(parser, d, "count", number_value((double)c->count), name);
+        gj_dict_set(parser, d, "sent_total", number_value((double)c->sent_total), name);
+        gj_dict_set(parser, d, "recv_total", number_value((double)c->recv_total), name);
+        gj_dict_set(parser, d, "dropped_total", number_value((double)c->dropped_total), name);
+        v56_chan_unlock(c);
+    } else {
+        gj_dict_set(parser, d, "valid", number_value(0.0), name);
+    }
+    return gj_dict(d);
+}
+
+static Value v56_vm_supervisor_create_helper(Parser *parser, Token name, Value strat_v, Value max_r_v) {
+    char *strat = (strat_v.kind == VALUE_STRING) ? value_to_c_string(parser, strat_v) : copy_string("one_for_one");
+    int max_r = (max_r_v.kind == VALUE_NUMBER && max_r_v.number >= 0.0) ? (int)max_r_v.number : 3;
+    int slot = -1;
+    for (int i = 0; i < V56_MAX_SUPS; i++) {
+        if (!g_v56_sups[i].used) { slot = i; break; }
+    }
+    if (slot < 0) slot = 0;
+    V56SupSlot *sup = &g_v56_sups[slot];
+    for (int c = 0; c < sup->child_count; c++) {
+        if (sup->children[c].source) free(sup->children[c].source);
+    }
+    memset(sup, 0, sizeof(*sup));
+    sup->used = 1;
+    snprintf(sup->strategy, sizeof(sup->strategy), "%s", (strat && strcmp(strat, "all_for_one") == 0) ? "all_for_one" : "one_for_one");
+    sup->max_restarts = max_r;
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "__type__", gj_string(parser, name, "vm_supervisor"), name);
+    gj_dict_set(parser, d, "handle", number_value((double)slot), name);
+    gj_dict_set(parser, d, "id", number_value((double)slot), name);
+    gj_dict_set(parser, d, "strategy", gj_string(parser, name, sup->strategy), name);
+    gj_dict_set(parser, d, "max_restarts", number_value((double)max_r), name);
+    if (strat) free(strat);
+    return gj_dict(d);
+}
+
+static Value v56_vm_supervisor_add_child_helper(Parser *parser, Token name, Value sup_v, Value cname_v, Value src_v, Value opts_v) {
+    int id = v56_extract_chan_id(sup_v);
+    char *cname = (cname_v.kind == VALUE_STRING) ? value_to_c_string(parser, cname_v) : copy_string("child");
+    char *src = (src_v.kind == VALUE_STRING) ? value_to_c_string(parser, src_v) : copy_string("start\nr = __msg__ + 1;\nend");
+    int added = 0, idx = -1;
+    if (id >= 0 && id < V56_MAX_SUPS && g_v56_sups[id].used && g_v56_sups[id].child_count < V56_SUP_CHILDREN) {
+        V56SupSlot *sup = &g_v56_sups[id];
+        idx = sup->child_count++;
+        V56SupChild *ch = &sup->children[idx];
+        memset(ch, 0, sizeof(*ch));
+        snprintf(ch->name, sizeof(ch->name), "%s", cname ? cname : "child");
+        ch->source = src ? copy_string(src) : copy_string("start\nr = 0;\nend");
+        ch->init_msg = (opts_v.kind == VALUE_NUMBER) ? opts_v.number : 1.0;
+        if (opts_v.kind == VALUE_DICT && opts_v.dict) {
+            Value mv = gj_dict_get(opts_v.dict, "init_msg");
+            Value sc = gj_dict_get(opts_v.dict, "simulate_crash_once");
+            if (mv.kind == VALUE_NUMBER) ch->init_msg = mv.number;
+            if (sc.kind == VALUE_NUMBER && sc.number != 0.0) ch->simulate_crash_once = 1;
+        }
+        snprintf(ch->status, sizeof(ch->status), "ready");
+        added = 1;
+    }
+    if (cname) free(cname);
+    if (src) free(src);
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "added", number_value((double)added), name);
+    gj_dict_set(parser, d, "child_index", number_value((double)idx), name);
+    return gj_dict(d);
+}
+
+static int v56_run_child_once(V56SupChild *ch) {
+    if (ch->simulate_crash_once) {
+        ch->simulate_crash_once = 0;
+        ch->completed = 0;
+        snprintf(ch->status, sizeof(ch->status), "crashed");
+        return 0;
+    }
+    V55ActorSlot tmp;
+    memset(&tmp, 0, sizeof(tmp));
+    tmp.used = 1;
+    tmp.source = ch->source;
+    tmp.mailbox[0] = ch->init_msg;
+    tmp.mailbox_count = 1;
+    v55_run_single_actor(&tmp);
+    ch->completed = tmp.completed;
+    ch->last_result = tmp.last_result;
+    snprintf(ch->status, sizeof(ch->status), tmp.completed ? "completed" : "failed");
+    return tmp.completed;
+}
+
+static Value v56_vm_supervisor_run_helper(Parser *parser, Token name, Value sup_v) {
+    int id = v56_extract_chan_id(sup_v);
+    if (id < 0 || id >= V56_MAX_SUPS || !g_v56_sups[id].used) {
+        Dict *ed = create_dict(parser, name);
+        gj_dict_set(parser, ed, "completed", number_value(0.0), name);
+        return gj_dict(ed);
+    }
+    V56SupSlot *sup = &g_v56_sups[id];
+    int all_for_one = (strcmp(sup->strategy, "all_for_one") == 0);
+    int all_done = 0;
+    for (int round = 0; round <= sup->max_restarts && !all_done; round++) {
+        int any_failed = 0;
+        for (int i = 0; i < sup->child_count; i++) {
+            V56SupChild *ch = &sup->children[i];
+            if (ch->completed && !all_for_one) continue;
+            if (!v56_run_child_once(ch)) {
+                any_failed = 1;
+                if (sup->total_restarts < sup->max_restarts) {
+                    if (all_for_one) {
+                        for (int j = 0; j < sup->child_count; j++) {
+                            sup->children[j].restarts++;
+                            sup->children[j].completed = 0;
+                            sup->total_restarts++;
+                        }
+                    } else {
+                        ch->restarts++;
+                        sup->total_restarts++;
+                    }
+                }
+            }
+        }
+        all_done = !any_failed;
+    }
+
+    int completed_cnt = 0;
+    List *res_list = create_list(parser, name);
+    for (int i = 0; i < sup->child_count; i++) {
+        if (sup->children[i].completed) completed_cnt++;
+        append_list_item(parser, res_list, number_value(sup->children[i].last_result), name);
+    }
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "strategy", gj_string(parser, name, sup->strategy), name);
+    gj_dict_set(parser, d, "children_count", number_value((double)sup->child_count), name);
+    gj_dict_set(parser, d, "completed_count", number_value((double)completed_cnt), name);
+    gj_dict_set(parser, d, "total_restarts", number_value((double)sup->total_restarts), name);
+    gj_dict_set(parser, d, "all_completed", number_value((completed_cnt == sup->child_count) ? 1.0 : 0.0), name);
+    gj_dict_set(parser, d, "results", gj_list(res_list), name);
+    return gj_dict(d);
+}
+
+int run_cli_vm_supervise(const char *src_file, const char *strategy_str) {
+    const char *sp = (src_file && src_file[0]) ? src_file : "supervise.gj";
+    const char *st = (strategy_str && strategy_str[0] && strategy_str[0] != '-') ? strategy_str : "one_for_one";
+    char *raw = v47_read_file_text(sp, NULL);
+    const char *code = raw ? raw : "start\nr = __msg__ * 10;\nend";
+
+    Parser dp; Environment de; StringStorage dss; FunctionTable dft; ClassTable dct; ModuleStorage dms;
+    memset(&dp, 0, sizeof(dp)); memset(&de, 0, sizeof(de)); memset(&dss, 0, sizeof(dss));
+    memset(&dft, 0, sizeof(dft)); memset(&dct, 0, sizeof(dct)); memset(&dms, 0, sizeof(dms));
+    dp.environment = &de; dp.globals = &de; dp.string_storage = &dss;
+    dp.function_table = &dft; dp.class_table = &dct; dp.modules = &dms;
+    Token tok = make_token(TOKEN_IDENTIFIER, 1, 1);
+
+    Value sup = v56_vm_supervisor_create_helper(&dp, tok, gj_string(&dp, tok, st), number_value(3.0));
+    Dict *o0 = create_dict(&dp, tok);
+    gj_dict_set(&dp, o0, "init_msg", number_value(4.0), tok);
+    gj_dict_set(&dp, o0, "simulate_crash_once", number_value(1.0), tok);
+    v56_vm_supervisor_add_child_helper(&dp, tok, sup, gj_string(&dp, tok, "worker_a"), gj_string(&dp, tok, code), gj_dict(o0));
+    v56_vm_supervisor_add_child_helper(&dp, tok, sup, gj_string(&dp, tok, "worker_b"), gj_string(&dp, tok, code), number_value(5.0));
+    Value res = v56_vm_supervisor_run_helper(&dp, tok, sup);
+    int comp = (int)gj_dict_get(res.dict, "completed_count").number;
+    int ch = (int)gj_dict_get(res.dict, "children_count").number;
+    int rst = (int)gj_dict_get(res.dict, "total_restarts").number;
+    printf("[Veg-VM Supervisor v5.6.0] Strategy: %s | Completed: %d/%d | Restarts: %d\n", st, comp, ch, rst);
+
+    if (raw) free(raw);
+    while (dss.count > 0) free(dss.items[--dss.count]);
+    free(dss.items);
+    while (dss.list_count > 0) { List *l = dss.lists[--dss.list_count]; free(l->items); free(l); }
+    free(dss.lists);
+    while (dss.dict_count > 0) {
+        Dict *d = dss.dicts[--dss.dict_count];
+        if (d) { for (size_t i = 0; i < d->count; i++) free(d->entries[i].key); free(d->entries); free(d); }
+    }
+    free(dss.dicts);
+    return (comp == ch) ? 0 : 1;
+}
+
+Value parse_v560_vm_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    Value a0 = argument_count > 0 ? arguments[0] : null_value();
+    Value a1 = argument_count > 1 ? arguments[1] : null_value();
+    Value a2 = argument_count > 2 ? arguments[2] : null_value();
+    Value a3 = argument_count > 3 ? arguments[3] : null_value();
+    if (token_matches(parser, name, "vm_chan_create") || token_matches(parser, name, "veg_chan_banavo") || token_matches(parser, name, "વેગ_ચેનલ_બનાવો")) {
+        *handled = 1; return execute ? v56_vm_chan_create_helper(parser, name, a0, a1) : null_value();
+    }
+    if (token_matches(parser, name, "vm_chan_send") || token_matches(parser, name, "veg_chan_moklo") || token_matches(parser, name, "વેગ_ચેનલ_મોકલો")) {
+        *handled = 1; return execute ? v56_vm_chan_send_helper(parser, name, a0, a1) : null_value();
+    }
+    if (token_matches(parser, name, "vm_chan_recv") || token_matches(parser, name, "veg_chan_melavo") || token_matches(parser, name, "વેગ_ચેનલ_મેળવો")) {
+        *handled = 1; return execute ? v56_vm_chan_recv_helper(parser, name, a0) : null_value();
+    }
+    if (token_matches(parser, name, "vm_chan_stats") || token_matches(parser, name, "veg_chan_sthiti") || token_matches(parser, name, "વેગ_ચેનલ_સ્થિતિ")) {
+        *handled = 1; return execute ? v56_vm_chan_stats_helper(parser, name, a0) : null_value();
+    }
+    if (token_matches(parser, name, "vm_supervisor_create") || token_matches(parser, name, "veg_sup_banavo") || token_matches(parser, name, "વેગ_સુપર_બનાવો")) {
+        *handled = 1; return execute ? v56_vm_supervisor_create_helper(parser, name, a0, a1) : null_value();
+    }
+    if (token_matches(parser, name, "vm_supervisor_add_child") || token_matches(parser, name, "veg_sup_umero") || token_matches(parser, name, "વેગ_સુપર_ઉમેરો")) {
+        *handled = 1; return execute ? v56_vm_supervisor_add_child_helper(parser, name, a0, a1, a2, a3) : null_value();
+    }
+    if (token_matches(parser, name, "vm_supervisor_run") || token_matches(parser, name, "veg_sup_chalavo") || token_matches(parser, name, "વેગ_સુપર_ચલાવો")) {
+        *handled = 1; return execute ? v56_vm_supervisor_run_helper(parser, name, a0) : null_value();
+    }
+    return null_value();
+}
+
 

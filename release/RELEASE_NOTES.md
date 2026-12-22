@@ -1,3 +1,26 @@
+# GujaratiLang v5.6.0: Actor Supervision & Channels, Live F5 Vidya-DAP Server, GPU Compute Runtime & UIA/Unix Hardware Parity (વેગ સુપરવાઇઝર, લાઇવ વિદ્યા-ડેપ, જીપીયુ કમ્પ્યુટ અને યુઆઈએ)
+
+GujaratiLang **v5.6.0** is officially released! Reaching **1,548 Automated Tests (100% Pass Rate)** across **11 modular ANSI C99 compilation units** with zero external dependencies:
+
+### 1. Veg-VM OTP Supervision Trees & Bounded Channels (`vm:supervise`)
+- Added mutex-guarded bounded channels (`vm_chan_create`, `vm_chan_send`, `vm_chan_recv`, `vm_chan_stats`) with `drop_newest`/`drop_oldest`/`block`/`error` backpressure policies in [src/vm.c](../src/vm.c).
+- Added OTP-style actor supervision trees (`vm_supervisor_create`, `vm_supervisor_add_child`, `vm_supervisor_run`, CLI `gujarati vm:supervise`) supporting `"one_for_one"` and `"all_for_one"` automatic restart recovery.
+
+### 2. Live F5 Vidya-DAP Server & VS Code Adapter (`vidya:dap --listen | --stdio`)
+- Added JSON-RPC DAP dispatcher and loopback TCP/Stdio server (`dap_handle_packet`, `dap_server_listen_once`, `run_cli_vidya_dap_server`) in [src/ai.c](../src/ai.c).
+- Wired `contributes.debuggers` (`type: "gujarati"`) and `DebugAdapterDescriptorFactory` in [editors/vscode/extension.js](../editors/vscode/extension.js) for live **F5** debugging in VS Code.
+
+### 3. Native GPU Compute Shader Runtime (`src/gpu.c`, `gpu:info`, `gpu:bench`)
+- Pure-C99 dynamic discovery probing **Vulkan**, **DirectX 12 Compute**, and **Apple Metal** plus aligned compute buffers & kernels (`gpu_compute_info`, `gpu_buffer_create`/`write`/`read`, `gpu_vector_add`, `gpu_matmul`, `gpu_fft_batch`).
+
+### 4. UI Automation, Camera Snapshot, Hotkeys & Linux/macOS Hardware Parity (`src/win32_hw.c`)
+- Added `win_uia_find`, `win_uia_click`, `win_uia_get_text` (control-name automation without screen coordinates), `hw_camera_snapshot`, and `win_hotkey_poll` (`RegisterHotKey`), plus POSIX `termios` `/dev/tty*` serial I/O and `statvfs` disk enumeration on Linux/macOS.
+
+### 5. Starter Kits 54–56, VS Code `5.6.0` & Tests
+- Added Starter Kits 54–56 (`--kit=actor-sup`, `--kit=gpu-compute`, `--kit=win-uia`), packaged VS Code `5.6.0` `.vsix`, and added **14 new `v560_*` CTest suites** (**1,548 / 1,548 passing**).
+
+---
+
 # GujaratiLang v5.5.0: Veg-VM Parallel Actor Pool, Vidya-DAP Live WebSocket Debugger, Android/WASM ES6 Packaging & Full Windows Hardware/OS Automation (વેગ-વીએમ એક્ટર પૂલ, વિદ્યા-ડેપ, એન્ડ્રોઇડ/વોસમ અને વિન્ડોઝ હાર્ડવેર/તંત્ર ઓટોમેશન)
 
 GujaratiLang **v5.5.0** is officially released! Reaching **1,534 Automated Tests (100% Pass Rate)** across **10 modular ANSI C99 units** with zero external dependencies:

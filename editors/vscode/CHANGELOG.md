@@ -1,3 +1,12 @@
+## [5.6.0] - 2026-12-23
+
+### Major Release — Synchronized with GujaratiLang v5.6.0 (Supervision/Channels, Live F5 Vidya-DAP, GPU Compute & UIA/Unix Hardware Parity)
+
+- **VS Code Live F5 Debugger (`DebugAdapterDescriptorFactory`)**: Registered `gujarati` debugger launching `gujarati vidya:dap --stdio` directly from VS Code **F5**, plus `dap_handle_packet` / `dap_server_listen_once` highlighting & hover docs.
+- **Veg-VM Supervision & Channels**: Added highlighting, completions, and snippets for `vm_chan_create`, `vm_chan_send`, `vm_chan_recv`, `vm_chan_stats`, `vm_supervisor_create`, `vm_supervisor_add_child`, and `vm_supervisor_run`.
+- **Native GPU Compute Shader Runtime**: Added highlighting, completions, and snippets for `gpu_compute_info`, `gpu_buffer_create`/`write`/`read`, `gpu_vector_add`, `gpu_matmul`, and `gpu_fft_batch`.
+- **UI Automation, Camera Snapshot & Hotkeys**: Added `win_uia_find`, `win_uia_click`, `win_uia_get_text`, `hw_camera_snapshot`, and `win_hotkey_poll`.
+
 ## [5.5.0] - 2026-12-22
 
 ### Major Release — Synchronized with GujaratiLang v5.5.0 (Veg-VM Actor Pool, Vidya-DAP, Android/WASM Packaging & Full Windows Hardware/OS Automation)

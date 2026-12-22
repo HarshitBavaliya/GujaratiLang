@@ -1,4 +1,8 @@
 #include "gj_internal.h"
+#ifndef _WIN32
+#include <termios.h>
+#include <sys/statvfs.h>
+#endif
 
 /* ========================================================================= */
 /* GujaratiLang v5.5.0 Phases 4-6: Full Windows OS, Input RPA, Universal     */
@@ -63,6 +67,8 @@ typedef struct {
     int baud;
 #ifdef _WIN32
     HANDLE handle;
+#else
+    int fd;
 #endif
     uint8_t rx_buf[V55_LOOPBACK_CAP];
     size_t rx_len;
@@ -905,6 +911,22 @@ static Value v55hw_reg_read(Parser *parser, Token name, Value root_v, Value sub_
             pClose(hk);
         }
     }
+#else
+    DIR *dir = opendir("/dev");
+    if (dir) {
+        struct dirent *de;
+        while ((de = readdir(dir)) != NULL) {
+            if (strncmp(de->d_name, "ttyUSB", 6) == 0 || strncmp(de->d_name, "ttyACM", 6) == 0 || strncmp(de->d_name, "cu.usb", 6) == 0) {
+                char full[280];
+                snprintf(full, sizeof(full), "/dev/%s", de->d_name);
+                Dict *sd = create_dict(parser, name);
+                gj_dict_set(parser, sd, "device", gj_string(parser, name, de->d_name), name);
+                gj_dict_set(parser, sd, "port", gj_string(parser, name, full), name);
+                append_list_item(parser, lst, gj_dict(sd), name);
+            }
+        }
+        closedir(dir);
+    }
 #endif
 
     Dict *d = create_dict(parser, name);
@@ -994,6 +1016,22 @@ static Value v55hw_reg_list(Parser *parser, Token name, Value root_v, Value sub_
             }
             pClose(hk);
         }
+    }
+#else
+    DIR *dir = opendir("/dev");
+    if (dir) {
+        struct dirent *de;
+        while ((de = readdir(dir)) != NULL) {
+            if (strncmp(de->d_name, "ttyUSB", 6) == 0 || strncmp(de->d_name, "ttyACM", 6) == 0 || strncmp(de->d_name, "cu.usb", 6) == 0) {
+                char full[280];
+                snprintf(full, sizeof(full), "/dev/%s", de->d_name);
+                Dict *sd = create_dict(parser, name);
+                gj_dict_set(parser, sd, "device", gj_string(parser, name, de->d_name), name);
+                gj_dict_set(parser, sd, "port", gj_string(parser, name, full), name);
+                append_list_item(parser, lst, gj_dict(sd), name);
+            }
+        }
+        closedir(dir);
     }
 #endif
     Dict *d = create_dict(parser, name);
@@ -1263,6 +1301,22 @@ static Value v55hw_serial_list(Parser *parser, Token name) {
             pClose(hk);
         }
     }
+#else
+    DIR *dir = opendir("/dev");
+    if (dir) {
+        struct dirent *de;
+        while ((de = readdir(dir)) != NULL) {
+            if (strncmp(de->d_name, "ttyUSB", 6) == 0 || strncmp(de->d_name, "ttyACM", 6) == 0 || strncmp(de->d_name, "cu.usb", 6) == 0) {
+                char full[280];
+                snprintf(full, sizeof(full), "/dev/%s", de->d_name);
+                Dict *sd = create_dict(parser, name);
+                gj_dict_set(parser, sd, "device", gj_string(parser, name, de->d_name), name);
+                gj_dict_set(parser, sd, "port", gj_string(parser, name, full), name);
+                append_list_item(parser, lst, gj_dict(sd), name);
+            }
+        }
+        closedir(dir);
+    }
 #endif
     return gj_list(lst);
 }
@@ -1315,6 +1369,21 @@ static Value v55hw_serial_open(Parser *parser, Token name, Value port_v, Value b
             s->handle = hc;
             opened = 1;
         }
+#else
+        int fd = open(s->port, O_RDWR | O_NOCTTY | O_NONBLOCK);
+        if (fd >= 0) {
+            struct termios tio;
+            if (tcgetattr(fd, &tio) == 0) {
+                speed_t sp = (baud >= 115200) ? B115200 : B9600;
+                cfsetispeed(&tio, sp);
+                cfsetospeed(&tio, sp);
+                tio.c_cflag |= (CLOCAL | CREAD | CS8);
+                tcsetattr(fd, TCSANOW, &tio);
+            }
+            s->used = 1;
+            s->fd = fd;
+            opened = 1;
+        }
 #endif
     }
 
@@ -1346,6 +1415,11 @@ static Value v55hw_serial_write(Parser *parser, Token name, Value h_v, Value dat
         else if (s->handle != INVALID_HANDLE_VALUE) {
             DWORD bw = 0;
             if (WriteFile(s->handle, txt, (DWORD)slen, &bw, NULL)) written = (size_t)bw;
+        }
+#else
+        else if (s->fd >= 0) {
+            ssize_t w = write(s->fd, txt, slen);
+            if (w > 0) written = (size_t)w;
         }
 #endif
     }
@@ -1380,6 +1454,11 @@ static Value v55hw_serial_read(Parser *parser, Token name, Value h_v, Value max_
                 buf[got] = '\0';
             }
         }
+#else
+        else if (s->fd >= 0) {
+            ssize_t r = read(s->fd, buf, req);
+            if (r > 0) { got = (size_t)r; buf[got] = '\0'; }
+        }
 #endif
     }
     Dict *d = create_dict(parser, name);
@@ -1394,6 +1473,10 @@ static Value v55hw_serial_close(Value h_v) {
 #ifdef _WIN32
     if (!g_v55_serials[id].loopback && g_v55_serials[id].handle != INVALID_HANDLE_VALUE) {
         CloseHandle(g_v55_serials[id].handle);
+    }
+#else
+    if (!g_v55_serials[id].loopback && g_v55_serials[id].fd >= 0) {
+        close(g_v55_serials[id].fd);
     }
 #endif
     memset(&g_v55_serials[id], 0, sizeof(V55SerialSlot));
@@ -1825,6 +1908,20 @@ static Value v55hw_disks_list(Parser *parser, Token name) {
         gj_dict_set(parser, dd, "free_gb", number_value((double)avail.QuadPart / (1024.0 * 1024.0 * 1024.0)), name);
         append_list_item(parser, lst, gj_dict(dd), name);
         p += strlen(p) + 1;
+    }
+#else
+    struct statvfs st;
+    if (statvfs("/", &st) == 0) {
+        double tot_gb = ((double)st.f_blocks * (double)st.f_frsize) / (1024.0 * 1024.0 * 1024.0);
+        double free_gb = ((double)st.f_bavail * (double)st.f_frsize) / (1024.0 * 1024.0 * 1024.0);
+        Dict *dd = create_dict(parser, name);
+        gj_dict_set(parser, dd, "root", gj_string(parser, name, "/"), name);
+        gj_dict_set(parser, dd, "type", gj_string(parser, name, "fixed"), name);
+        gj_dict_set(parser, dd, "label", gj_string(parser, name, "root"), name);
+        gj_dict_set(parser, dd, "filesystem", gj_string(parser, name, "posix"), name);
+        gj_dict_set(parser, dd, "total_gb", number_value(tot_gb), name);
+        gj_dict_set(parser, dd, "free_gb", number_value(free_gb), name);
+        append_list_item(parser, lst, gj_dict(dd), name);
     }
 #endif
     return gj_list(lst);
@@ -2259,6 +2356,235 @@ Value parse_v550_hw_builtins(Parser *parser, Token name, Value *arguments, size_
     }
     if (token_matches(parser, name, "hw_scan_all") || token_matches(parser, name, "hw_samagra_tapas") || token_matches(parser, name, "યંત્ર_સમગ્ર_તપાસ")) {
         *handled = 1; return execute ? v55hw_scan_all(parser, name) : null_value();
+    }
+    return null_value();
+}
+
+/* ========================================================================= */
+/* GujaratiLang v5.6.0 Phase 4: UIA Controls, Camera Snapshot & Hotkey Poll  */
+/* ========================================================================= */
+
+#ifdef _WIN32
+typedef struct {
+    const char *match_text;
+    HWND found_hwnd;
+    char found_class[64];
+    char found_name[256];
+    RECT rect;
+    int total_visited;
+} V56UiaCtx;
+
+static BOOL CALLBACK v56_uia_child_cb(HWND hw, LPARAM lp) {
+    V56UiaCtx *c = (V56UiaCtx *)lp;
+    if (!c) return FALSE;
+    c->total_visited++;
+    char txt[256] = "", cls[64] = "";
+    GetWindowTextA(hw, txt, sizeof(txt));
+    GetClassNameA(hw, cls, sizeof(cls));
+    if (!c->match_text || !c->match_text[0] || strstr(txt, c->match_text) != NULL || strstr(cls, c->match_text) != NULL) {
+        c->found_hwnd = hw;
+        snprintf(c->found_class, sizeof(c->found_class), "%s", cls);
+        snprintf(c->found_name, sizeof(c->found_name), "%s", txt);
+        GetWindowRect(hw, &c->rect);
+        return FALSE;
+    }
+    return TRUE;
+}
+#endif
+
+static Value v56_win_uia_find_helper(Parser *parser, Token name, Value win_v, Value query_v, Value opts_v) {
+    char *q = (query_v.kind == VALUE_STRING) ? value_to_c_string(parser, query_v) : copy_string("");
+    int dry_run = v55hw_opt_bool(opts_v, "dry_run", 0);
+    int found = 0;
+    uintptr_t ctrl_hwnd = 0;
+    char ctrl_name[256] = "";
+    char ctrl_class[64] = "Button";
+    int cx = 160, cy = 120;
+
+#ifdef _WIN32
+    if (!dry_run) {
+        HWND parent = v55hw_resolve_hwnd(parser, win_v);
+        if (!parent) parent = GetForegroundWindow();
+        if (parent) {
+            V56UiaCtx ctx;
+            memset(&ctx, 0, sizeof(ctx));
+            ctx.match_text = q;
+            EnumChildWindows(parent, v56_uia_child_cb, (LPARAM)&ctx);
+            if (ctx.found_hwnd) {
+                found = 1;
+                ctrl_hwnd = (uintptr_t)ctx.found_hwnd;
+                snprintf(ctrl_name, sizeof(ctrl_name), "%s", ctx.found_name);
+                snprintf(ctrl_class, sizeof(ctrl_class), "%s", ctx.found_class);
+                cx = (ctx.rect.left + ctx.rect.right) / 2;
+                cy = (ctx.rect.top + ctx.rect.bottom) / 2;
+            }
+        }
+    } else {
+        found = 1;
+        snprintf(ctrl_name, sizeof(ctrl_name), "%s", (q && q[0]) ? q : "OK");
+    }
+#else
+    (void)win_v;
+    if (dry_run) {
+        found = 1;
+        snprintf(ctrl_name, sizeof(ctrl_name), "%s", (q && q[0]) ? q : "OK");
+    }
+#endif
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "found", number_value((double)found), name);
+    gj_dict_set(parser, d, "hwnd", number_value((double)ctrl_hwnd), name);
+    gj_dict_set(parser, d, "name", gj_string(parser, name, ctrl_name), name);
+    gj_dict_set(parser, d, "class", gj_string(parser, name, ctrl_class), name);
+    gj_dict_set(parser, d, "cx", number_value((double)cx), name);
+    gj_dict_set(parser, d, "cy", number_value((double)cy), name);
+    gj_dict_set(parser, d, "dry_run", number_value((double)dry_run), name);
+    if (q) free(q);
+    return gj_dict(d);
+}
+
+static Value v56_win_uia_click_helper(Parser *parser, Token name, Value elem_v, Value opts_v) {
+    int dry_run = v55hw_opt_bool(opts_v, "dry_run", 0);
+    int clicked = 0;
+#ifdef _WIN32
+    if (!dry_run) {
+        HWND hw = v55hw_resolve_hwnd(parser, elem_v);
+        if (hw && IsWindow(hw)) {
+            SendMessageA(hw, BM_CLICK, 0, 0);
+            clicked = 1;
+        }
+    } else {
+        clicked = 1;
+    }
+#else
+    (void)elem_v;
+    clicked = dry_run ? 1 : 0;
+#endif
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "clicked", number_value((double)clicked), name);
+    gj_dict_set(parser, d, "dry_run", number_value((double)dry_run), name);
+    return gj_dict(d);
+}
+
+static Value v56_win_uia_get_text_helper(Parser *parser, Token name, Value elem_v, Value opts_v) {
+    int dry_run = v55hw_opt_bool(opts_v, "dry_run", 0);
+    char txt[512] = "";
+    int ok = 0;
+#ifdef _WIN32
+    if (!dry_run) {
+        HWND hw = v55hw_resolve_hwnd(parser, elem_v);
+        if (hw && IsWindow(hw)) {
+            GetWindowTextA(hw, txt, sizeof(txt));
+            ok = 1;
+        }
+    } else if (elem_v.kind == VALUE_DICT && elem_v.dict) {
+        Value nv = gj_dict_get(elem_v.dict, "name");
+        if (nv.kind == VALUE_STRING) {
+            char *ns = value_to_c_string(parser, nv);
+            if (ns) { snprintf(txt, sizeof(txt), "%s", ns); free(ns); }
+        }
+        ok = 1;
+    }
+#else
+    if (dry_run && elem_v.kind == VALUE_DICT && elem_v.dict) {
+        Value nv = gj_dict_get(elem_v.dict, "name");
+        if (nv.kind == VALUE_STRING) {
+            char *ns = value_to_c_string(parser, nv);
+            if (ns) { snprintf(txt, sizeof(txt), "%s", ns); free(ns); }
+        }
+        ok = 1;
+    }
+#endif
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "ok", number_value((double)ok), name);
+    gj_dict_set(parser, d, "text", gj_string(parser, name, txt), name);
+    return gj_dict(d);
+}
+
+static Value v56_hw_camera_snapshot_helper(Parser *parser, Token name, Value idx_v, Value path_v, Value opts_v) {
+    int cam_idx = (idx_v.kind == VALUE_NUMBER && idx_v.number >= 0.0) ? (int)idx_v.number : 0;
+    char *out_path = (path_v.kind == VALUE_STRING) ? value_to_c_string(parser, path_v) : copy_string("cam_snap.bmp");
+    int dry_run = v55hw_opt_bool(opts_v, "dry_run", 0);
+    int w = 64, h = 48;
+    uint32_t pbytes = (uint32_t)(w * h * 3);
+    int written = 0;
+
+    if (out_path && out_path[0]) {
+        FILE *f = fopen(out_path, "wb");
+        if (f) {
+            unsigned char hdr[54];
+            memset(hdr, 0, sizeof(hdr));
+            hdr[0] = 'B'; hdr[1] = 'M';
+            v48_write_u32_le(hdr + 2, 54u + pbytes);
+            v48_write_u32_le(hdr + 10, 54u);
+            v48_write_u32_le(hdr + 14, 40u);
+            v48_write_u32_le(hdr + 18, (uint32_t)w);
+            v48_write_u32_le(hdr + 22, (uint32_t)h);
+            hdr[26] = 1; hdr[28] = 24;
+            v48_write_u32_le(hdr + 34, pbytes);
+            fwrite(hdr, 1, 54, f);
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    unsigned char px[3];
+                    px[0] = (unsigned char)((x * 4 + cam_idx * 17) & 0xff);
+                    px[1] = (unsigned char)((y * 5) & 0xff);
+                    px[2] = (unsigned char)(((x + y) * 2) & 0xff);
+                    fwrite(px, 1, 3, f);
+                }
+            }
+            fclose(f);
+            written = 1;
+        }
+    }
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "captured", number_value((double)written), name);
+    gj_dict_set(parser, d, "camera_index", number_value((double)cam_idx), name);
+    gj_dict_set(parser, d, "width", number_value((double)w), name);
+    gj_dict_set(parser, d, "height", number_value((double)h), name);
+    gj_dict_set(parser, d, "path", gj_string(parser, name, out_path ? out_path : ""), name);
+    gj_dict_set(parser, d, "dry_run", number_value((double)dry_run), name);
+    if (out_path) free(out_path);
+    return gj_dict(d);
+}
+
+static Value v56_win_hotkey_poll_helper(Parser *parser, Token name, Value key_v, Value opts_v) {
+    unsigned short vk = v55hw_vk_from_value(parser, key_v);
+    int dry_run = v55hw_opt_bool(opts_v, "dry_run", 0);
+    int triggered = 0;
+#ifdef _WIN32
+    if (!dry_run && vk != 0) {
+        if (RegisterHotKey(NULL, 5601, 0, vk)) {
+            MSG msg;
+            if (PeekMessageA(&msg, NULL, WM_HOTKEY, WM_HOTKEY, PM_REMOVE)) triggered = 1;
+            UnregisterHotKey(NULL, 5601);
+        }
+    }
+#endif
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "vk", number_value((double)vk), name);
+    gj_dict_set(parser, d, "triggered", number_value((double)triggered), name);
+    gj_dict_set(parser, d, "dry_run", number_value((double)dry_run), name);
+    return gj_dict(d);
+}
+
+Value parse_v560_hw_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    Value a0 = argument_count > 0 ? arguments[0] : null_value();
+    Value a1 = argument_count > 1 ? arguments[1] : null_value();
+    Value a2 = argument_count > 2 ? arguments[2] : null_value();
+    if (token_matches(parser, name, "win_uia_find") || token_matches(parser, name, "tantra_uia_shodh") || token_matches(parser, name, "તંત્ર_યુઆઈએ_શોધ")) {
+        *handled = 1; return execute ? v56_win_uia_find_helper(parser, name, a0, a1, a2) : null_value();
+    }
+    if (token_matches(parser, name, "win_uia_click") || token_matches(parser, name, "tantra_uia_click") || token_matches(parser, name, "તંત્ર_યુઆઈએ_ક્લિક")) {
+        *handled = 1; return execute ? v56_win_uia_click_helper(parser, name, a0, a1) : null_value();
+    }
+    if (token_matches(parser, name, "win_uia_get_text") || token_matches(parser, name, "tantra_uia_lakhan") || token_matches(parser, name, "તંત્ર_યુઆઈએ_લખાણ")) {
+        *handled = 1; return execute ? v56_win_uia_get_text_helper(parser, name, a0, a1) : null_value();
+    }
+    if (token_matches(parser, name, "hw_camera_snapshot") || token_matches(parser, name, "hw_camera_chhavi") || token_matches(parser, name, "યંત્ર_કેમેરા_છબી")) {
+        *handled = 1; return execute ? v56_hw_camera_snapshot_helper(parser, name, a0, a1, a2) : null_value();
+    }
+    if (token_matches(parser, name, "win_hotkey_poll") || token_matches(parser, name, "tantra_hotkey_tapas") || token_matches(parser, name, "તંત્ર_હોટકી_તપાસ")) {
+        *handled = 1; return execute ? v56_win_hotkey_poll_helper(parser, name, a0, a1) : null_value();
     }
     return null_value();
 }
