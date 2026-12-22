@@ -3348,5 +3348,70 @@
       "print(\"Live passed: \" + lakhan(suite[\"all_passed\"]) + \" | KEM: \" + enc[\"kem\"]);"
     ],
     "description": "Run HPApiClient v2 WebSocket/gRPC/GraphQL live tests and Vajra-HTTPS encrypted sync."
+  },
+  "Veg-VM Parallel Actor Pool (v5.5.0)": {
+    "prefix": [
+      "vm_actor_pool",
+      "veg_actor_janma"
+    ],
+    "body": [
+      "a1 = vm_actor_spawn(\"worker_1\", \"start\\nr = __msg__ * 2;\\nend\", 10);",
+      "a2 = vm_actor_spawn(\"worker_2\", \"start\\nr = __msg__ * 3;\\nend\", 10);",
+      "pool = vm_actor_run_pool([a1, a2], 2);",
+      "print(\"Completed: \" + lakhan(pool[\"actors_completed\"]) + \" | Threads: \" + lakhan(pool[\"threads_used\"]));"
+    ],
+    "description": "Spawn thread-isolated Veg-VM actors and execute them concurrently across OS worker threads."
+  },
+  "Vidya-DAP WebSocket DevTools Debugger (v5.5.0)": {
+    "prefix": [
+      "dap_session_start",
+      "vidya_dap"
+    ],
+    "body": [
+      "ds = dap_session_start(\"start\\nx = 10;\\ny = x + 32;\\nend\", [3], {\"ws_port\": 9229});",
+      "st = dap_step(ds, \"continue\");",
+      "ev = dap_evaluate(ds, \"x\");",
+      "print(\"Reason: \" + st[\"stop_reason\"] + \" | x=\" + lakhan(ev[\"value\"]));"
+    ],
+    "description": "Start a Vidya-DAP live WebSocket/DevTools debug session with breakpoints and expression evaluation."
+  },
+  "Android NDK + Veg-WASM ES6 Packager (v5.5.0)": {
+    "prefix": [
+      "android_package_project",
+      "wasm_package_app"
+    ],
+    "body": [
+      "an = android_package_project(\"${1:VajraApp}\", \"start\\nend\", \"${2:dist_android}\", {\"package_id\": \"org.gujaratilang.app\"});",
+      "wm = wasm_package_app(\"start\\nscore = 99;\\nend\", \"${3:dist_wasm}\", {\"title\": \"${1:VajraApp}\"});",
+      "print(\"Android files: \" + lakhan(an[\"files_created\"]) + \" | WASM valid: \" + lakhan(wm[\"wasm_valid\"]));"
+    ],
+    "description": "Generate an Android NDK Gradle/CMake/JNI bundle alongside a Veg-WASM ES6 browser package."
+  },
+  "Windows Input RPA & Window Control (v5.5.0)": {
+    "prefix": [
+      "win_mouse_move",
+      "win_rpa"
+    ],
+    "body": [
+      "mv = win_mouse_move(${1:320}, ${2:240}, {\"steps\": 10});",
+      "win_mouse_click(\"left\", 1, {});",
+      "win_type_text(\"${3:Namaste}\", {});",
+      "win_key_combo([\"ctrl\", \"s\"], {});"
+    ],
+    "description": "Control Windows mouse cursor, clicks, Unicode typing, and hotkey combos via SendInput."
+  },
+  "Windows Hardware Census & Serial COM (v5.5.0)": {
+    "prefix": [
+      "hw_scan_all",
+      "hw_serial_open"
+    ],
+    "body": [
+      "hw = hw_scan_all();",
+      "print(\"GPUs: \" + lakhan(hw[\"gpu_count\"]) + \" | USB: \" + lakhan(hw[\"usb_count\"]) + \" | HID: \" + lakhan(hw[\"hid_count\"]));",
+      "sp = hw_serial_open(\"${1:COM3}\", ${2:115200}, {\"loopback\": 1});",
+      "hw_serial_write(sp, \"PING\\n\");",
+      "hw_serial_close(sp);"
+    ],
+    "description": "Inspect connected GPUs, disks, monitors, USB/HID devices and talk to Serial/COM ports."
   }
 }

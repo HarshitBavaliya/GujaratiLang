@@ -1,7 +1,7 @@
 # GujaratiLang project handoff
 
 Use this file to resume work on GujaratiLang in a later session or with another
-coding assistant. It summarizes the project state as of **2026-12-22 (v5.4.0 built & verified locally)**.
+coding assistant. It summarizes the project state as of **2026-12-22 (v5.5.0 built & verified locally)**.
 Recheck `git status`, `CMakeLists.txt`, and Marketplace status before acting
 because versions and workflow status can change.
 
@@ -15,15 +15,28 @@ because versions and workflow status can change.
 
 ---
 
-## Current state (v5.4.0 built & verified locally)
+## Current state (v5.5.0 built & verified locally)
 
-- **Build version:** `5.4.0` in [CMakeLists.txt](file:///D:/gujaratilang/CMakeLists.txt#L5), [src/main.c](file:///D:/gujaratilang/src/main.c), [src/parser.c](file:///D:/gujaratilang/src/parser.c), and [src/builtins_legacy.c](file:///D:/gujaratilang/src/builtins_legacy.c), with **1,509 CTest cases** (`1,497` unit/feature + `12` example tests).
-- **VS Code extension:** Updated to `v5.4.0` ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js`, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`).
-- **Website & docs:** Updated [docs/GETTING_STARTED.md](file:///D:/gujaratilang/docs/GETTING_STARTED.md), [README.md](file:///D:/gujaratilang/README.md), and [release/RELEASE_NOTES.md](file:///D:/gujaratilang/release/RELEASE_NOTES.md) for `v5.4.0`.
+- **Build version:** `5.5.0` across 10 modular C99 files (`CMakeLists.txt`, `src/gj_internal.h`, `src/win32_hw.c`, etc.), with **1,534 CTest cases** (`1,522` unit/feature + `12` example tests).
+- **VS Code extension:** Updated to `v5.5.0` ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js`, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`).
+- **Website & docs:** Updated [docs/GETTING_STARTED.md](file:///D:/gujaratilang/docs/GETTING_STARTED.md), [README.md](file:///D:/gujaratilang/README.md), [release/RELEASE_NOTES.md](file:///D:/gujaratilang/release/RELEASE_NOTES.md), and the local `website/` portal (`index.html`, `docs.html`, `history.html`).
   ```powershell
   code --install-extension HarshitBavaliya.gujarati
   ```
 - **Website & docs:** Official portal & playground at <https://gujaratilang.hp-square.com/>; developer docs in [docs/](file:///D:/gujaratilang/docs) (`GETTING_STARTED.md`, `GAME_DEV.md`, `LANGUAGE_REFERENCE.md`, `ARCHITECTURE.md`, `DEVELOPER_GUIDE.md`, `LOCAL_LLM_RAG.md`, `SARTHI_JARVIS.md`, `VEGA_DOOT_HPAPICLIENT.md`, `CHALACHITRA_BLENDER.md`, `TEMPLATES_WEB.md`, `TEMPLATES_DESKTOP.md`, `TEMPLATES_ANDROID.md`, `tutorial.md`).
+
+---
+
+## Completed in v5.5.0
+
+**Theme:** *Veg-VM Parallel Actor Pool, Vidya-DAP Live WebSocket Debugger, Android/WASM ES6 Packaging & Full Windows Hardware/OS Automation*  
+**Test Suite Size:** 1,534 Automated Tests (`25` new `v550_*` suites)
+
+- **`Veg-VM` Parallel Actor Pool (`src/vm.c`):** `vm_actor_spawn`, `vm_actor_send`, `vm_actor_run_pool`, `vm_actor_state`, and CLI `vm:actors` using OS worker threads (`CreateThread`/`pthread_create`) with thread-isolated VM instances and mailbox `__msg__` injection.
+- **`Vidya-DAP` WebSocket DevTools Debugger (`src/ai.c`):** `dap_session_start`, `dap_step`, `dap_evaluate`, and CLI `vidya:dap` with breakpoints, RFC 6455 handshake keys, expression evaluation, and WebSocket `stopped` event frames.
+- **Android NDK + `Veg-WASM` ES6 Packaging (`src/builtins_legacy.c`, `src/vm.c`):** `android_package_project` / CLI `android:package` (7-file Gradle KTS + CMake + `gujarati_jni.c` + `MainActivity.kt`) and `wasm_package_app` / CLI `wasm:package` (4-file `app.wasm` + ES6 `loader.mjs` + `index.html` + `package.json`).
+- **Windows Input RPA, Universal Win32 FFI & Direct Physical Hardware (`src/win32_hw.c`):** Mouse/keyboard `SendInput` + clipboard + `EnumWindows` automation (`win_mouse_*`, `win_key_*`, `win_type_text`, `win_window_*`, `win_clipboard_*`, `win_idle_ms`), 8-arg typed Win32 C-ABI FFI + buffers (`ffi_win32_call`, `ffi_buf_*`), Registry/processes/services/power/COM SAPI TTS (`win_reg_*`, `win_process_*`, `win_service_status`, `win_shell_exec`, `win_power_action`, `win_tts_speak`), and Serial/COM + USB/HID + XInput Gamepad + DXGI GPU + Monitors + WinMM Audio + Disks + Printers + Bluetooth + Cameras (`hw_scan_all`, `hw_serial_*`, `hw_usb_list`, `hw_hid_*`, `hw_gamepad_*`, `hw_gpu_list`, `hw_monitors`, `hw_audio_devices`, `hw_disks_list`, `hw_printers_list`, `hw_print_raw`, `hw_bluetooth_scan`, `hw_camera_list`, CLI `hw:scan`, `win:rpa`).
+- **Starter Kits 48–53 & Tests:** `--kit=actor-pool`, `--kit=vidya-dap`, `--kit=mobile-wasm`, `--kit=win-rpa`, `--kit=hw-serial`, `--kit=win-ffi`, VS Code `5.5.0`, and `25` `v550_*` CTest suites (**1,534 / 1,534 passing**).
 
 ---
 
@@ -81,9 +94,9 @@ because versions and workflow status can change.
 
 ---
 
-## Planned Next Release (`v5.5.0`)
+## Planned Next Release (`v5.6.0`)
 
-Future `v5.5.0` focus candidates: multi-threaded actor runtime optimization in `Veg-VM`, live WebSocket DevTools debugger protocol (`Vidya-DAP`), and expanded Android/WebAssembly packaging workflows.
+Future `v5.6.0` focus candidates: live multi-threaded actor supervision & channel backpressure in `Veg-VM`, interactive WebSocket DAP transport bridge for VS Code / Chrome DevTools, and native Vulkan/Metal compute shader bindings.
 
 ---
 

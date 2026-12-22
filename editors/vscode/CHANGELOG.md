@@ -1,3 +1,12 @@
+## [5.5.0] - 2026-12-22
+
+### Major Release — Synchronized with GujaratiLang v5.5.0 (Veg-VM Actor Pool, Vidya-DAP, Android/WASM Packaging & Full Windows Hardware/OS Automation)
+
+- **Veg-VM Parallel Actor Pool**: Added highlighting, completions, signature help, and snippets for `vm_actor_spawn`, `vm_actor_send`, `vm_actor_run_pool`, and `vm_actor_state` (with trilingual `veg_actor_*` and `વેગ_એક્ટર_*` aliases).
+- **Vidya-DAP Live WebSocket Debugger**: Added highlighting, completions, signature help, and snippets for `dap_session_start`, `dap_step`, and `dap_evaluate` (`vidya_dap_*` / `વિદ્યા_ડેપ_*`).
+- **Android NDK + Veg-WASM ES6 Packaging**: Added highlighting, completions, signature help, and snippets for `android_package_project` (`android_project_bandho` / `એન્ડ્રોઇડ_પ્રોજેક્ટ_બાંધો`) and `wasm_package_app` (`veg_wasm_app_package` / `વેગ_વોસમ_એપ_પેકેજ`).
+- **Windows Input RPA, Universal Win32 FFI & Physical Hardware (`win32_hw.c`)**: Added full highlighting, hover docs, and snippets for mouse/keyboard/window/clipboard RPA (`win_mouse_*`, `win_key_*`, `win_type_text`, `win_window_*`, `win_clipboard_*`), 8-arg typed Win32 FFI & Registry/Services/Power/SAPI (`ffi_win32_call`, `ffi_buf_*`, `win_reg_*`, `win_process_*`, `win_tts_speak`), and hardware I/O (`hw_scan_all`, `hw_serial_*`, `hw_usb_list`, `hw_hid_*`, `hw_gamepad_*`, `hw_gpu_list`, `hw_monitors`, `hw_audio_devices`, `hw_disks_list`, `hw_printers_list`, `hw_bluetooth_scan`, `hw_camera_list`).
+
 ## [5.4.0] - 2026-12-22
 
 ### Major Release — Synchronized with GujaratiLang v5.4.0 (Satya-GGUF v4, S.A.R.T.H.I. v2 & HPApiClient v2)

@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 if(POLICY CMP0091)
     cmake_policy(SET CMP0091 NEW)
 endif()
-project(gujaratilang VERSION 5.4.0 LANGUAGES C)
+project(gujaratilang VERSION 5.5.0 LANGUAGES C)
 
 include(CTest)
 
@@ -15,6 +15,7 @@ add_executable(gujarati
     src/net.c
     src/ai.c
     src/underbash.c
+    src/win32_hw.c
     src/builtins_legacy.c
 )
 if(WIN32)
@@ -1531,7 +1532,32 @@ if(BUILD_TESTING)
             v540_trilingual_v540_gujarati
             v540_kit_gguf_chat_run
             v540_kit_sarthi_agent_run
-            v540_kit_hpapi_v2_run)
+            v540_kit_hpapi_v2_run
+            v550_version_cli_550
+            v550_vm_actor_pool_parallel
+            v550_cli_vm_actors
+            v550_vidya_dap_stepper
+            v550_cli_vidya_dap
+            v550_android_ndk_package
+            v550_wasm_es6_package
+            v550_cli_android_and_wasm_pkg
+            v550_trilingual_v550_roman
+            v550_trilingual_v550_gujarati
+            v550_kit_actor_pool_run
+            v550_kit_vidya_dap_run
+            v550_kit_mobile_wasm_run
+            v550_win_rpa_mouse_keyboard_clip
+            v550_win_window_and_process_list
+            v550_win_universal_ffi_and_buffers
+            v550_win_registry_and_tts
+            v550_hw_serial_and_hid_loopback
+            v550_hw_real_census_and_devices
+            v550_cli_win_rpa_dry
+            v550_trilingual_hw_roman
+            v550_trilingual_hw_gujarati
+            v550_kit_win_rpa_run
+            v550_kit_hw_serial_run
+            v550_kit_win_ffi_run)
         add_test(
             NAME ${test_case}
             COMMAND "${CMAKE_COMMAND}"

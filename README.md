@@ -1,6 +1,6 @@
 # GujaratiLang
 
-**GujaratiLang (`v5.4.0`)** is a trilingual, zero-dependency programming language runtime implemented in modular pure ANSI C99, featuring an AST interpreter, the **Veg-VM v5** bytecode virtual machine, **Vidya-IDE v2** LSP tooling, **Satya-GGUF v4** KV-cache inference, **S.A.R.T.H.I. v2** voice/vision agents, **HPApiClient v2**, a **Veg-WASM** `.wasm` emitter, and an **`--aot` C99 native stdlib compiler**.
+**GujaratiLang (`v5.5.0`)** is a trilingual, zero-dependency programming language runtime implemented in modular pure ANSI C99, featuring an AST interpreter, the **Veg-VM v5.5** parallel actor bytecode VM, **Vidya-IDE v2 & Vidya-DAP** WebSocket debugger, **Satya-GGUF v4** KV-cache inference, **S.A.R.T.H.I. v2** voice/vision agents, **HPApiClient v2**, an **Android NDK + Veg-WASM ES6** packager, and an **`--aot` C99 native stdlib compiler**.
 
 New to GujaratiLang? Visit the official website and try the interactive playground at [gujaratilang.hp-square.com](https://gujaratilang.hp-square.com/), or start with the [beginner tutorial](docs/tutorial.md). If
 you use Visual Studio Code, install the
@@ -11,13 +11,26 @@ you use Visual Studio Code, install the
 Whether you are writing applications in GujaratiLang or contributing to the C99 engine itself, explore our comprehensive developer guides:
 
 - 🎮 **[Game Development Guide](docs/GAME_DEV.md)**: Build 2D/3D games with Khel-Window, Khel-2D, Gati v2 physics, Niyantran v2 ECS, Dhwani-SFX, Khel-Web HTML5 bundling, Khel-3D & Underbash-Setu.
-- 🚀 **[Getting Started Guide](docs/GETTING_STARTED.md)**: Quick installation, writing programs across all 3 language styles, REPL usage, and scaffolding projects with the 47 pre-coded starter kits.
+- 🚀 **[Getting Started Guide](docs/GETTING_STARTED.md)**: Quick installation, writing programs across all 3 language styles, REPL usage, and scaffolding projects with the 53 pre-coded starter kits.
 - 🛠️ **[Core Engine Developer Guide](docs/DEVELOPER_GUIDE.md)**: Definitive guide for contributing to the C99 interpreter, compiler, build workflows (MSVC / GCC / Clang), and a step-by-step tutorial on adding new built-in functions.
 - 🏛️ **[Runtime Architecture](docs/ARCHITECTURE.md)**: Deep dive into lexical analysis, recursive descent AST parsing, the tagged union `Value` system, environment scoping, and zero-dependency subsystems.
 - 📖 **[Complete Language Reference](docs/LANGUAGE_REFERENCE.md)**: Exhaustive catalog of trilingual keywords, operators, control flow, object-oriented classes, and standard library built-ins.
 - 🤝 **[Contributing Guidelines](CONTRIBUTING.md)**: Code of conduct, pull request checklist, and quality assurance rules (C99 purity, trilingual parity, 100% test pass rate).
 
 ## Current features
+
+### What's New in v5.5.0: Veg-VM Parallel Actor Pool, Vidya-DAP, Android/WASM Packaging & Windows Hardware/OS Automation (1,534 Automated Tests Milestone)
+
+GujaratiLang **v5.5.0** introduces multi-threaded bytecode actor concurrency, live WebSocket DevTools debugging, one-command Android NDK & ES6 WebAssembly packaging, and a full **Windows Hardware & Win32 OS Automation** module (`src/win32_hw.c`), reaching **1,534 Automated Tests (100% Pass Rate)** across **10 modular ANSI C99 compilation units** with zero external dependencies:
+
+- **Veg-VM Parallel Actor Pool (`vm_actor_spawn`, `vm_actor_send`, `vm_actor_run_pool`, `vm_actor_state`, `gujarati vm:actors`)**: Thread-isolated OS worker pool (`CreateThread` / `pthread_create`, up to 8 concurrent threads and 32 actor slots) compiling and executing isolated actor VMs concurrently with mailbox message injection (`__msg__`), captured stdout, and timing telemetry.
+- **Vidya-DAP Live WebSocket DevTools Debugger (`dap_session_start`, `dap_step`, `dap_evaluate`, `gujarati vidya:dap`)**: Breakpoint stepper (`next` / `continue`), live variable & expression evaluator, RFC 6455 WebSocket `Sec-WebSocket-Accept` handshake, and masked/unmasked DAP JSON event framing (`ws_frame_bytes`).
+- **Android NDK + Veg-WASM ES6 Packaging (`android_package_project`, `wasm_package_app`, `gujarati android:package`, `gujarati wasm:package`)**: Generates complete 7-file Android Studio Gradle KTS + CMake + C99 `gujarati_jni.c` + `MainActivity.kt` bundles (`arm64-v8a`, `armeabi-v7a`, `x86_64`) alongside 4-file WebAssembly 1.0 ES6 bundles (`app.wasm` + `loader.mjs` + `index.html` + `package.json`).
+- **Windows Input RPA, Universal Win32 FFI & Direct Hardware I/O (`src/win32_hw.c`, `gujarati hw:scan`, `gujarati win:rpa`)**:
+  - **Mouse, Keyboard, Clipboard & Window Automation (`user32.dll`):** Cursor positioning/smooth moves, clicks, scroll, key presses/combos (`["ctrl", "c"]`), UTF-8/Unicode typing (`SendInput`), `GetAsyncKeyState`, clipboard read/write, `EnumWindows`/focus/resize/minimize/maximize, and idle detection (`win_idle_ms`).
+  - **Universal 8-Arg Win32 C-ABI FFI, Registry, Processes, Services, Power & SAPI (`ffi_win32_call`, `ffi_buf_*`, `win_reg_*`, `win_process_*`, `win_service_status`, `win_shell_exec`, `win_power_action`, `win_tts_speak`):** Dynamically load any Windows DLL with typed C buffers (`i32`/`i64`/`f64`/`cstr`/`wstr`/`ptr`), inspect/edit Windows Registry, query services/processes, control wake/sleep state, and speak via COM `ISpVoice`.
+  - **Physical Hardware Connections (`hw_scan_all`, `hw_serial_*`, `hw_usb_list`, `hw_hid_*`, `hw_gamepad_*`, `hw_gpu_list`, `hw_monitors`, `hw_audio_devices`, `hw_disks_list`, `hw_printers_list`, `hw_print_raw`, `hw_bluetooth_scan`, `hw_camera_list`):** Real COMx Serial/UART (`CreateFileA`/`DCB`), `SetupAPI`/`HID` USB & HID device I/O, `XInput` Xbox controller state & rumble, `DXGI` GPU VRAM enumeration, multi-monitor layout, `WinMM` mic/speaker devices, storage volumes, raw spooler printing, Bluetooth radios, and camera devices.
+- **Starter Kits 48–53 & Test Suite**: `--kit=actor-pool`, `--kit=vidya-dap`, `--kit=mobile-wasm`, `--kit=win-rpa`, `--kit=hw-serial`, and `--kit=win-ffi`, plus **25 new `v550_*` CTest suites** (**1,534 total**).
 
 ### What's New in v5.4.0: Satya-GGUF v4, S.A.R.T.H.I. v2 & HPApiClient v2 (1,509 Automated Tests Milestone)
 

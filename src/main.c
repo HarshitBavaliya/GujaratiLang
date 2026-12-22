@@ -332,11 +332,11 @@ int main(int argc, char **argv)
 #endif
 #endif
     if (argc >= 2 && (strcmp(argv[1], "--version") == 0 || strcmp(argv[1], "-v") == 0)) {
-        printf("5.4.0\n");
+        printf("5.5.0\n");
         return EXIT_SUCCESS;
     }
     if (argc >= 2 && (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "help") == 0 || strcmp(argv[1], "મદદ") == 0)) {
-        printf("GujaratiLang v5.4.0 — The Sovereign Gujarati Programming Language\n");
+        printf("GujaratiLang v5.5.0 — The Sovereign Gujarati Programming Language\n");
         printf("Usage:\n");
         printf("  gujarati <file.gj|file.gjbc>             Run via Veg-VM v5 fast execution path\n");
         printf("  gujarati --vm <file.gj>                  Run explicitly via Veg-VM v5 bytecode engine\n");
@@ -458,6 +458,45 @@ int main(int argc, char **argv)
     }
     if (argc >= 2 && (strcmp(argv[1], "kit:hpapi-v2") == 0 || strcmp(argv[1], "new:hpapi-v2") == 0)) {
         return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_hpapi_v2", "hpapi-v2");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:actor-pool") == 0 || strcmp(argv[1], "new:actor-pool") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_actor_pool", "actor-pool");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:vidya-dap") == 0 || strcmp(argv[1], "new:vidya-dap") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_vidya_dap", "vidya-dap");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:mobile-wasm") == 0 || strcmp(argv[1], "new:mobile-wasm") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_mobile_wasm", "mobile-wasm");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:win-rpa") == 0 || strcmp(argv[1], "new:win-rpa") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_win_rpa", "win-rpa");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:hw-serial") == 0 || strcmp(argv[1], "new:hw-serial") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_hw_serial", "hw-serial");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:win-ffi") == 0 || strcmp(argv[1], "new:win-ffi") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_win_ffi", "win-ffi");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "hw:scan") == 0 || strcmp(argv[1], "યંત્ર:તપાસ") == 0)) {
+        return run_cli_hw_scan();
+    }
+    if (argc >= 2 && (strcmp(argv[1], "win:rpa") == 0 || strcmp(argv[1], "તંત્ર:આરપીએ") == 0)) {
+        const char *act = (argc >= 3 && argv[2][0] != '-') ? argv[2] : "mouse";
+        const char *a1 = (argc >= 4 && argv[3][0] != '-') ? argv[3] : NULL;
+        const char *a2 = (argc >= 5 && argv[4][0] != '-') ? argv[4] : NULL;
+        return run_cli_win_rpa(act, a1, a2, v49_argv_has_flag(argc, argv, "--dry-run"));
+    }
+    if (argc >= 2 && (strcmp(argv[1], "vm:actors") == 0 || strcmp(argv[1], "વેગ:એક્ટર") == 0)) {
+        return run_cli_vm_actors(argc >= 3 ? argv[2] : NULL, argc >= 4 ? argv[3] : NULL);
+    }
+    if (argc >= 2 && (strcmp(argv[1], "vidya:dap") == 0 || strcmp(argv[1], "વિદ્યા:ડેપ") == 0)) {
+        return run_cli_vidya_dap(argc >= 3 ? argv[2] : NULL, argc >= 4 ? argv[3] : NULL, v49_argv_has_flag(argc, argv, "--once"));
+    }
+    if (argc >= 2 && (strcmp(argv[1], "android:package") == 0 || strcmp(argv[1], "એન્ડ્રોઇડ:પેકેજ") == 0)) {
+        return run_cli_android_package(argc >= 3 ? argv[2] : NULL, argc >= 4 ? argv[3] : NULL, argc >= 5 ? argv[4] : NULL);
+    }
+    if (argc >= 2 && (strcmp(argv[1], "wasm:package") == 0 || strcmp(argv[1], "વોસમ:પેકેજ") == 0)) {
+        return run_cli_wasm_package(argc >= 3 ? argv[2] : NULL, argc >= 4 ? argv[3] : NULL);
     }
     if (argc >= 2 && (strcmp(argv[1], "llm:sse") == 0 || strcmp(argv[1], "એલએલએમ:એસએસઈ") == 0)) {
         const char *mpath = (argc >= 3 && argv[2][0] != '-') ? argv[2] : "v54_model.gguf";

@@ -1,3 +1,29 @@
+# GujaratiLang v5.5.0: Veg-VM Parallel Actor Pool, Vidya-DAP Live WebSocket Debugger, Android/WASM ES6 Packaging & Full Windows Hardware/OS Automation (વેગ-વીએમ એક્ટર પૂલ, વિદ્યા-ડેપ, એન્ડ્રોઇડ/વોસમ અને વિન્ડોઝ હાર્ડવેર/તંત્ર ઓટોમેશન)
+
+GujaratiLang **v5.5.0** is officially released! Reaching **1,534 Automated Tests (100% Pass Rate)** across **10 modular ANSI C99 units** with zero external dependencies:
+
+### 1. Veg-VM Parallel Actor Pool (`vm:actors`)
+- Added `vm_actor_spawn` (`veg_actor_janma` / `વેગ_એક્ટર_જન્મ`), `vm_actor_send` (`veg_actor_moklo` / `વેગ_એક્ટર_મોકલો`), `vm_actor_run_pool` (`veg_actor_pool_chalavo` / `વેગ_એક્ટર_પૂલ_ચલાવો`), and `vm_actor_state` (`veg_actor_sthiti` / `વેગ_એક્ટર_સ્થિતિ`) plus `gujarati vm:actors` in [src/vm.c](../src/vm.c).
+- Dispatches isolated `Veg-VM` instances across real OS worker threads (`CreateThread` / `pthread_create`) with mailbox injection (`__msg__`), captured stdout, and execution metrics.
+
+### 2. Vidya-DAP Live WebSocket DevTools Debugger (`vidya:dap`)
+- Added `dap_session_start` (`vidya_dap_sharu` / `વિદ્યા_ડેપ_શરૂ`), `dap_step` (`vidya_dap_paglu` / `વિદ્યા_ડેપ_પગલું`), and `dap_evaluate` (`vidya_dap_mulya` / `વિદ્યા_ડેપ_મૂલ્ય`) plus `gujarati vidya:dap` in [src/ai.c](../src/ai.c).
+- Supports breakpoint registration, `next`/`continue` stepping, live expression evaluation, RFC 6455 `Sec-WebSocket-Accept` handshake keys, and WebSocket DAP `stopped` event frame encoding.
+
+### 3. Expanded Android NDK & Veg-WASM ES6 Packaging (`android:package`, `wasm:package`)
+- Added `android_package_project` (`android_project_bandho` / `એન્ડ્રોઇડ_પ્રોજેક્ટ_બાંધો`, CLI `gujarati android:package`) in [src/builtins_legacy.c](../src/builtins_legacy.c) generating a 7-file Gradle KTS + CMake + C99 JNI NDK (`gujarati_jni.c`) + Kotlin (`MainActivity.kt`) bundle.
+- Added `wasm_package_app` (`veg_wasm_app_package` / `વેગ_વોસમ_એપ_પેકેજ`, CLI `gujarati wasm:package`) in [src/vm.c](../src/vm.c) generating `app.wasm` + ES6 `loader.mjs` + `index.html` + `package.json`.
+
+### 4. Windows Input RPA, Universal Win32 FFI & Direct Physical Hardware Connectivity (`src/win32_hw.c`)
+- **Desktop RPA (`user32.dll`):** Cursor smooth/instant movement (`win_mouse_move`, `win_mouse_pos`), mouse clicks/wheel (`win_mouse_click`, `win_mouse_scroll`), keyboard keys/hotkeys/Unicode text typing (`win_key_press`, `win_key_combo`, `win_type_text`, `win_key_state`), clipboard (`win_clipboard_get`, `win_clipboard_set`), window enumeration/focus/resize/minimize/maximize/close (`win_window_list`, `win_window_focus`, `win_window_state`), idle ms (`win_idle_ms`), and `gujarati win:rpa`.
+- **Universal C-ABI Win32 FFI, OS Admin & COM SAPI:** Typed raw memory buffers (`ffi_buf_alloc`, `ffi_buf_write`, `ffi_buf_read`, `ffi_buf_free`), 8-argument `ffi_win32_call` supporting `i32`/`i64`/`u32`/`u64`/`ptr`/`cstr`/`wstr`/`f64`, Windows Registry (`win_reg_read`, `win_reg_write`, `win_reg_list`), Toolhelp32 processes (`win_process_list`, `win_process_kill`), SCM services (`win_service_status`), `ShellExecuteA` (`win_shell_exec`), power/sleep state (`win_power_action`), and `ISpVoice` COM speech (`win_tts_speak`).
+- **Physical Hardware Buses (`gujarati hw:scan`):** Serial/COMx ports (`hw_serial_list`, `hw_serial_open`, `hw_serial_write`, `hw_serial_read`, `hw_serial_close`), `SetupAPI`/`HID` USB & HID device I/O (`hw_usb_list`, `hw_hid_list`, `hw_hid_open`/`write`/`read`/`close`), `XInput` Xbox controllers & rumble (`hw_gamepad_state`, `hw_gamepad_rumble`), `DXGI` GPU/VRAM adapters (`hw_gpu_list`), multi-monitor geometry (`hw_monitors`), `WinMM` audio input/output devices (`hw_audio_devices`), disk drives (`hw_disks_list`), `WinSpool` printers & raw print (`hw_printers_list`, `hw_print_raw`), Bluetooth radios (`hw_bluetooth_scan`), camera devices (`hw_camera_list`), and unified `hw_scan_all`.
+
+### 5. Starter Kits 48–53, VS Code `5.5.0` & Tests
+- Added Starter Kits 48–53 (`--kit=actor-pool`, `--kit=vidya-dap`, `--kit=mobile-wasm`, `--kit=win-rpa`, `--kit=hw-serial`, `--kit=win-ffi`), updated `editors/vscode` to `5.5.0`, and added **25 new `v550_*` CTest suites** (**1,534 / 1,534 passing**).
+
+---
+
 # GujaratiLang v5.4.0: Satya-GGUF v4, S.A.R.T.H.I. v2 & HPApiClient v2 — GGUF v3 KV-Cache Inference & SSE Streaming, Voice VAD + Desktop Vision Automation Agent, and OpenAPI Testgen / Multi-Protocol Runner / Encrypted Sync (સત્ય-જીજીયુએફ ૪, સારથી ૨ અને એચપીએપીઆઈક્લાયન્ટ ૨)
 
 GujaratiLang **v5.4.0** is officially released! Reaching **1,509 Automated Tests (100% Pass Rate)** in 100% pure ANSI C99 with zero external dependencies:

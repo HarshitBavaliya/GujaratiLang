@@ -1,8 +1,24 @@
-// Zero-dependency VS Code extension host for GujaratiLang (v5.4.0 Vidya-IDE v2)
+// Zero-dependency VS Code extension host for GujaratiLang (v5.5.0 Vidya-IDE v2 + Vidya-DAP)
 const vscode = require("vscode");
 const { spawn } = require("child_process");
 
 const BUILTIN_DOCS = [
+  { name: "vm_actor_spawn", sig: "vm_actor_spawn(name, source, init_msg)", doc: "Spawn a thread-isolated Veg-VM v5.5 actor with an initial mailbox message." },
+  { name: "vm_actor_send", sig: "vm_actor_send(actor, msg)", doc: "Push a message into a Veg-VM actor mailbox." },
+  { name: "vm_actor_run_pool", sig: "vm_actor_run_pool(actors, threads)", doc: "Execute Veg-VM actors concurrently across OS worker threads." },
+  { name: "vm_actor_state", sig: "vm_actor_state(actor)", doc: "Inspect actor completion state, result, executed instructions, and stdout." },
+  { name: "wasm_package_app", sig: "wasm_package_app(entry_or_src, out_dir, opts)", doc: "Compile and package a .gj app into app.wasm + ES6 loader.mjs + index.html + package.json." },
+  { name: "dap_session_start", sig: "dap_session_start(source_or_path, breakpoints, opts)", doc: "Start a Vidya-DAP debugger session with RFC 6455 WebSocket/DevTools handshake." },
+  { name: "dap_step", sig: "dap_step(session, action)", doc: "Step ('next' or 'continue') a Vidya-DAP session and emit a WebSocket stopped event frame." },
+  { name: "dap_evaluate", sig: "dap_evaluate(session, expr)", doc: "Evaluate a variable or arithmetic expression in the paused Vidya-DAP frame." },
+  { name: "android_package_project", sig: "android_package_project(app_name, entry_or_src, out_dir, opts)", doc: "Generate a 7-file Android Studio Gradle KTS + CMake + JNI NDK project bundle." },
+  { name: "win_mouse_move", sig: "win_mouse_move(x, y, opts)", doc: "Move Windows cursor smoothly or instantaneously via SendInput / SetCursorPos." },
+  { name: "win_mouse_click", sig: "win_mouse_click(button, clicks, opts)", doc: "Simulate left/right/middle mouse clicks via Win32 SendInput." },
+  { name: "win_key_combo", sig: "win_key_combo(keys, opts)", doc: "Press and release a hotkey combination (e.g. ['ctrl', 'c']) via Win32 SendInput." },
+  { name: "win_type_text", sig: "win_type_text(text, opts)", doc: "Type arbitrary UTF-8/Unicode text into the active Windows application via KEYEVENTF_UNICODE." },
+  { name: "ffi_win32_call", sig: "ffi_win32_call(dll, func, ret_type, arg_types, arg_vals)", doc: "Universal Win32/C-ABI FFI call supporting up to 8 typed arguments (i32/i64/ptr/cstr/wstr)." },
+  { name: "hw_serial_open", sig: "hw_serial_open(port, baud, opts)", doc: "Open a Windows COMx UART/Arduino serial port or loopback channel." },
+  { name: "hw_scan_all", sig: "hw_scan_all()", doc: "Census GPUs (DXGI), monitors, disks, serial ports, USB, HID, cameras, printers, audio, and Bluetooth." },
   { name: "gguf_write_model", sig: "gguf_write_model(path, opts)", doc: "Write a real GGUF v3 model file with tokenizer.ggml.tokens and F32/Q8_0 tensors." },
   { name: "gguf_load_model", sig: "gguf_load_model(path)", doc: "Satya-GGUF v4 loader extracting Llama/Qwen/Gemma architecture, BPE vocab, and weights." },
   { name: "gguf_kv_infer", sig: "gguf_kv_infer(model, prompt, opts)", doc: "Satya-GGUF v4 autoregressive KV-cache attention decoder returning generated text." },

@@ -20,7 +20,7 @@ Extract the archive and add the directory to your system's `PATH`:
 ```bash
 # Verify installation
 gujarati --version
-# Output: 5.4.0
+# Output: 5.5.0
 ```
 
 ### Option B: Build from Source (Any Platform with C99 & CMake)
@@ -129,7 +129,7 @@ cd synth_studio
 gujarati app.gj
 ```
 
-New **v4.9.0 Starter Kits 29–31** (`gujarati kit:api-ci`, `gujarati kit:sarthi-voice`, `gujarati kit:blender` / `gujarati kit:chalachitra`) and **v5.0.0 Starter Kits 32–35** (`gujarati kit:pq-api`, `gujarati kit:gjx-cli`, `gujarati kit:blender-logo`, `gujarati kit:web-bundle`) are ready out of the box — see [Chalachitra Zero-UI Blender Guide](CHALACHITRA_BLENDER.md)!
+New **v4.9.0–v5.5.0 Starter Kits (29–53)** cover API CI (`kit:api-ci`), S.A.R.T.H.I. v2 (`kit:sarthi-agent`), Chalachitra Blender (`kit:blender`), Vajra-HTTPS (`kit:pq-api`), GJX (`kit:gjx-cli`), Khel 2D/3D/Multiplayer/WASM (`kit:game-2d`, `kit:game-3d`, `kit:ws-coop`, `kit:wasm-game`), Veg-VM v5 OOP (`kit:vm-oop`), `--aot` native stdlib (`kit:aot-native`), Satya-GGUF v4 (`kit:gguf-chat`), HPApiClient v2 (`kit:hpapi-v2`), Veg-VM Parallel Actor Pool (`kit:actor-pool`), Vidya-DAP WebSocket Debugger (`kit:vidya-dap`), Android NDK + Veg-WASM ES6 Packaging (`kit:mobile-wasm`), Windows Input RPA (`kit:win-rpa`), Hardware Census & Serial/HID I/O (`kit:hw-serial`), and Universal Win32 FFI (`kit:win-ffi`).
 
 ---
 

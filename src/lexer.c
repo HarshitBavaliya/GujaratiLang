@@ -3294,6 +3294,72 @@ static int is_builtin_v39(Parser *parser, Token name)
 }
 
 
+/* === GujaratiLang v5.5.0: Veg-VM Parallel Actor Pool, Vidya-DAP & Packaging === */
+static int is_builtin_v55(Parser *parser, Token name)
+{
+    if (token_matches(parser, name, "vm_actor_spawn") || token_matches(parser, name, "veg_actor_janma") || token_matches(parser, name, "વેગ_એક્ટર_જન્મ")) return 1;
+    if (token_matches(parser, name, "vm_actor_send") || token_matches(parser, name, "veg_actor_moklo") || token_matches(parser, name, "વેગ_એક્ટર_મોકલો")) return 1;
+    if (token_matches(parser, name, "vm_actor_run_pool") || token_matches(parser, name, "veg_actor_pool_chalavo") || token_matches(parser, name, "વેગ_એક્ટર_પૂલ_ચલાવો")) return 1;
+    if (token_matches(parser, name, "vm_actor_state") || token_matches(parser, name, "veg_actor_sthiti") || token_matches(parser, name, "વેગ_એક્ટર_સ્થિતિ")) return 1;
+    if (token_matches(parser, name, "dap_session_start") || token_matches(parser, name, "vidya_dap_sharu") || token_matches(parser, name, "વિદ્યા_ડેપ_શરૂ")) return 1;
+    if (token_matches(parser, name, "dap_step") || token_matches(parser, name, "vidya_dap_paglu") || token_matches(parser, name, "વિદ્યા_ડેપ_પગલું")) return 1;
+    if (token_matches(parser, name, "dap_evaluate") || token_matches(parser, name, "vidya_dap_mulya") || token_matches(parser, name, "વિદ્યા_ડેપ_મૂલ્ય")) return 1;
+    if (token_matches(parser, name, "android_package_project") || token_matches(parser, name, "android_project_bandho") || token_matches(parser, name, "એન્ડ્રોઇડ_પ્રોજેક્ટ_બાંધો")) return 1;
+    if (token_matches(parser, name, "wasm_package_app") || token_matches(parser, name, "veg_wasm_app_package") || token_matches(parser, name, "વેગ_વોસમ_એપ_પેકેજ")) return 1;
+    if (token_matches(parser, name, "win_mouse_move") || token_matches(parser, name, "tantra_mouse_halavo") || token_matches(parser, name, "તંત્ર_માઉસ_હલાવો")) return 1;
+    if (token_matches(parser, name, "win_mouse_pos") || token_matches(parser, name, "tantra_mouse_sthan") || token_matches(parser, name, "તંત્ર_માઉસ_સ્થાન")) return 1;
+    if (token_matches(parser, name, "win_mouse_click") || token_matches(parser, name, "tantra_mouse_dabavo") || token_matches(parser, name, "તંત્ર_માઉસ_દબાવો")) return 1;
+    if (token_matches(parser, name, "win_mouse_scroll") || token_matches(parser, name, "tantra_mouse_scroll") || token_matches(parser, name, "તંત્ર_માઉસ_સ્ક્રોલ")) return 1;
+    if (token_matches(parser, name, "win_key_press") || token_matches(parser, name, "tantra_kunj_dabavo") || token_matches(parser, name, "તંત્ર_કુંજ_દબાવો")) return 1;
+    if (token_matches(parser, name, "win_key_combo") || token_matches(parser, name, "tantra_kunj_jodi") || token_matches(parser, name, "તંત્ર_કુંજ_જોડી")) return 1;
+    if (token_matches(parser, name, "win_type_text") || token_matches(parser, name, "tantra_lakhan_type") || token_matches(parser, name, "તંત્ર_લખાણ_ટાઇપ")) return 1;
+    if (token_matches(parser, name, "win_key_state") || token_matches(parser, name, "tantra_kunj_sthiti") || token_matches(parser, name, "તંત્ર_કુંજ_સ્થિતિ")) return 1;
+    if (token_matches(parser, name, "win_clipboard_get") || token_matches(parser, name, "tantra_clip_lavo") || token_matches(parser, name, "તંત્ર_ક્લિપ_લાવો")) return 1;
+    if (token_matches(parser, name, "win_clipboard_set") || token_matches(parser, name, "tantra_clip_muko") || token_matches(parser, name, "તંત્ર_ક્લિપ_મૂકો")) return 1;
+    if (token_matches(parser, name, "win_window_list") || token_matches(parser, name, "tantra_bari_yadi") || token_matches(parser, name, "તંત્ર_બારી_યાદી")) return 1;
+    if (token_matches(parser, name, "win_window_focus") || token_matches(parser, name, "tantra_bari_dhyan") || token_matches(parser, name, "તંત્ર_બારી_ધ્યાન")) return 1;
+    if (token_matches(parser, name, "win_window_state") || token_matches(parser, name, "tantra_bari_sthiti") || token_matches(parser, name, "તંત્ર_બારી_સ્થિતિ")) return 1;
+    if (token_matches(parser, name, "win_idle_ms") || token_matches(parser, name, "tantra_niskriya_ms") || token_matches(parser, name, "તંત્ર_નિષ્ક્રિય_મીસે")) return 1;
+    if (token_matches(parser, name, "ffi_buf_alloc") || token_matches(parser, name, "ffi_buffer_banavo") || token_matches(parser, name, "એફએફઆઈ_બફર_બનાવો")) return 1;
+    if (token_matches(parser, name, "ffi_buf_write") || token_matches(parser, name, "ffi_buffer_lakho") || token_matches(parser, name, "એફએફઆઈ_બફર_લખો")) return 1;
+    if (token_matches(parser, name, "ffi_buf_read") || token_matches(parser, name, "ffi_buffer_vancho") || token_matches(parser, name, "એફએફઆઈ_બફર_વાંચો")) return 1;
+    if (token_matches(parser, name, "ffi_buf_free") || token_matches(parser, name, "ffi_buffer_mukt") || token_matches(parser, name, "એફએફઆઈ_બફર_મુક્ત")) return 1;
+    if (token_matches(parser, name, "ffi_win32_call") || token_matches(parser, name, "win_dll_call") || token_matches(parser, name, "વિન_ડીએલએલ_કોલ")) return 1;
+    if (token_matches(parser, name, "ffi_last_error")) return 1;
+    if (token_matches(parser, name, "win_reg_read") || token_matches(parser, name, "win_reg_vancho") || token_matches(parser, name, "વિન_રજી_વાંચો")) return 1;
+    if (token_matches(parser, name, "win_reg_write") || token_matches(parser, name, "win_reg_lakho") || token_matches(parser, name, "વિન_રજી_લખો")) return 1;
+    if (token_matches(parser, name, "win_reg_list") || token_matches(parser, name, "win_reg_yadi") || token_matches(parser, name, "વિન_રજી_યાદી")) return 1;
+    if (token_matches(parser, name, "win_process_list") || token_matches(parser, name, "win_prakriya_yadi") || token_matches(parser, name, "વિન_પ્રક્રિયા_યાદી")) return 1;
+    if (token_matches(parser, name, "win_process_kill") || token_matches(parser, name, "win_prakriya_bandh") || token_matches(parser, name, "વિન_પ્રક્રિયા_બંધ")) return 1;
+    if (token_matches(parser, name, "win_service_status") || token_matches(parser, name, "win_seva_sthiti") || token_matches(parser, name, "વિન_સેવા_સ્થિતિ")) return 1;
+    if (token_matches(parser, name, "win_shell_exec") || token_matches(parser, name, "win_aadesh_chalavo") || token_matches(parser, name, "વિન_આદેશ_ચલાવો")) return 1;
+    if (token_matches(parser, name, "win_power_action") || token_matches(parser, name, "win_urja_kriya") || token_matches(parser, name, "વિન_ઊર્જા_ક્રિયા")) return 1;
+    if (token_matches(parser, name, "win_tts_speak") || token_matches(parser, name, "win_avaj_bolo") || token_matches(parser, name, "વિન_અવાજ_બોલો")) return 1;
+    if (token_matches(parser, name, "hw_serial_list") || token_matches(parser, name, "hw_serial_yadi") || token_matches(parser, name, "યંત્ર_સીરીયલ_યાદી")) return 1;
+    if (token_matches(parser, name, "hw_serial_open") || token_matches(parser, name, "hw_serial_kholo") || token_matches(parser, name, "યંત્ર_સીરીયલ_ખોલો")) return 1;
+    if (token_matches(parser, name, "hw_serial_write") || token_matches(parser, name, "hw_serial_lakho") || token_matches(parser, name, "યંત્ર_સીરીયલ_લખો")) return 1;
+    if (token_matches(parser, name, "hw_serial_read") || token_matches(parser, name, "hw_serial_vancho") || token_matches(parser, name, "યંત્ર_સીરીયલ_વાંચો")) return 1;
+    if (token_matches(parser, name, "hw_serial_close") || token_matches(parser, name, "hw_serial_bandh") || token_matches(parser, name, "યંત્ર_સીરીયલ_બંધ")) return 1;
+    if (token_matches(parser, name, "hw_usb_list") || token_matches(parser, name, "hw_usb_yadi") || token_matches(parser, name, "યંત્ર_યુએસબી_યાદી")) return 1;
+    if (token_matches(parser, name, "hw_hid_list") || token_matches(parser, name, "hw_hid_yadi") || token_matches(parser, name, "યંત્ર_એચઆઈડી_યાદી")) return 1;
+    if (token_matches(parser, name, "hw_hid_open") || token_matches(parser, name, "hw_hid_kholo") || token_matches(parser, name, "યંત્ર_એચઆઈડી_ખોલો")) return 1;
+    if (token_matches(parser, name, "hw_hid_write") || token_matches(parser, name, "hw_hid_lakho") || token_matches(parser, name, "યંત્ર_એચઆઈડી_લખો")) return 1;
+    if (token_matches(parser, name, "hw_hid_read") || token_matches(parser, name, "hw_hid_vancho") || token_matches(parser, name, "યંત્ર_એચઆઈડી_વાંચો")) return 1;
+    if (token_matches(parser, name, "hw_hid_close") || token_matches(parser, name, "hw_hid_bandh") || token_matches(parser, name, "યંત્ર_એચઆઈડી_બંધ")) return 1;
+    if (token_matches(parser, name, "hw_gamepad_state") || token_matches(parser, name, "hw_gamepad_sthiti") || token_matches(parser, name, "યંત્ર_ગેમપેડ_સ્થિતિ")) return 1;
+    if (token_matches(parser, name, "hw_gamepad_rumble") || token_matches(parser, name, "hw_gamepad_kampan") || token_matches(parser, name, "યંત્ર_ગેમપેડ_કંપન")) return 1;
+    if (token_matches(parser, name, "hw_gpu_list") || token_matches(parser, name, "hw_gpu_yadi") || token_matches(parser, name, "યંત્ર_જીપીયુ_યાદી")) return 1;
+    if (token_matches(parser, name, "hw_monitors") || token_matches(parser, name, "hw_display_yadi") || token_matches(parser, name, "યંત્ર_મોનિટર_યાદી")) return 1;
+    if (token_matches(parser, name, "hw_audio_devices") || token_matches(parser, name, "hw_dhvani_yadi") || token_matches(parser, name, "યંત્ર_ધ્વનિ_યાદી")) return 1;
+    if (token_matches(parser, name, "hw_disks_list") || token_matches(parser, name, "hw_disk_yadi") || token_matches(parser, name, "યંત્ર_ડિસ્ક_યાદી")) return 1;
+    if (token_matches(parser, name, "hw_printers_list") || token_matches(parser, name, "hw_printer_yadi") || token_matches(parser, name, "યંત્ર_પ્રિન્ટર_યાદી")) return 1;
+    if (token_matches(parser, name, "hw_print_raw") || token_matches(parser, name, "hw_chhapo_raw") || token_matches(parser, name, "યંત્ર_છાપો_રો")) return 1;
+    if (token_matches(parser, name, "hw_bluetooth_scan") || token_matches(parser, name, "hw_bluetooth_shodh") || token_matches(parser, name, "યંત્ર_બ્લુટુથ_શોધ")) return 1;
+    if (token_matches(parser, name, "hw_camera_list") || token_matches(parser, name, "hw_camera_yadi") || token_matches(parser, name, "યંત્ર_કેમેરા_યાદી")) return 1;
+    if (token_matches(parser, name, "hw_scan_all") || token_matches(parser, name, "hw_samagra_tapas") || token_matches(parser, name, "યંત્ર_સમગ્ર_તપાસ")) return 1;
+    return 0;
+}
+
 /* === GujaratiLang v5.4.0: Satya-GGUF v4, S.A.R.T.H.I. v2 & HPApiClient v2 === */
 static int is_builtin_v54(Parser *parser, Token name)
 {
@@ -4117,6 +4183,7 @@ static int is_builtin_v40(Parser *parser, Token name)
 
 int is_builtin_function_name(Parser *parser, Token name)
 {
+    if (is_builtin_v55(parser, name)) return 1;
     if (is_builtin_v54(parser, name)) return 1;
     if (is_builtin_v53(parser, name)) return 1;
     if (is_builtin_v52(parser, name)) return 1;

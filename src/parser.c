@@ -164,6 +164,14 @@ static Value parse_function_call(Parser *parser, Token name, int execute)
         if (execute) {
             int handled = 0;
             Value res;
+            res = parse_v550_vm_builtins(parser, name, arguments, argument_count, execute, &handled);
+            if (handled) { free(arguments); return res; }
+            res = parse_v550_ai_builtins(parser, name, arguments, argument_count, execute, &handled);
+            if (handled) { free(arguments); return res; }
+            res = parse_v550_pkg_builtins(parser, name, arguments, argument_count, execute, &handled);
+            if (handled) { free(arguments); return res; }
+            res = parse_v550_hw_builtins(parser, name, arguments, argument_count, execute, &handled);
+            if (handled) { free(arguments); return res; }
             res = parse_v540_ai_builtins(parser, name, arguments, argument_count, execute, &handled);
             if (handled) { free(arguments); return res; }
             res = parse_v540_net_builtins(parser, name, arguments, argument_count, execute, &handled);
@@ -3190,7 +3198,7 @@ static Value parse_function_call(Parser *parser, Token name, int execute)
                 if (argument_count != 0) {
                     report_error(parser, name.line, name.column, MESSAGE_WRONG_ARGUMENT_COUNT);
                 } else {
-                    char *ver = copy_string("5.4.0");
+                    char *ver = copy_string("5.5.0");
                     if (ver) {
                         result = make_owned_string_value(parser, name, ver, strlen(ver));
                     }

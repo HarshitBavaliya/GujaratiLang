@@ -3988,3 +3988,436 @@ Value parse_v530_aot_builtins(Parser *parser, Token name, Value *arguments, size
     return null_value();
 }
 
+/* ========================================================================= */
+/* === GUJARATILANG v5.5.0: VEG-VM PARALLEL ACTOR POOL & WASM PACKAGING   === */
+/* ========================================================================= */
+
+#define V55_MAX_ACTORS 32
+#define V55_MAX_MAILBOX 16
+
+typedef struct {
+    int used;
+    char name[64];
+    char *source;
+    double mailbox[V55_MAX_MAILBOX];
+    int mailbox_count;
+    double last_result;
+    size_t instructions_executed;
+    int completed;
+    int error;
+    char captured[512];
+} V55ActorSlot;
+
+static V55ActorSlot g_v55_actors[V55_MAX_ACTORS];
+
+typedef struct {
+    int *actor_ids;
+    int count;
+    int start_idx;
+    int end_idx;
+} V55WorkerSlice;
+
+static void v55_run_single_actor(V55ActorSlot *act) {
+    if (!act || !act->used || !act->source) return;
+    double msg_val = (act->mailbox_count > 0) ? act->mailbox[act->mailbox_count - 1] : 0.0;
+    size_t slen = strlen(act->source);
+    char *buf = (char *)malloc(slen + 256);
+    if (!buf) { act->error = 1; return; }
+    snprintf(buf, slen + 256,
+        "start\n__msg__ = %.15g;\n__mailbox_len__ = %d;\nend\n", msg_val, act->mailbox_count);
+    /* Inject mailbox variables right after leading 'start' if present */
+    const char *src_p = act->source;
+    while (*src_p == ' ' || *src_p == '\t' || *src_p == '\r' || *src_p == '\n') src_p++;
+    if (strncmp(src_p, "start", 5) == 0 && (src_p[5] == '\n' || src_p[5] == '\r' || src_p[5] == ' ' || src_p[5] == ';')) {
+        snprintf(buf, slen + 256, "start\n__msg__ = %.15g;\n__mailbox_len__ = %d;\n%s",
+                 msg_val, act->mailbox_count, src_p + 5);
+    } else {
+        snprintf(buf, slen + 256, "__msg__ = %.15g;\n__mailbox_len__ = %d;\n%s",
+                 msg_val, act->mailbox_count, src_p);
+    }
+
+    Parser vp; Environment ve; StringStorage vss; FunctionTable vft; ClassTable vct; ModuleStorage vms;
+    memset(&vp, 0, sizeof(vp)); memset(&ve, 0, sizeof(ve)); memset(&vss, 0, sizeof(vss));
+    memset(&vft, 0, sizeof(vft)); memset(&vct, 0, sizeof(vct)); memset(&vms, 0, sizeof(vms));
+    vp.environment = &ve; vp.globals = &ve; vp.string_storage = &vss;
+    vp.function_table = &vft; vp.class_table = &vct; vp.modules = &vms;
+    Token tok = make_token(TOKEN_IDENTIFIER, 1, 1);
+
+    int unsup = 0;
+    Value bc = v53_vm_compile_full(&vp, tok, buf, 1, &unsup);
+    Value res_v = null_value();
+    int rt_err = 0;
+    StringBuffer cap;
+    sb_init(&cap);
+    if (!unsup) {
+        v53_vm_exec_core_ex(&vp, tok, bc, &res_v, &rt_err, &cap, 0);
+        if (res_v.kind == VALUE_DICT && res_v.dict) {
+            Value rv = gj_dict_get(res_v.dict, "result");
+            Value iv = gj_dict_get(res_v.dict, "instructions_executed");
+            if (rv.kind == VALUE_NUMBER) act->last_result = rv.number;
+            if (iv.kind == VALUE_NUMBER) act->instructions_executed = (size_t)iv.number;
+        }
+        if (cap.data && cap.length > 0) {
+            size_t cp = (cap.length < sizeof(act->captured) - 1) ? cap.length : (sizeof(act->captured) - 1);
+            memcpy(act->captured, cap.data, cp);
+            act->captured[cp] = '\0';
+        }
+        act->completed = rt_err ? 0 : 1;
+        act->error = rt_err;
+    } else {
+        act->completed = 0;
+        act->error = 1;
+    }
+    if (cap.data) free(cap.data);
+    free(buf);
+
+    while (vss.count > 0) free(vss.items[--vss.count]);
+    free(vss.items);
+    while (vss.list_count > 0) { List *l = vss.lists[--vss.list_count]; free(l->items); free(l); }
+    free(vss.lists);
+    while (vss.dict_count > 0) {
+        Dict *d = vss.dicts[--vss.dict_count];
+        if (d) { for (size_t i = 0; i < d->count; i++) free(d->entries[i].key); free(d->entries); free(d); }
+    }
+    free(vss.dicts);
+}
+
+#ifdef _WIN32
+static DWORD WINAPI v55_actor_worker_proc(LPVOID arg) {
+    V55WorkerSlice *sl = (V55WorkerSlice *)arg;
+    for (int i = sl->start_idx; i < sl->end_idx; i++) {
+        int aid = sl->actor_ids[i];
+        if (aid >= 0 && aid < V55_MAX_ACTORS) v55_run_single_actor(&g_v55_actors[aid]);
+    }
+    return 0;
+}
+#else
+static void *v55_actor_worker_proc(void *arg) {
+    V55WorkerSlice *sl = (V55WorkerSlice *)arg;
+    for (int i = sl->start_idx; i < sl->end_idx; i++) {
+        int aid = sl->actor_ids[i];
+        if (aid >= 0 && aid < V55_MAX_ACTORS) v55_run_single_actor(&g_v55_actors[aid]);
+    }
+    return NULL;
+}
+#endif
+
+static Value v55_vm_actor_spawn_helper(Parser *parser, Token name, Value name_v, Value src_v, Value init_v) {
+    char *aname = (name_v.kind == VALUE_STRING) ? value_to_c_string(parser, name_v) : copy_string("actor");
+    char *src = (src_v.kind == VALUE_STRING) ? value_to_c_string(parser, src_v) : copy_string("start\nr = __msg__ * 2;\nend");
+    int slot = -1;
+    for (int i = 0; i < V55_MAX_ACTORS; i++) {
+        if (!g_v55_actors[i].used) { slot = i; break; }
+    }
+    if (slot < 0) {
+        slot = 0;
+        if (g_v55_actors[0].source) free(g_v55_actors[0].source);
+        memset(&g_v55_actors[0], 0, sizeof(V55ActorSlot));
+    }
+    V55ActorSlot *a = &g_v55_actors[slot];
+    memset(a, 0, sizeof(*a));
+    a->used = 1;
+    snprintf(a->name, sizeof(a->name), "%s", aname ? aname : "actor");
+    a->source = src ? src : copy_string("start\nr = 0;\nend");
+    if (init_v.kind == VALUE_NUMBER) {
+        a->mailbox[0] = init_v.number;
+        a->mailbox_count = 1;
+    }
+    if (aname) free(aname);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "__type__", gj_string(parser, name, "vm_actor"), name);
+    gj_dict_set(parser, d, "handle", number_value((double)slot), name);
+    gj_dict_set(parser, d, "id", number_value((double)slot), name);
+    gj_dict_set(parser, d, "name", gj_string(parser, name, a->name), name);
+    gj_dict_set(parser, d, "mailbox_count", number_value((double)a->mailbox_count), name);
+    gj_dict_set(parser, d, "status", gj_string(parser, name, "ready"), name);
+    return gj_dict(d);
+}
+
+static Value v55_vm_actor_send_helper(Parser *parser, Token name, Value actor_v, Value msg_v) {
+    int id = v51_extract_handle(actor_v, -1);
+    double val = (msg_v.kind == VALUE_NUMBER) ? msg_v.number : 1.0;
+    int pushed = 0, depth = 0;
+    if (id >= 0 && id < V55_MAX_ACTORS && g_v55_actors[id].used) {
+        V55ActorSlot *a = &g_v55_actors[id];
+        if (a->mailbox_count < V55_MAX_MAILBOX) {
+            a->mailbox[a->mailbox_count++] = val;
+            pushed = 1;
+        }
+        depth = a->mailbox_count;
+    }
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "id", number_value((double)id), name);
+    gj_dict_set(parser, d, "sent", number_value((double)pushed), name);
+    gj_dict_set(parser, d, "mailbox_count", number_value((double)depth), name);
+    return gj_dict(d);
+}
+
+static Value v55_vm_actor_run_pool_helper(Parser *parser, Token name, Value actors_v, Value threads_v) {
+    int ids[V55_MAX_ACTORS];
+    int count = 0;
+    if (actors_v.kind == VALUE_LIST && actors_v.list) {
+        for (size_t i = 0; i < actors_v.list->count && count < V55_MAX_ACTORS; i++) {
+            int aid = v51_extract_handle(actors_v.list->items[i], -1);
+            if (aid >= 0 && aid < V55_MAX_ACTORS && g_v55_actors[aid].used) ids[count++] = aid;
+        }
+    } else if (actors_v.kind == VALUE_NUMBER || actors_v.kind == VALUE_DICT) {
+        int aid = v51_extract_handle(actors_v, -1);
+        if (aid >= 0 && aid < V55_MAX_ACTORS && g_v55_actors[aid].used) ids[count++] = aid;
+    }
+    int req_threads = (threads_v.kind == VALUE_NUMBER && threads_v.number >= 1.0) ? (int)threads_v.number : 4;
+    if (req_threads > 8) req_threads = 8;
+    if (count > 0 && req_threads > count) req_threads = count;
+    if (count == 0) req_threads = 0;
+
+    double t0 = v48_micros_now();
+    if (count > 0 && req_threads > 0) {
+        V55WorkerSlice slices[8];
+#ifdef _WIN32
+        HANDLE th[8];
+#else
+        pthread_t th[8];
+#endif
+        int base = count / req_threads;
+        int rem = count % req_threads;
+        int cur = 0;
+        for (int t = 0; t < req_threads; t++) {
+            int take = base + (t < rem ? 1 : 0);
+            slices[t].actor_ids = ids;
+            slices[t].count = count;
+            slices[t].start_idx = cur;
+            slices[t].end_idx = cur + take;
+            cur += take;
+#ifdef _WIN32
+            th[t] = CreateThread(NULL, 0, v55_actor_worker_proc, &slices[t], 0, NULL);
+#else
+            pthread_create(&th[t], NULL, v55_actor_worker_proc, &slices[t]);
+#endif
+        }
+        for (int t = 0; t < req_threads; t++) {
+#ifdef _WIN32
+            if (th[t]) {
+                WaitForSingleObject(th[t], INFINITE);
+                CloseHandle(th[t]);
+            }
+#else
+            pthread_join(th[t], NULL);
+#endif
+        }
+    }
+    double elapsed_us = v48_micros_now() - t0;
+
+    int completed = 0;
+    size_t total_insns = 0;
+    List *res_list = create_list(parser, name);
+    for (int i = 0; i < count; i++) {
+        V55ActorSlot *a = &g_v55_actors[ids[i]];
+        if (a->completed) completed++;
+        total_insns += a->instructions_executed;
+        append_list_item(parser, res_list, number_value(a->last_result), name);
+    }
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "threads_used", number_value((double)req_threads), name);
+    gj_dict_set(parser, d, "actors_count", number_value((double)count), name);
+    gj_dict_set(parser, d, "actors_completed", number_value((double)completed), name);
+    gj_dict_set(parser, d, "total_instructions", number_value((double)total_insns), name);
+    gj_dict_set(parser, d, "elapsed_us", number_value(elapsed_us), name);
+    gj_dict_set(parser, d, "results", gj_list(res_list), name);
+    gj_dict_set(parser, d, "status", gj_string(parser, name, (completed == count) ? "pool_completed" : "pool_partial"), name);
+    return gj_dict(d);
+}
+
+static Value v55_vm_actor_state_helper(Parser *parser, Token name, Value actor_v) {
+    int id = v51_extract_handle(actor_v, -1);
+    Dict *d = create_dict(parser, name);
+    if (id >= 0 && id < V55_MAX_ACTORS && g_v55_actors[id].used) {
+        V55ActorSlot *a = &g_v55_actors[id];
+        gj_dict_set(parser, d, "valid", number_value(1.0), name);
+        gj_dict_set(parser, d, "id", number_value((double)id), name);
+        gj_dict_set(parser, d, "name", gj_string(parser, name, a->name), name);
+        gj_dict_set(parser, d, "completed", number_value((double)a->completed), name);
+        gj_dict_set(parser, d, "result", number_value(a->last_result), name);
+        gj_dict_set(parser, d, "instructions_executed", number_value((double)a->instructions_executed), name);
+        gj_dict_set(parser, d, "output", gj_string(parser, name, a->captured), name);
+    } else {
+        gj_dict_set(parser, d, "valid", number_value(0.0), name);
+    }
+    return gj_dict(d);
+}
+
+static Value v55_wasm_package_app_helper(Parser *parser, Token name, Value entry_v, Value out_dir_v, Value opts_v) {
+    char *entry = (entry_v.kind == VALUE_STRING) ? value_to_c_string(parser, entry_v) : copy_string("start\nscore = 100;\nend\n");
+    char *out_dir = (out_dir_v.kind == VALUE_STRING) ? value_to_c_string(parser, out_dir_v) : copy_string("dist_wasm");
+    char title[128] = "GujaratiLang Veg-WASM App";
+    if (opts_v.kind == VALUE_DICT && opts_v.dict) {
+        Value tv = gj_dict_get(opts_v.dict, "title");
+        if (tv.kind == VALUE_STRING) { char *ts = value_to_c_string(parser, tv); if (ts && ts[0]) snprintf(title, sizeof(title), "%s", ts); if (ts) free(ts); }
+    }
+    char *disk_src = NULL;
+    const char *src_code = entry ? entry : "";
+    if (entry && strstr(entry, ".gj") != NULL && strchr(entry, '\n') == NULL) {
+        disk_src = v47_read_file_text(entry, NULL);
+        if (disk_src) src_code = disk_src;
+    }
+
+    size_t wlen = 0;
+    int insns = 0, gcnt = 0;
+    uint8_t *wbytes = v52_compile_gj_to_wasm_bytes(src_code, &wlen, &insns, &gcnt);
+    int magic_ok = (wbytes && wlen >= 8 && wbytes[0] == 0x00 && wbytes[1] == 'a' && wbytes[2] == 's' && wbytes[3] == 'm');
+
+    v47_mkdir_p(out_dir);
+    int files_created = 0;
+    char pbuf[512];
+
+    snprintf(pbuf, sizeof(pbuf), "%s/app.wasm", out_dir);
+    if (wbytes && wlen > 0) {
+        FILE *wf = fopen(pbuf, "wb");
+        if (wf) { fwrite(wbytes, 1, wlen, wf); fclose(wf); files_created++; }
+    }
+
+    snprintf(pbuf, sizeof(pbuf), "%s/loader.mjs", out_dir);
+    if (v47_write_file_text(pbuf,
+        "// GujaratiLang Veg-WASM v2 ES6 Module Loader\n"
+        "export async function initApp(canvasId = 'cv', wasmUrl = './app.wasm') {\n"
+        "  const res = await fetch(wasmUrl);\n"
+        "  const bin = await res.arrayBuffer();\n"
+        "  const cv = document.getElementById(canvasId);\n"
+        "  const ctx = cv ? cv.getContext('2d') : null;\n"
+        "  const imports = { env: {\n"
+        "    clear_canvas: (c) => { if (ctx) { ctx.fillStyle = '#' + (c>>>0).toString(16).padStart(6,'0'); ctx.fillRect(0,0,cv.width,cv.height); } },\n"
+        "    draw_rect: (x,y,w,h,c) => { if (ctx) { ctx.fillStyle = '#' + (c>>>0).toString(16).padStart(6,'0'); ctx.fillRect(x,y,w,h); } },\n"
+        "    play_sfx: () => {},\n"
+        "    key_down: () => 0\n"
+        "  }};\n"
+        "  const { instance } = await WebAssembly.instantiate(bin, imports);\n"
+        "  instance.exports.init();\n"
+        "  return instance;\n"
+        "}\n")) files_created++;
+
+    snprintf(pbuf, sizeof(pbuf), "%s/index.html", out_dir);
+    char html[1024];
+    snprintf(html, sizeof(html),
+        "<!DOCTYPE html><html><head><meta charset='utf-8'><title>%s</title></head>"
+        "<body style='margin:0;background:#0a0f1c;color:#e2e8f0;font-family:system-ui'>"
+        "<h2>%s (Veg-WASM ES6 Package)</h2><canvas id='cv' width='640' height='360'></canvas>"
+        "<script type='module'>import { initApp } from './loader.mjs'; initApp('cv');</script></body></html>\n",
+        title, title);
+    if (v47_write_file_text(pbuf, html)) files_created++;
+
+    snprintf(pbuf, sizeof(pbuf), "%s/package.json", out_dir);
+    if (v47_write_file_text(pbuf,
+        "{\n  \"name\": \"gujarati-wasm-app\",\n  \"version\": \"5.5.0\",\n  \"type\": \"module\",\n  \"main\": \"loader.mjs\",\n  \"scripts\": { \"start\": \"npx serve .\" }\n}\n")) files_created++;
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "packaged", number_value((magic_ok && files_created == 4) ? 1.0 : 0.0), name);
+    gj_dict_set(parser, d, "wasm_valid", number_value((double)magic_ok), name);
+    gj_dict_set(parser, d, "wasm_bytes", number_value((double)wlen), name);
+    gj_dict_set(parser, d, "files_created", number_value((double)files_created), name);
+    gj_dict_set(parser, d, "out_dir", gj_string(parser, name, out_dir), name);
+    if (wbytes) free(wbytes);
+    if (disk_src) free(disk_src);
+    if (out_dir) free(out_dir);
+    if (entry) free(entry);
+    return gj_dict(d);
+}
+
+int run_cli_vm_actors(const char *src_file, const char *workers_str) {
+    const char *sp = (src_file && src_file[0]) ? src_file : "actors.gj";
+    int workers = (workers_str && workers_str[0] && workers_str[0] != '-') ? atoi(workers_str) : 4;
+    if (workers < 1) workers = 1;
+    if (workers > 8) workers = 8;
+    char *raw = v47_read_file_text(sp, NULL);
+    const char *code = raw ? raw : "start\nr = __msg__ * 2;\nend";
+
+    Parser dp; Environment de; StringStorage dss; FunctionTable dft; ClassTable dct; ModuleStorage dms;
+    memset(&dp, 0, sizeof(dp)); memset(&de, 0, sizeof(de)); memset(&dss, 0, sizeof(dss));
+    memset(&dft, 0, sizeof(dft)); memset(&dct, 0, sizeof(dct)); memset(&dms, 0, sizeof(dms));
+    dp.environment = &de; dp.globals = &de; dp.string_storage = &dss;
+    dp.function_table = &dft; dp.class_table = &dct; dp.modules = &dms;
+    Token tok = make_token(TOKEN_IDENTIFIER, 1, 1);
+
+    List *alist = create_list(&dp, tok);
+    for (int i = 0; i < workers; i++) {
+        char an[32]; snprintf(an, sizeof(an), "worker_%d", i);
+        Value act = v55_vm_actor_spawn_helper(&dp, tok, gj_string(&dp, tok, an), gj_string(&dp, tok, code), number_value((double)(i + 1)));
+        append_list_item(&dp, alist, act, tok);
+    }
+    Value res = v55_vm_actor_run_pool_helper(&dp, tok, gj_list(alist), number_value((double)workers));
+    int completed = (int)gj_dict_get(res.dict, "actors_completed").number;
+    printf("[Veg-VM Actor Pool v5.5.0] File: %s | Threads: %d | Completed: %d/%d\n",
+           sp, workers, completed, workers);
+
+    if (raw) free(raw);
+    while (dss.count > 0) free(dss.items[--dss.count]);
+    free(dss.items);
+    while (dss.list_count > 0) { List *l = dss.lists[--dss.list_count]; free(l->items); free(l); }
+    free(dss.lists);
+    while (dss.dict_count > 0) {
+        Dict *d = dss.dicts[--dss.dict_count];
+        if (d) { for (size_t i = 0; i < d->count; i++) free(d->entries[i].key); free(d->entries); free(d); }
+    }
+    free(dss.dicts);
+    return (completed == workers) ? 0 : 1;
+}
+
+int run_cli_wasm_package(const char *entry_gj, const char *out_dir) {
+    const char *en = (entry_gj && entry_gj[0]) ? entry_gj : "start\nscore = 100;\nend\n";
+    const char *od = (out_dir && out_dir[0]) ? out_dir : "dist_wasm";
+    Parser dp; Environment de; StringStorage dss; FunctionTable dft; ClassTable dct; ModuleStorage dms;
+    memset(&dp, 0, sizeof(dp)); memset(&de, 0, sizeof(de)); memset(&dss, 0, sizeof(dss));
+    memset(&dft, 0, sizeof(dft)); memset(&dct, 0, sizeof(dct)); memset(&dms, 0, sizeof(dms));
+    dp.environment = &de; dp.globals = &de; dp.string_storage = &dss;
+    dp.function_table = &dft; dp.class_table = &dct; dp.modules = &dms;
+    Token tok = make_token(TOKEN_IDENTIFIER, 1, 1);
+
+    Value res = v55_wasm_package_app_helper(&dp, tok, gj_string(&dp, tok, en), gj_string(&dp, tok, od), null_value());
+    int ok = (int)gj_dict_get(res.dict, "packaged").number;
+    int files = (int)gj_dict_get(res.dict, "files_created").number;
+    int wb = (int)gj_dict_get(res.dict, "wasm_bytes").number;
+    printf("[Veg-WASM Packager v5.5.0] Out: %s | Files: %d | WASM: %d bytes | Status: %s\n",
+           od, files, wb, ok ? "packaged" : "failed");
+
+    while (dss.count > 0) free(dss.items[--dss.count]);
+    free(dss.items);
+    while (dss.list_count > 0) { List *l = dss.lists[--dss.list_count]; free(l->items); free(l); }
+    free(dss.lists);
+    while (dss.dict_count > 0) {
+        Dict *d = dss.dicts[--dss.dict_count];
+        if (d) { for (size_t i = 0; i < d->count; i++) free(d->entries[i].key); free(d->entries); free(d); }
+    }
+    free(dss.dicts);
+    return ok ? 0 : 1;
+}
+
+Value parse_v550_vm_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    if (token_matches(parser, name, "vm_actor_spawn") || token_matches(parser, name, "veg_actor_janma") || token_matches(parser, name, "વેગ_એક્ટર_જન્મ")) {
+        *handled = 1;
+        if (execute) return v55_vm_actor_spawn_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value());
+        return null_value();
+    }
+    if (token_matches(parser, name, "vm_actor_send") || token_matches(parser, name, "veg_actor_moklo") || token_matches(parser, name, "વેગ_એક્ટર_મોકલો")) {
+        *handled = 1;
+        if (execute) return v55_vm_actor_send_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value());
+        return null_value();
+    }
+    if (token_matches(parser, name, "vm_actor_run_pool") || token_matches(parser, name, "veg_actor_pool_chalavo") || token_matches(parser, name, "વેગ_એક્ટર_પૂલ_ચલાવો")) {
+        *handled = 1;
+        if (execute) return v55_vm_actor_run_pool_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value());
+        return null_value();
+    }
+    if (token_matches(parser, name, "vm_actor_state") || token_matches(parser, name, "veg_actor_sthiti") || token_matches(parser, name, "વેગ_એક્ટર_સ્થિતિ")) {
+        *handled = 1;
+        if (execute) return v55_vm_actor_state_helper(parser, name, argument_count > 0 ? arguments[0] : null_value());
+        return null_value();
+    }
+    if (token_matches(parser, name, "wasm_package_app") || token_matches(parser, name, "veg_wasm_app_package") || token_matches(parser, name, "વેગ_વોસમ_એપ_પેકેજ")) {
+        *handled = 1;
+        if (execute) return v55_wasm_package_app_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value());
+        return null_value();
+    }
+    return null_value();
+}
+
+

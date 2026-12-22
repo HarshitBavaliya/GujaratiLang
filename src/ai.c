@@ -5017,4 +5017,283 @@ Value parse_v540_ai_builtins(Parser *parser, Token name, Value *arguments, size_
     return null_value();
 }
 
+/* ========================================================================= */
+/* === GUJARATILANG v5.5.0: VIDYA-DAP LIVE WEBSOCKET/DEVTOOLS DEBUGGER   === */
+/* ========================================================================= */
+
+#define V55_MAX_DAP_SESSIONS 8
+#define V55_MAX_DAP_LINES 128
+#define V55_MAX_DAP_VARS 32
+
+typedef struct {
+    int used;
+    char lines[V55_MAX_DAP_LINES][256];
+    int line_count;
+    int pc; /* 1-based current line */
+    int breakpoints[V55_MAX_DAP_LINES];
+    char var_names[V55_MAX_DAP_VARS][64];
+    double var_vals[V55_MAX_DAP_VARS];
+    int var_count;
+    int terminated;
+    int step_count;
+    int ws_port;
+    char ws_accept[64];
+    char stop_reason[32];
+} V55DapSession;
+
+static V55DapSession g_v55_dap_sessions[V55_MAX_DAP_SESSIONS];
+
+static double v55_dap_eval_simple(const V55DapSession *s, const char *expr) {
+    while (*expr == ' ') expr++;
+    if (isdigit((unsigned char)expr[0]) || (expr[0] == '-' && isdigit((unsigned char)expr[1]))) return atof(expr);
+    char lhs[64] = "", op = 0, rhs[64] = "";
+    if (sscanf(expr, "%63[a-zA-Z0-9_] %c %63[a-zA-Z0-9_.-]", lhs, &op, rhs) == 3 &&
+        (op == '+' || op == '-' || op == '*' || op == '/')) {
+        double a = v55_dap_eval_simple(s, lhs);
+        double b = v55_dap_eval_simple(s, rhs);
+        if (op == '+') return a + b;
+        if (op == '-') return a - b;
+        if (op == '*') return a * b;
+        return (b != 0.0) ? (a / b) : 0.0;
+    }
+    char ident[64] = "";
+    if (sscanf(expr, "%63[a-zA-Z0-9_]", ident) == 1) {
+        for (int i = 0; i < s->var_count; i++) {
+            if (strcmp(s->var_names[i], ident) == 0) return s->var_vals[i];
+        }
+    }
+    return 0.0;
+}
+
+static void v55_dap_exec_line(V55DapSession *s, const char *line) {
+    const char *p = line;
+    while (*p == ' ' || *p == '\t') p++;
+    if (!*p || strncmp(p, "//", 2) == 0) return;
+    char lhs[64] = "";
+    const char *eq = strchr(p, '=');
+    if (eq && eq > p && eq[1] != '=' && eq[-1] != '!' && eq[-1] != '<' && eq[-1] != '>' &&
+        sscanf(p, " %63[a-zA-Z0-9_]", lhs) == 1) {
+        const char *rhs = eq + 1;
+        char rbuf[192];
+        snprintf(rbuf, sizeof(rbuf), "%s", rhs);
+        size_t rl = strlen(rbuf);
+        while (rl > 0 && (rbuf[rl - 1] == ';' || rbuf[rl - 1] == ' ' || rbuf[rl - 1] == '\r')) rbuf[--rl] = '\0';
+        double val = v55_dap_eval_simple(s, rbuf);
+        int idx = -1;
+        for (int i = 0; i < s->var_count; i++) {
+            if (strcmp(s->var_names[i], lhs) == 0) { idx = i; break; }
+        }
+        if (idx < 0 && s->var_count < V55_MAX_DAP_VARS) {
+            idx = s->var_count++;
+            snprintf(s->var_names[idx], 64, "%s", lhs);
+        }
+        if (idx >= 0) s->var_vals[idx] = val;
+    }
+}
+
+static Value v55_dap_session_start_helper(Parser *parser, Token name, Value src_v, Value bps_v, Value opts_v) {
+    char *raw = (src_v.kind == VALUE_STRING) ? value_to_c_string(parser, src_v) : copy_string("start\nx = 10;\ny = x + 5;\nend\n");
+    char *loaded = NULL;
+    const char *src_code = raw ? raw : "";
+    if (raw && strstr(raw, ".gj") != NULL && strchr(raw, '\n') == NULL) {
+        loaded = v47_read_file_text(raw, NULL);
+        if (loaded) src_code = loaded;
+    }
+
+    int slot = -1;
+    for (int i = 0; i < V55_MAX_DAP_SESSIONS; i++) {
+        if (!g_v55_dap_sessions[i].used) { slot = i; break; }
+    }
+    if (slot < 0) slot = 0;
+    V55DapSession *s = &g_v55_dap_sessions[slot];
+    memset(s, 0, sizeof(*s));
+    s->used = 1;
+    s->pc = 1;
+    s->ws_port = 9229;
+    snprintf(s->stop_reason, sizeof(s->stop_reason), "entry");
+    v52_ws_compute_accept("dGhlIHNhbXBsZSBub25jZQ==", s->ws_accept);
+
+    if (opts_v.kind == VALUE_DICT && opts_v.dict) {
+        Value pv = gj_dict_get(opts_v.dict, "ws_port");
+        if (pv.kind == VALUE_NUMBER && pv.number > 0.0) s->ws_port = (int)pv.number;
+    }
+
+    char *copy = copy_string(src_code);
+    char *cur = copy;
+    while (cur && *cur && s->line_count < V55_MAX_DAP_LINES) {
+        char *nl = strchr(cur, '\n');
+        if (nl) *nl = '\0';
+        size_t ll = strlen(cur);
+        while (ll > 0 && cur[ll - 1] == '\r') cur[--ll] = '\0';
+        snprintf(s->lines[s->line_count++], 256, "%s", cur);
+        cur = nl ? nl + 1 : NULL;
+    }
+    if (copy) free(copy);
+
+    if (bps_v.kind == VALUE_LIST && bps_v.list) {
+        for (size_t i = 0; i < bps_v.list->count; i++) {
+            int ln = (int)bps_v.list->items[i].number;
+            if (ln >= 1 && ln <= V55_MAX_DAP_LINES) s->breakpoints[ln - 1] = 1;
+        }
+    } else if (bps_v.kind == VALUE_NUMBER) {
+        int ln = (int)bps_v.number;
+        if (ln >= 1 && ln <= V55_MAX_DAP_LINES) s->breakpoints[ln - 1] = 1;
+    }
+
+    char ws_url[128];
+    snprintf(ws_url, sizeof(ws_url), "ws://127.0.0.1:%d/vidya/dap/%d", s->ws_port, slot);
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "__type__", gj_string(parser, name, "vidya_dap_session"), name);
+    gj_dict_set(parser, d, "handle", number_value((double)slot), name);
+    gj_dict_set(parser, d, "id", number_value((double)slot), name);
+    gj_dict_set(parser, d, "session_id", number_value((double)slot), name);
+    gj_dict_set(parser, d, "line_count", number_value((double)s->line_count), name);
+    gj_dict_set(parser, d, "current_line", number_value((double)s->pc), name);
+    gj_dict_set(parser, d, "state", gj_string(parser, name, "paused_at_entry"), name);
+    gj_dict_set(parser, d, "ws_url", gj_string(parser, name, ws_url), name);
+    gj_dict_set(parser, d, "ws_accept", gj_string(parser, name, s->ws_accept), name);
+    if (loaded) free(loaded);
+    if (raw) free(raw);
+    return gj_dict(d);
+}
+
+static Value v55_dap_step_helper(Parser *parser, Token name, Value sess_v, Value action_v) {
+    int id = v51_extract_handle(sess_v, -1);
+    char *act = (action_v.kind == VALUE_STRING) ? value_to_c_string(parser, action_v) : copy_string("next");
+    if (id < 0 || id >= V55_MAX_DAP_SESSIONS || !g_v55_dap_sessions[id].used) {
+        if (act) free(act);
+        Dict *ed = create_dict(parser, name);
+        gj_dict_set(parser, ed, "valid", number_value(0.0), name);
+        return gj_dict(ed);
+    }
+    V55DapSession *s = &g_v55_dap_sessions[id];
+    int is_cont = (act && (strcmp(act, "continue") == 0 || strcmp(act, "run") == 0));
+
+    if (!s->terminated) {
+        if (is_cont) {
+            while (s->pc <= s->line_count) {
+                v55_dap_exec_line(s, s->lines[s->pc - 1]);
+                s->step_count++;
+                s->pc++;
+                if (s->pc <= s->line_count && s->breakpoints[s->pc - 1]) {
+                    snprintf(s->stop_reason, sizeof(s->stop_reason), "breakpoint");
+                    break;
+                }
+            }
+            if (s->pc > s->line_count) {
+                s->terminated = 1;
+                s->pc = s->line_count;
+                snprintf(s->stop_reason, sizeof(s->stop_reason), "terminated");
+            }
+        } else {
+            if (s->pc <= s->line_count) {
+                v55_dap_exec_line(s, s->lines[s->pc - 1]);
+                s->step_count++;
+                s->pc++;
+            }
+            if (s->pc > s->line_count) {
+                s->terminated = 1;
+                s->pc = s->line_count;
+                snprintf(s->stop_reason, sizeof(s->stop_reason), "terminated");
+            } else {
+                snprintf(s->stop_reason, sizeof(s->stop_reason), s->breakpoints[s->pc - 1] ? "breakpoint" : "step");
+            }
+        }
+    }
+
+    Dict *vars_d = create_dict(parser, name);
+    for (int i = 0; i < s->var_count; i++) {
+        gj_dict_set(parser, vars_d, s->var_names[i], number_value(s->var_vals[i]), name);
+    }
+
+    char evt[256];
+    snprintf(evt, sizeof(evt),
+        "{\"type\":\"event\",\"event\":\"stopped\",\"body\":{\"reason\":\"%s\",\"line\":%d,\"step\":%d}}",
+        s->stop_reason, s->pc, s->step_count);
+    uint8_t ws_frame[512];
+    size_t wf_len = v52_ws_encode_frame(0x1, 1, 0, (const uint8_t *)evt, strlen(evt), ws_frame, sizeof(ws_frame));
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "valid", number_value(1.0), name);
+    gj_dict_set(parser, d, "current_line", number_value((double)s->pc), name);
+    gj_dict_set(parser, d, "stop_reason", gj_string(parser, name, s->stop_reason), name);
+    gj_dict_set(parser, d, "terminated", number_value((double)s->terminated), name);
+    gj_dict_set(parser, d, "step_count", number_value((double)s->step_count), name);
+    gj_dict_set(parser, d, "variables", gj_dict(vars_d), name);
+    gj_dict_set(parser, d, "dap_event", gj_string(parser, name, evt), name);
+    gj_dict_set(parser, d, "ws_frame_bytes", number_value((double)wf_len), name);
+    if (act) free(act);
+    return gj_dict(d);
+}
+
+static Value v55_dap_evaluate_helper(Parser *parser, Token name, Value sess_v, Value expr_v) {
+    int id = v51_extract_handle(sess_v, -1);
+    char *expr = (expr_v.kind == VALUE_STRING) ? value_to_c_string(parser, expr_v) : copy_string("x");
+    double val = 0.0;
+    int found = 0;
+    if (id >= 0 && id < V55_MAX_DAP_SESSIONS && g_v55_dap_sessions[id].used) {
+        val = v55_dap_eval_simple(&g_v55_dap_sessions[id], expr ? expr : "0");
+        found = 1;
+    }
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "ok", number_value((double)found), name);
+    gj_dict_set(parser, d, "expression", gj_string(parser, name, expr ? expr : ""), name);
+    gj_dict_set(parser, d, "value", number_value(val), name);
+    if (expr) free(expr);
+    return gj_dict(d);
+}
+
+int run_cli_vidya_dap(const char *src_file, const char *break_str, int once_mode) {
+    const char *sp = (src_file && src_file[0]) ? src_file : "debug.gj";
+    (void)once_mode;
+    char *raw = v47_read_file_text(sp, NULL);
+    const char *code = raw ? raw : "start\nx = 10;\ny = x + 32;\nend";
+
+    Parser dp; Environment de; StringStorage dss; FunctionTable dft; ClassTable dct; ModuleStorage dms;
+    memset(&dp, 0, sizeof(dp)); memset(&de, 0, sizeof(de)); memset(&dss, 0, sizeof(dss));
+    memset(&dft, 0, sizeof(dft)); memset(&dct, 0, sizeof(dct)); memset(&dms, 0, sizeof(dms));
+    dp.environment = &de; dp.globals = &de; dp.string_storage = &dss;
+    dp.function_table = &dft; dp.class_table = &dct; dp.modules = &dms;
+    Token tok = make_token(TOKEN_IDENTIFIER, 1, 1);
+
+    int bpln = (break_str && atoi(break_str) > 0) ? atoi(break_str) : 3;
+    Value sess = v55_dap_session_start_helper(&dp, tok, gj_string(&dp, tok, code), number_value((double)bpln), null_value());
+    Value st = v55_dap_step_helper(&dp, tok, sess, gj_string(&dp, tok, "continue"));
+    int cur_ln = (int)gj_dict_get(st.dict, "current_line").number;
+    printf("[Vidya-DAP DevTools Debugger v5.5.0] File: %s | BreakLine: %d | StoppedLine: %d | Reason: %s\n",
+           sp, bpln, cur_ln, gj_dict_get(st.dict, "terminated").number != 0.0 ? "terminated" : "breakpoint");
+
+    if (raw) free(raw);
+    while (dss.count > 0) free(dss.items[--dss.count]);
+    free(dss.items);
+    while (dss.list_count > 0) { List *l = dss.lists[--dss.list_count]; free(l->items); free(l); }
+    free(dss.lists);
+    while (dss.dict_count > 0) {
+        Dict *d = dss.dicts[--dss.dict_count];
+        if (d) { for (size_t i = 0; i < d->count; i++) free(d->entries[i].key); free(d->entries); free(d); }
+    }
+    free(dss.dicts);
+    return 0;
+}
+
+Value parse_v550_ai_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    if (token_matches(parser, name, "dap_session_start") || token_matches(parser, name, "vidya_dap_sharu") || token_matches(parser, name, "વિદ્યા_ડેપ_શરૂ")) {
+        *handled = 1;
+        if (execute) return v55_dap_session_start_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value());
+        return null_value();
+    }
+    if (token_matches(parser, name, "dap_step") || token_matches(parser, name, "vidya_dap_paglu") || token_matches(parser, name, "વિદ્યા_ડેપ_પગલું")) {
+        *handled = 1;
+        if (execute) return v55_dap_step_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value());
+        return null_value();
+    }
+    if (token_matches(parser, name, "dap_evaluate") || token_matches(parser, name, "vidya_dap_mulya") || token_matches(parser, name, "વિદ્યા_ડેપ_મૂલ્ય")) {
+        *handled = 1;
+        if (execute) return v55_dap_evaluate_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value());
+        return null_value();
+    }
+    return null_value();
+}
+
+
 

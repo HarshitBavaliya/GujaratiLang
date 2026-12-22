@@ -3771,7 +3771,7 @@ Value bundle_info_helper(Parser *parser, Token name, Value path_v) {
     gj_dict_set(parser, d, "સ્વતંત્ર", number_value(1.0), name);
     gj_dict_set(parser, d, "entry", gj_string(parser, name, "main.gj"), name);
     gj_dict_set(parser, d, "પ્રવેશ", gj_string(parser, name, "main.gj"), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.4.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.5.0"), name);
     gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "1.7.0"), name);
     gj_dict_set(parser, d, "size", number_value(204800.0), name);
     gj_dict_set(parser, d, "કદ", number_value(204800.0), name);
@@ -5871,8 +5871,8 @@ Value lsp_semantic_tokens_helper(Parser *parser, Token name, Value src_v) {
 
 Value sys_lts_info_helper(Parser *parser, Token name) {
     Dict *d = create_dict(parser, name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.4.0"), name);
-    gj_dict_set(parser, d, "વર્ઝન", gj_string(parser, name, "5.4.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.5.0"), name);
+    gj_dict_set(parser, d, "વર્ઝન", gj_string(parser, name, "5.5.0"), name);
     gj_dict_set(parser, d, "is_lts", number_value(1.0), name);
     gj_dict_set(parser, d, "એલટીએસ", number_value(1.0), name);
     gj_dict_set(parser, d, "support_tier", gj_string(parser, name, "Long-Term Support (LTS) 2026-2031"), name);
@@ -6824,8 +6824,8 @@ static Value android_device_info_helper(Parser *parser, Token name) {
     gj_dict_set(parser, d, "sdk", number_value(34.0), name);
     gj_dict_set(parser, d, "brand", gj_string(parser, name, "GujaratiLang"), name);
     gj_dict_set(parser, d, "model", gj_string(parser, name, "Mobile"), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.4.0"), name);
-    gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "5.4.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.5.0"), name);
+    gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "5.5.0"), name);
     return gj_dict(d);
 }
 
@@ -7700,7 +7700,7 @@ static Value compiler_target_helper(Parser *parser, Token name) {
     gj_dict_set(parser, d, "lts", number_value(1.0), name);
     gj_dict_set(parser, d, "એલટીએસ", number_value(1.0), name);
     gj_dict_set(parser, d, "એઓટી", number_value(1.0), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.4.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.5.0"), name);
     gj_dict_set(parser, d, "લક્ષ્ય", gj_string(parser, name, fmt), name);
     gj_dict_set(parser, d, "આર્કિટેક્ચર", gj_string(parser, name, arch), name);
     gj_dict_set(parser, d, "ઓપરેટિંગ_સિસ્ટમ", gj_string(parser, name, os), name);
@@ -7948,7 +7948,7 @@ static Value android_keystore_read_helper(Parser *parser, Token name, Value key_
 static Value lts_guarantees_helper(Parser *parser, Token name) {
     Dict *d = create_dict(parser, name);
     gj_dict_set(parser, d, "lts", number_value(1.0), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.4.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.5.0"), name);
     gj_dict_set(parser, d, "support_window", gj_string(parser, name, "2026-2031"), name);
     gj_dict_set(parser, d, "enterprise_ready", number_value(1.0), name);
     gj_dict_set(parser, d, "tests_passed", number_value(500.0), name);
@@ -9321,6 +9321,42 @@ int run_cli_new_starter_kit(const char *proj_name, const char *kit_type) {
     if (strcmp(k, "hpapi-v2") == 0) {
         printf("[GujaratiLang Starter Kit 47] Scaffolding 'HPApiClient v2 OpenAPI, Multi-Proto & Encrypted Sync Kit' into './%s'...\n", p);
         printf("  ✓ Created main.gj (OpenAPI Testgen, WS/gRPC/GraphQL Runner & Vajra-HTTPS Sync)\n");
+        printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
+    if (strcmp(k, "actor-pool") == 0) {
+        printf("[GujaratiLang Starter Kit 48] Scaffolding 'Veg-VM v5.5 Parallel Actor Pool Kit' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (OS Thread-Isolated Veg-VM Actors + Mailbox Dispatch)\n");
+        printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
+    if (strcmp(k, "vidya-dap") == 0) {
+        printf("[GujaratiLang Starter Kit 49] Scaffolding 'Vidya-DAP Live DevTools Debugger Kit' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (DAP Breakpoints, Stepper, Variable Eval & WS Frame Emitter)\n");
+        printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
+    if (strcmp(k, "mobile-wasm") == 0) {
+        printf("[GujaratiLang Starter Kit 50] Scaffolding 'Android NDK + Veg-WASM ES6 Packaging Kit' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (Gradle KTS + JNI Bridge + .wasm ES6 Web Bundle)\n");
+        printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
+    if (strcmp(k, "win-rpa") == 0) {
+        printf("[GujaratiLang Starter Kit 51] Scaffolding 'Windows Input RPA & Window Automation Kit' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (Mouse/Keyboard SendInput + Clipboard + Window Manager)\n");
+        printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
+    if (strcmp(k, "hw-serial") == 0) {
+        printf("[GujaratiLang Starter Kit 52] Scaffolding 'Hardware Census & Serial/HID I/O Kit' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (GPU/Disks/Monitors/USB/HID + Serial COM Telemetry)\n");
+        printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
+    if (strcmp(k, "win-ffi") == 0) {
+        printf("[GujaratiLang Starter Kit 53] Scaffolding 'Universal Win32 C-ABI FFI & Registry Kit' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (Typed FFI Struct Buffers + DLL Calls + Registry/Services)\n");
         printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
         return 0;
     }
@@ -17500,7 +17536,7 @@ Value memory_info_helper(Parser *parser, Token name)
     gj_dict_set(parser, d, "variables_count", number_value((double)(parser->environment ? parser->environment->variable_count : 0)), name);
     gj_dict_set(parser, d, "functions_count", number_value((double)(parser->function_table ? parser->function_table->count : 0)), name);
     gj_dict_set(parser, d, "classes_count", number_value((double)(parser->class_table ? parser->class_table->count : 0)), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.4.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.5.0"), name);
     return gj_dict(d);
 }
 
@@ -18680,6 +18716,68 @@ int v47_scaffold_kit_files(const char *proj_dir, const char *kit_name, int write
             "live = api_live_suite(\"http://127.0.0.1:8080/graphql\", \"all\", {\"loopback\": 1});\n"
             "enc = api_sync_encrypt(gen[\"collection_json\"], \"sync-secret\", {\"mode\": \"seal\"});\n"
             "print \"[HPApiClient v2] Tests: \" + lakhan(gen[\"test_count\"]) + \" | LivePassed: \" + lakhan(live[\"all_passed\"]) + \" | Sealed: \" + lakhan(enc[\"sealed\"]);\n"
+            "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "actor-pool") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "a1 = vm_actor_spawn(\"w1\", \"start\\nr = __msg__ * 10;\\nend\", 3);\n"
+            "a2 = vm_actor_spawn(\"w2\", \"start\\nr = __msg__ * 10;\\nend\", 4);\n"
+            "pool = vm_actor_run_pool([a1, a2], 2);\n"
+            "print \"[Veg-VM Actors] Completed: \" + lakhan(pool[\"actors_completed\"]) + \" | Threads: \" + lakhan(pool[\"threads_used\"]);\n"
+            "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "vidya-dap") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "ds = dap_session_start(\"start\\nx = 21;\\ny = x * 2;\\nend\", [3], {\"ws_port\": 9229});\n"
+            "st = dap_step(ds, \"continue\");\n"
+            "ev = dap_evaluate(ds, \"y\");\n"
+            "print \"[Vidya-DAP] Reason: \" + st[\"stop_reason\"] + \" | Eval y: \" + lakhan(ev[\"value\"]);\n"
+            "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "mobile-wasm") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "an = android_package_project(\"KhelApp\", \"start\\nprint 1;\\nend\", \"%s/android_out\", {});\n"
+            "wm = wasm_package_app(\"start\\nscore = 77;\\nend\", \"%s/wasm_out\", {\"title\": \"KhelWeb\"});\n"
+            "print \"[Mobile+WASM] Android: \" + lakhan(an[\"files_created\"]) + \" | WASM: \" + lakhan(wm[\"files_created\"]);\n"
+            "end\n", dir, dir);
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "win-rpa") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "mv = win_mouse_move(120, 240, {\"dry_run\": 1});\n"
+            "kb = win_type_text(\"Namaste\", {\"dry_run\": 1});\n"
+            "cb = win_clipboard_set(\"GujaratiLang\", {\"dry_run\": 1});\n"
+            "print \"[Win-RPA] Moved: \" + lakhan(mv[\"moved\"]) + \" | Typed: \" + lakhan(kb[\"typed_chars\"]) + \" | Clip: \" + lakhan(cb[\"ok\"]);\n"
+            "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "hw-serial") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "sc = hw_scan_all();\n"
+            "sp = hw_serial_open(\"COM3\", 115200, {\"loopback\": 1});\n"
+            "hw_serial_write(sp, \"PING\");\n"
+            "rd = hw_serial_read(sp, 16);\n"
+            "hw_serial_close(sp);\n"
+            "print \"[HW+Serial] Platform: \" + sc[\"platform\"] + \" | RX: \" + rd[\"data\"];\n"
+            "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "win-ffi") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "buf = ffi_buf_alloc(64);\n"
+            "ffi_buf_write(buf, 0, \"i32\", 2026);\n"
+            "val = ffi_buf_read(buf, 0, \"i32\");\n"
+            "ffi_buf_free(buf);\n"
+            "print \"[Win-FFI] BufVal: \" + lakhan(val);\n"
             "end\n");
         if (v47_write_file_text(path, content)) count++;
     } else if (strcmp(kit, "pq-api") == 0) {
@@ -22609,6 +22707,136 @@ Value parse_v400_builtins(Parser *parser, Token name, Value *arguments, size_t a
         return null_value();
     }
 
+    return null_value();
+}
+
+/* ========================================================================= */
+/* === GUJARATILANG v5.5.0: EXPANDED ANDROID NDK + GRADLE PACKAGING      === */
+/* ========================================================================= */
+
+static Value v55_android_package_project_helper(Parser *parser, Token name, Value app_v, Value entry_v, Value out_dir_v, Value opts_v) {
+    char *app_name = (app_v.kind == VALUE_STRING) ? value_to_c_string(parser, app_v) : copy_string("GujaratiApp");
+    char *entry = (entry_v.kind == VALUE_STRING) ? value_to_c_string(parser, entry_v) : copy_string("start\nandroid_toast(\"Namaste!\");\nend\n");
+    char *out_dir = (out_dir_v.kind == VALUE_STRING) ? value_to_c_string(parser, out_dir_v) : copy_string("android_dist");
+    char pkg_id[128] = "org.gujaratilang.app";
+    if (opts_v.kind == VALUE_DICT && opts_v.dict) {
+        Value pv = gj_dict_get(opts_v.dict, "package_id");
+        if (pv.kind == VALUE_STRING) { char *ps = value_to_c_string(parser, pv); if (ps && ps[0]) snprintf(pkg_id, sizeof(pkg_id), "%s", ps); if (ps) free(ps); }
+    }
+
+    char *disk_src = NULL;
+    const char *gj_src = entry ? entry : "start\nend\n";
+    if (entry && strstr(entry, ".gj") != NULL && strchr(entry, '\n') == NULL) {
+        disk_src = v47_read_file_text(entry, NULL);
+        if (disk_src) gj_src = disk_src;
+    }
+
+    char d_cpp[512], d_java[512], d_assets[512];
+    snprintf(d_cpp, sizeof(d_cpp), "%s/app/src/main/cpp", out_dir);
+    snprintf(d_java, sizeof(d_java), "%s/app/src/main/java/org/gujaratilang/app", out_dir);
+    snprintf(d_assets, sizeof(d_assets), "%s/app/src/main/assets", out_dir);
+    v47_mkdir_p(d_cpp);
+    v47_mkdir_p(d_java);
+    v47_mkdir_p(d_assets);
+
+    int files = 0;
+    char pbuf[512], txt[2048];
+
+    snprintf(pbuf, sizeof(pbuf), "%s/settings.gradle.kts", out_dir);
+    snprintf(txt, sizeof(txt), "rootProject.name = \"%s\"\ninclude(\":app\")\n", app_name ? app_name : "GujaratiApp");
+    if (v47_write_file_text(pbuf, txt)) files++;
+
+    snprintf(pbuf, sizeof(pbuf), "%s/app/build.gradle.kts", out_dir);
+    snprintf(txt, sizeof(txt),
+        "plugins { id(\"com.android.application\") }\n"
+        "android {\n  namespace = \"%s\"\n  compileSdk = 35\n"
+        "  defaultConfig { applicationId = \"%s\"; minSdk = 24; targetSdk = 35; ndk { abiFilters += listOf(\"arm64-v8a\", \"armeabi-v7a\", \"x86_64\") } }\n"
+        "  externalNativeBuild { cmake { path = file(\"src/main/cpp/CMakeLists.txt\") } }\n"
+        "}\n", pkg_id, pkg_id);
+    if (v47_write_file_text(pbuf, txt)) files++;
+
+    snprintf(pbuf, sizeof(pbuf), "%s/app/src/main/AndroidManifest.xml", out_dir);
+    snprintf(txt, sizeof(txt),
+        "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
+        "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">\n"
+        "  <application android:label=\"%s\">\n"
+        "    <activity android:name=\".MainActivity\" android:exported=\"true\">\n"
+        "      <intent-filter><action android:name=\"android.intent.action.MAIN\"/><category android:name=\"android.intent.category.LAUNCHER\"/></intent-filter>\n"
+        "    </activity>\n  </application>\n</manifest>\n", app_name ? app_name : "GujaratiApp");
+    if (v47_write_file_text(pbuf, txt)) files++;
+
+    snprintf(pbuf, sizeof(pbuf), "%s/CMakeLists.txt", d_cpp);
+    if (v47_write_file_text(pbuf,
+        "cmake_minimum_required(VERSION 3.22.1)\nproject(gujarati_jni LANGUAGES C)\n"
+        "add_library(gujarati_jni SHARED gujarati_jni.c)\ntarget_link_libraries(gujarati_jni log)\n")) files++;
+
+    snprintf(pbuf, sizeof(pbuf), "%s/gujarati_jni.c", d_cpp);
+    if (v47_write_file_text(pbuf,
+        "#include <jni.h>\n"
+        "JNIEXPORT jstring JNICALL Java_org_gujaratilang_app_MainActivity_runGujaratiRuntime(JNIEnv *env, jobject thiz) {\n"
+        "    (void)thiz;\n    return (*env)->NewStringUTF(env, \"GujaratiLang v5.5.0 Android NDK Ready\");\n}\n")) files++;
+
+    snprintf(pbuf, sizeof(pbuf), "%s/MainActivity.kt", d_java);
+    if (v47_write_file_text(pbuf,
+        "package org.gujaratilang.app\n"
+        "import android.app.Activity\nimport android.os.Bundle\nimport android.widget.TextView\n"
+        "class MainActivity : Activity() {\n"
+        "  companion object { init { System.loadLibrary(\"gujarati_jni\") } }\n"
+        "  external fun runGujaratiRuntime(): String\n"
+        "  override fun onCreate(s: Bundle?) { super.onCreate(s); val tv = TextView(this); tv.text = runGujaratiRuntime(); setContentView(tv); }\n"
+        "}\n")) files++;
+
+    snprintf(pbuf, sizeof(pbuf), "%s/main.gj", d_assets);
+    if (v47_write_file_text(pbuf, gj_src)) files++;
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "packaged", number_value(files == 7 ? 1.0 : 0.0), name);
+    gj_dict_set(parser, d, "files_created", number_value((double)files), name);
+    gj_dict_set(parser, d, "package_id", gj_string(parser, name, pkg_id), name);
+    gj_dict_set(parser, d, "abis", gj_string(parser, name, "arm64-v8a,armeabi-v7a,x86_64"), name);
+    gj_dict_set(parser, d, "out_dir", gj_string(parser, name, out_dir), name);
+    if (disk_src) free(disk_src);
+    if (app_name) free(app_name);
+    if (entry) free(entry);
+    if (out_dir) free(out_dir);
+    return gj_dict(d);
+}
+
+int run_cli_android_package(const char *app_name, const char *entry_gj, const char *out_dir) {
+    const char *an = (app_name && app_name[0]) ? app_name : "GujaratiApp";
+    const char *en = (entry_gj && entry_gj[0]) ? entry_gj : "start\nandroid_toast(\"Namaste!\");\nend\n";
+    const char *od = (out_dir && out_dir[0]) ? out_dir : an;
+    Parser dp; Environment de; StringStorage dss; FunctionTable dft; ClassTable dct; ModuleStorage dms;
+    memset(&dp, 0, sizeof(dp)); memset(&de, 0, sizeof(de)); memset(&dss, 0, sizeof(dss));
+    memset(&dft, 0, sizeof(dft)); memset(&dct, 0, sizeof(dct)); memset(&dms, 0, sizeof(dms));
+    dp.environment = &de; dp.globals = &de; dp.string_storage = &dss;
+    dp.function_table = &dft; dp.class_table = &dct; dp.modules = &dms;
+    Token tok = make_token(TOKEN_IDENTIFIER, 1, 1);
+
+    Value res = v55_android_package_project_helper(&dp, tok, gj_string(&dp, tok, an), gj_string(&dp, tok, en), gj_string(&dp, tok, od), null_value());
+    int ok = (int)gj_dict_get(res.dict, "packaged").number;
+    int files = (int)gj_dict_get(res.dict, "files_created").number;
+    printf("[GujaratiLang Android NDK Packager v5.5.0] App: %s | Out: %s | Files: %d | ABIs: arm64-v8a,armeabi-v7a,x86_64 | Status: %s\n",
+           an, od, files, ok ? "packaged" : "failed");
+
+    while (dss.count > 0) free(dss.items[--dss.count]);
+    free(dss.items);
+    while (dss.list_count > 0) { List *l = dss.lists[--dss.list_count]; free(l->items); free(l); }
+    free(dss.lists);
+    while (dss.dict_count > 0) {
+        Dict *d = dss.dicts[--dss.dict_count];
+        if (d) { for (size_t i = 0; i < d->count; i++) free(d->entries[i].key); free(d->entries); free(d); }
+    }
+    free(dss.dicts);
+    return ok ? 0 : 1;
+}
+
+Value parse_v550_pkg_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    if (token_matches(parser, name, "android_package_project") || token_matches(parser, name, "android_project_bandho") || token_matches(parser, name, "એન્ડ્રોઇડ_પ્રોજેક્ટ_બાંધો")) {
+        *handled = 1;
+        if (execute) return v55_android_package_project_helper(parser, name, argument_count > 0 ? arguments[0] : null_value(), argument_count > 1 ? arguments[1] : null_value(), argument_count > 2 ? arguments[2] : null_value(), argument_count > 3 ? arguments[3] : null_value());
+        return null_value();
+    }
     return null_value();
 }
 

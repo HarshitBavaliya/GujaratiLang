@@ -1294,4 +1294,16 @@ int run_cli_sarthi_agent(const char *goal_str, int dry_run, const char *out_bmp)
 int run_cli_api_test(const char *target, const char *proto);
 int run_cli_api_sync(const char *col_path, const char *secret, const char *endpoint);
 
+/* === GujaratiLang v5.5.0 Shared Prototypes (Veg-VM Actor Pool, Vidya-DAP, Packaging & Win32 Hardware/API) === */
+Value parse_v550_vm_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+Value parse_v550_ai_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+Value parse_v550_pkg_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+Value parse_v550_hw_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+int run_cli_vm_actors(const char *src_file, const char *workers_str);
+int run_cli_vidya_dap(const char *src_file, const char *break_str, int once_mode);
+int run_cli_android_package(const char *app_name, const char *entry_gj, const char *out_dir);
+int run_cli_wasm_package(const char *entry_gj, const char *out_dir);
+int run_cli_hw_scan(void);
+int run_cli_win_rpa(const char *action, const char *arg1, const char *arg2, int dry_run);
+
 #endif /* GJ_INTERNAL_H */

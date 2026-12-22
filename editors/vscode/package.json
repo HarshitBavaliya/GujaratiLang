@@ -1,8 +1,8 @@
 {
   "name": "gujarati",
   "displayName": "GujaratiLang",
-  "description": "Syntax highlighting, autocomplete, signature help, go-to-definition, and real-time diagnostics for GujaratiLang (v5.4.0 Satya-GGUF v4, S.A.R.T.H.I. v2 & HPApiClient v2).",
-  "version": "5.4.0",
+  "description": "Syntax highlighting, autocomplete, signature help, go-to-definition, and real-time diagnostics for GujaratiLang (v5.5.0 Veg-VM Actor Pool, Vidya-DAP, Android/WASM Packaging & Full Windows Hardware/OS Automation).",
+  "version": "5.5.0",
   "main": "./extension.js",
   "activationEvents": [
     "onLanguage:gujarati"

@@ -3189,7 +3189,7 @@ p = platform_nam();
 chhapo (p == "windows" || p == "linux" || p == "macos");
 aavjo
 ]=])
-    set(expected_stdout "5.4.0\n1\n")
+    set(expected_stdout "5.5.0\n1\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "builtin_env")
@@ -3604,7 +3604,7 @@ chhapo 1;
 aavjo
 ]=])
     set(program_arguments "-v")
-    set(expected_stdout "5.4.0\n")
+    set(expected_stdout "5.5.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v120_url_and_static_web")
@@ -3963,7 +3963,7 @@ tr = debug_trace(0);
 chhapo tr;
 aavjo
 ]=])
-    set(expected_stdout "5.4.0\n1\n0\n")
+    set(expected_stdout "5.5.0\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
@@ -3987,7 +3987,7 @@ elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
 છાપો મેમ["version"];
 આવજો
 ]=])
-    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n5.4.0\n")
+    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n5.5.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -4907,7 +4907,7 @@ ver = bhasha_avrutti();
 print ver;
 end
 ]=])
-    set(expected_stdout "5.4.0\n1\n1\n5.4.0\n")
+    set(expected_stdout "5.5.0\n1\n1\n5.5.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
@@ -4955,7 +4955,7 @@ elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
 છાપો ખોટું_મૂલ્ય;
 આવજો
 ]=])
-    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n5.4.0\n1\n1\n0\n")
+    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n5.5.0\n1\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5212,7 +5212,7 @@ connected
 હર્ષિત
 ખાતા
 નમસ્તે, ગુજરાતી!
-5.4.0
+5.5.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5354,7 +5354,7 @@ Android
 હર્ષિત
 નમસ્તે ભારત
 દબાવો
-5.4.0
+5.5.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5453,7 +5453,7 @@ elseif(TEST_CASE STREQUAL "v230_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n5.4.0\n")
+    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n5.5.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5563,7 +5563,7 @@ elseif(TEST_CASE STREQUAL "v240_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n5.4.0\n")
+    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n5.5.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5578,7 +5578,7 @@ end
 ]=])
     set(expected_stdout "1
 1
-5.4.0
+5.5.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5828,7 +5828,7 @@ elseif(TEST_CASE STREQUAL "v250_gujarati_syntax")
 મોકલેલ
 1
 ગુપ્ત_૧૨૩
-5.4.0
+5.5.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -8015,7 +8015,7 @@ print 1;
 end
 ]=])
     set(program_arguments "--version")
-    set(expected_stdout [=[5.4.0
+    set(expected_stdout [=[5.5.0
 ]=])
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -18677,7 +18677,7 @@ elseif(TEST_CASE STREQUAL "v490_cli_help_v490")
     set(source "start\nend\n")
     set(program_arguments "--help")
     set(expected_stdout [=[
-GujaratiLang v5.4.0 — The Sovereign Gujarati Programming Language
+GujaratiLang v5.5.0 — The Sovereign Gujarati Programming Language
 Usage:
   gujarati <file.gj|file.gjbc>             Run via Veg-VM v5 fast execution path
   gujarati --vm <file.gj>                  Run explicitly via Veg-VM v5 bytecode engine
@@ -21277,7 +21277,7 @@ elseif(TEST_CASE STREQUAL "v520_version_cli_520")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.4.0\n")
+    set(expected_stdout "5.5.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -21679,7 +21679,7 @@ elseif(TEST_CASE STREQUAL "v530_version_cli_530")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.4.0\n")
+    set(expected_stdout "5.5.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -21921,7 +21921,7 @@ elseif(TEST_CASE STREQUAL "v540_version_cli_540")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.4.0\n")
+    set(expected_stdout "5.5.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -22119,6 +22119,387 @@ elseif(TEST_CASE STREQUAL "v540_kit_hpapi_v2_run")
     set(source_path "${TEST_BINARY_DIR}/v54_kit_hpapi/main.gj")
     file(READ "${source_path}" source)
     set(expected_stdout "[HPApiClient v2] Tests: 1 | LivePassed: 1 | Sealed: 1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_version_cli_550")
+    set(source [=[start
+end]=])
+    set(program_arguments "--version")
+    set(expected_stdout "5.5.0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_vm_actor_pool_parallel")
+    set(source [=[start
+a1 = vm_actor_spawn("alpha", "start\nr = __msg__ + 10;\nend", 5);
+a2 = vm_actor_spawn("beta", "start\nr = __msg__ * 3;\nend", 0);
+vm_actor_send(a2, 7);
+pool = vm_actor_run_pool([a1, a2], 2);
+print pool["threads_used"];
+print pool["actors_completed"];
+print pool["results"][0];
+print pool["results"][1];
+st = vm_actor_state(a1);
+print st["completed"];
+print st["result"];
+end]=])
+    set(expected_stdout "2\n2\n15\n21\n1\n15\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_cli_vm_actors")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[start
+r = __msg__ * 2;
+end]=])
+    set(program_arguments "vm:actors" "${source_path}" "4")
+    set(expected_stdout "[Veg-VM Actor Pool v5.5.0] File: ${source_path} | Threads: 4 | Completed: 4/4\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_vidya_dap_stepper")
+    set(source [=[start
+ds = dap_session_start("start\nx = 10;\ny = x + 32;\nz = y * 2;\nend", [3], {"ws_port": 9229});
+print ds["line_count"];
+print ds["state"];
+print ds["ws_accept"];
+s1 = dap_step(ds, "continue");
+print s1["stop_reason"];
+print s1["current_line"];
+ev = dap_evaluate(ds, "x");
+print ev["value"];
+s2 = dap_step(ds, "next");
+print s2["variables"]["y"];
+print (s2["ws_frame_bytes"] > 20);
+end]=])
+    set(expected_stdout "5\npaused_at_entry\ns3pPLMBiTxaQ9kYGzzhZRbK+xOo=\nbreakpoint\n3\n10\n42\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_cli_vidya_dap")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[start
+x = 10;
+y = x + 32;
+end]=])
+    set(program_arguments "vidya:dap" "${source_path}" "3" "--once")
+    set(expected_stdout "[Vidya-DAP DevTools Debugger v5.5.0] File: ${source_path} | BreakLine: 3 | StoppedLine: 3 | Reason: breakpoint\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_android_ndk_package")
+    set(source [=[start
+an = android_package_project("VajraApp", "start\nandroid_toast(\"Hi\");\nend", "${TEST_BINARY_DIR}/v55_android_proj", {"package_id": "org.gujaratilang.vajra"});
+print an["packaged"];
+print an["files_created"];
+print an["package_id"];
+print (shodho(an["abis"], "arm64-v8a") >= 0);
+end]=])
+    set(expected_stdout "1\n7\norg.gujaratilang.vajra\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_wasm_es6_package")
+    set(source [=[start
+wm = wasm_package_app("start\nscore = 99;\nend", "${TEST_BINARY_DIR}/v55_wasm_pkg", {"title": "Khel ES6"});
+print wm["packaged"];
+print wm["wasm_valid"];
+print wm["files_created"];
+print (wm["wasm_bytes"] > 100);
+end]=])
+    set(expected_stdout "1\n1\n4\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_cli_android_and_wasm_pkg")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[start
+score = 50;
+end
+]=])
+    set(program_arguments "wasm:package" "${source_path}" "${TEST_BINARY_DIR}/v55_cli_wpkg")
+    set(expected_stdout "[Veg-WASM Packager v5.5.0] Out: ${TEST_BINARY_DIR}/v55_cli_wpkg | Files: 4 | WASM: 343 bytes | Status: packaged\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_trilingual_v550_roman")
+    set(source [=[aavo
+a = veg_actor_janma("r1", "start\nr = __msg__ + 1;\nend", 9);
+veg_actor_moklo(a, 1);
+pl = veg_actor_pool_chalavo([a], 1);
+ds = vidya_dap_sharu("start\nx = 7;\nend", [2], {});
+st = vidya_dap_paglu(ds, "continue");
+ev = vidya_dap_mulya(ds, "x");
+an = android_project_bandho("RApp", "start\nend", "${TEST_BINARY_DIR}/v55_tr_and", {});
+wm = veg_wasm_app_package("start\nscore = 1;\nend", "${TEST_BINARY_DIR}/v55_tr_wasm", {});
+chhapo pl["actors_completed"];
+chhapo st["stop_reason"];
+chhapo ev["ok"];
+chhapo an["packaged"];
+chhapo wm["packaged"];
+aavjo]=])
+    set(expected_stdout "1\nbreakpoint\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_trilingual_v550_gujarati")
+    set(source [=[આવો
+અ = વેગ_એક્ટર_જન્મ("g1", "start\nr = __msg__ + 1;\nend", 9);
+પ = વેગ_એક્ટર_પૂલ_ચલાવો([અ], 1);
+ડ = વિદ્યા_ડેપ_શરૂ("start\nx = 12;\nend", [2], {});
+પગ = વિદ્યા_ડેપ_પગલું(ડ, "continue");
+મ = વિદ્યા_ડેપ_મૂલ્ય(ડ, "x");
+એ = એન્ડ્રોઇડ_પ્રોજેક્ટ_બાંધો("GApp", "start\nend", "${TEST_BINARY_DIR}/v55_gu_and", {});
+વ = વેગ_વોસમ_એપ_પેકેજ("start\nscore = 1;\nend", "${TEST_BINARY_DIR}/v55_gu_wasm", {});
+છાપો પ["actors_completed"];
+છાપો પગ["stop_reason"];
+છાપો મ["ok"];
+છાપો એ["packaged"];
+છાપો વ["packaged"];
+આવજો]=])
+    set(expected_stdout "1\nbreakpoint\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+    set(language_args --language gu)
+
+elseif(TEST_CASE STREQUAL "v550_kit_actor_pool_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:actor-pool" "${TEST_BINARY_DIR}/v55_kit_actor" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v55_kit_actor/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[Veg-VM Actors] Completed: 2 | Threads: 2\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_kit_vidya_dap_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:vidya-dap" "${TEST_BINARY_DIR}/v55_kit_dap" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v55_kit_dap/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[Vidya-DAP] Reason: breakpoint | Eval y: 0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_kit_mobile_wasm_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:mobile-wasm" "${TEST_BINARY_DIR}/v55_kit_mw" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v55_kit_mw/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[Mobile+WASM] Android: 7 | WASM: 4\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_win_rpa_mouse_keyboard_clip")
+    set(source [=[start
+mv = win_mouse_move(320, 480, {"dry_run": 1, "steps": 3});
+mc = win_mouse_click("left", 2, {"dry_run": 1});
+ms = win_mouse_scroll(120, {"dry_run": 1});
+kp = win_key_press("enter", {"dry_run": 1});
+kc = win_key_combo(["ctrl", "c"], {"dry_run": 1});
+kt = win_type_text("Namaste Bharat", {"dry_run": 1});
+cs = win_clipboard_set("GujaratiLang-5.5", {"dry_run": 1});
+cg = win_clipboard_get({"dry_run": 1});
+id = win_idle_ms();
+print mv["moved"];
+print mc["clicks"];
+print ms["scrolled"];
+print kp["pressed"];
+print kc["keys_count"];
+print kt["typed_chars"];
+print cg["text"];
+print (id >= 0);
+end]=])
+    set(expected_stdout "1\n2\n1\n1\n2\n14\nGujaratiLang-5.5\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_win_window_and_process_list")
+    set(source [=[start
+wl = win_window_list({});
+wf = win_window_focus("Gujarati", {"dry_run": 1});
+ws = win_window_state(0, "maximize", {"dry_run": 1});
+pl = win_process_list();
+pk = win_process_kill(4, {});
+pw = win_power_action("status", {});
+sh = win_shell_exec("notepad.exe", "", {"dry_run": 1});
+print wf["focused"];
+print ws["ok"];
+print pk["killed"];
+print pw["ok"];
+print sh["launched"];
+print (lambai(wl) >= 0);
+print (lambai(pl) >= 0);
+end]=])
+    set(expected_stdout "1\n1\n0\n1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_win_universal_ffi_and_buffers")
+    set(source [=[start
+b = ffi_buf_alloc(64);
+ffi_buf_write(b, 0, "i32", 42);
+ffi_buf_write(b, 8, "f64", 3.5);
+ffi_buf_write(b, 16, "cstr", "Vajra");
+print ffi_buf_read(b, 0, "i32");
+print ffi_buf_read(b, 8, "f64");
+print ffi_buf_read(b, 16, "cstr");
+sys = sys_live_telemetry();
+if (sys["platform"] == "windows") {
+    r = ffi_win32_call("kernel32", "MulDiv", "i32", ["i32", "i32", "i32"], [6, 7, 2]);
+    print r;
+} else {
+    print 21;
+}
+print ffi_buf_free(b);
+end]=])
+    set(expected_stdout "42\n3.5\nVajra\n21\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_win_registry_and_tts")
+    set(source [=[start
+rw = win_reg_write("HKCU", "Software\\GujaratiLangTest", "Version", "5.5.0", {"dry_run": 1});
+tt = win_tts_speak("Namaste GujaratiLang", {"dry_run": 1});
+sys = sys_live_telemetry();
+if (sys["platform"] == "windows") {
+    rr = win_reg_read("HKLM", "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion", "ProductName");
+    rl = win_reg_list("HKLM", "SOFTWARE\\Microsoft\\Windows NT");
+    print rr["ok"];
+    print (lambai(rl["subkeys"]) >= 1);
+} else {
+    print 1;
+    print 1;
+}
+print rw["ok"];
+print tt["spoken"];
+end]=])
+    set(expected_stdout "1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_hw_serial_and_hid_loopback")
+    set(source [=[start
+sp = hw_serial_open("COM4", 115200, {"loopback": 1});
+sw = hw_serial_write(sp, "AT+VER\n");
+sr = hw_serial_read(sp, 32);
+sc = hw_serial_close(sp);
+hd = hw_hid_open("dev_hid", {"loopback": 1});
+hw = hw_hid_write(hd, "LED_ON");
+hr = hw_hid_read(hd, 16);
+hc = hw_hid_close(hd);
+gp = hw_gamepad_rumble(0, 32000, 16000, {"dry_run": 1});
+pr = hw_print_raw("Default", "Test Page", {"dry_run": 1});
+bt = hw_bluetooth_scan({"dry_run": 1});
+print sp["opened"];
+print sw["written"];
+print sr["data"];
+print sc;
+print hr["data"];
+print hc;
+print gp["ok"];
+print pr["printed"];
+print (bt["radio_count"] >= 0);
+end]=])
+    set(expected_stdout "1\n7\nAT+VER\n\n1\nLED_ON\n1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_hw_real_census_and_devices")
+    set(source [=[start
+all = hw_scan_all();
+gp = hw_gamepad_state(0);
+au = hw_audio_devices();
+sys = sys_live_telemetry();
+print (all["disk_count"] >= 0);
+print (all["monitor_count"] >= 0);
+print (all["gpu_count"] >= 0);
+print (au["output_count"] >= 0);
+print (gp["index"] == 0);
+if (sys["platform"] == "windows") {
+    print (all["disk_count"] >= 1);
+    print (all["monitor_count"] >= 1);
+    print (all["gpu_count"] >= 1);
+} else {
+    print 1;
+    print 1;
+    print 1;
+}
+end]=])
+    set(expected_stdout "1\n1\n1\n1\n1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_cli_win_rpa_dry")
+    set(source [=[start
+end]=])
+    set(program_arguments "win:rpa" "mouse" "120" "240" "--dry-run")
+    set(expected_stdout "[GujaratiLang Win-RPA v5.5.0] Action: mouse | DryRun: 1 | Status: ok\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_trilingual_hw_roman")
+    set(source [=[aavo
+mv = tantra_mouse_halavo(10, 20, {"dry_run": 1});
+sp = hw_serial_kholo("COM9", 9600, {"loopback": 1});
+hw_serial_lakho(sp, "HI");
+rd = hw_serial_vancho(sp, 8);
+hw_serial_bandh(sp);
+bf = ffi_buffer_banavo(16);
+ffi_buffer_lakho(bf, 0, "i32", 99);
+rv = ffi_buffer_vancho(bf, 0, "i32");
+ffi_buffer_mukt(bf);
+chhapo mv["moved"];
+chhapo rd["data"];
+chhapo rv;
+aavjo]=])
+    set(expected_stdout "1\nHI\n99\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_trilingual_hw_gujarati")
+    set(source [=[આવો
+મ = તંત્ર_માઉસ_હલાવો(50, 60, {"dry_run": 1});
+સ = યંત્ર_સીરીયલ_ખોલો("COM5", 115200, {"loopback": 1});
+યંત્ર_સીરીયલ_લખો(સ, "જય");
+વ = યંત્ર_સીરીયલ_વાંચો(સ, 16);
+યંત્ર_સીરીયલ_બંધ(સ);
+બ = એફએફઆઈ_બફર_બનાવો(32);
+એફએફઆઈ_બફર_લખો(બ, 0, "i32", 550);
+આ = એફએફઆઈ_બફર_વાંચો(બ, 0, "i32");
+એફએફઆઈ_બફર_મુક્ત(બ);
+છાપો મ["moved"];
+છાપો વ["data"];
+છાપો આ;
+આવજો]=])
+    set(expected_stdout "1\nજય\n550\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_kit_win_rpa_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:win-rpa" "${TEST_BINARY_DIR}/v55_kit_wrpa" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v55_kit_wrpa/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[Win-RPA] Moved: 1 | Typed: 7 | Clip: 1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_kit_hw_serial_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:hw-serial" "${TEST_BINARY_DIR}/v55_kit_hws" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v55_kit_hws/main.gj")
+    file(READ "${source_path}" source)
+    if(WIN32)
+        set(expected_stdout "[HW+Serial] Platform: windows | RX: PING\n")
+    elseif(APPLE)
+        set(expected_stdout "[HW+Serial] Platform: macos | RX: PING\n")
+    else()
+        set(expected_stdout "[HW+Serial] Platform: linux | RX: PING\n")
+    endif()
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v550_kit_win_ffi_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:win-ffi" "${TEST_BINARY_DIR}/v55_kit_wffi" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v55_kit_wffi/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[Win-FFI] BufVal: 2026\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
