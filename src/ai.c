@@ -5382,7 +5382,7 @@ static void v56_dap_dispatch_json(Parser *parser, Token name, Value sess_v, cons
         if (sid >= 0 && sid < V55_MAX_DAP_SESSIONS && g_v55_dap_sessions[sid].used) {
             V55DapSession *s = &g_v55_dap_sessions[sid];
             for (int i = 0; i < s->var_count; i++) {
-                char item[128];
+                char item[192];
                 snprintf(item, sizeof(item), "%s{\"name\":\"%s\",\"value\":\"%.15g\",\"variablesReference\":0}",
                          (i > 0) ? "," : "", s->var_names[i], s->var_vals[i]);
                 if (strlen(vbuf) + strlen(item) + 4 < sizeof(vbuf)) strcat(vbuf, item);

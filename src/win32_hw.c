@@ -911,22 +911,6 @@ static Value v55hw_reg_read(Parser *parser, Token name, Value root_v, Value sub_
             pClose(hk);
         }
     }
-#else
-    DIR *dir = opendir("/dev");
-    if (dir) {
-        struct dirent *de;
-        while ((de = readdir(dir)) != NULL) {
-            if (strncmp(de->d_name, "ttyUSB", 6) == 0 || strncmp(de->d_name, "ttyACM", 6) == 0 || strncmp(de->d_name, "cu.usb", 6) == 0) {
-                char full[280];
-                snprintf(full, sizeof(full), "/dev/%s", de->d_name);
-                Dict *sd = create_dict(parser, name);
-                gj_dict_set(parser, sd, "device", gj_string(parser, name, de->d_name), name);
-                gj_dict_set(parser, sd, "port", gj_string(parser, name, full), name);
-                append_list_item(parser, lst, gj_dict(sd), name);
-            }
-        }
-        closedir(dir);
-    }
 #endif
 
     Dict *d = create_dict(parser, name);
@@ -1016,22 +1000,6 @@ static Value v55hw_reg_list(Parser *parser, Token name, Value root_v, Value sub_
             }
             pClose(hk);
         }
-    }
-#else
-    DIR *dir = opendir("/dev");
-    if (dir) {
-        struct dirent *de;
-        while ((de = readdir(dir)) != NULL) {
-            if (strncmp(de->d_name, "ttyUSB", 6) == 0 || strncmp(de->d_name, "ttyACM", 6) == 0 || strncmp(de->d_name, "cu.usb", 6) == 0) {
-                char full[280];
-                snprintf(full, sizeof(full), "/dev/%s", de->d_name);
-                Dict *sd = create_dict(parser, name);
-                gj_dict_set(parser, sd, "device", gj_string(parser, name, de->d_name), name);
-                gj_dict_set(parser, sd, "port", gj_string(parser, name, full), name);
-                append_list_item(parser, lst, gj_dict(sd), name);
-            }
-        }
-        closedir(dir);
     }
 #endif
     Dict *d = create_dict(parser, name);
