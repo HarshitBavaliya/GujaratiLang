@@ -1,3 +1,24 @@
+# GujaratiLang v5.9.0: Raft State Replication, Live Vulkan Caps & Reductions, Wayland/Camera Probes & Method Inline Cache (રાફ્ટ ક્લસ્ટર, વલ્કન ક્ષમતા, વેલેન્ડ અને મેથડ કેશ)
+
+GujaratiLang **v5.9.0** is officially released! Reaching **1,587 Automated Tests (100% Pass Rate)** across **11 modular ANSI C99 compilation units** with zero external dependencies:
+
+### 1. Raft Cluster Leader Election & State Replication (`src/vm.c`)
+- Added `vm_cluster_elect`, `vm_cluster_replicate`, and `vm_cluster_log_state` supporting majority-quorum voting across live nodes and committed KV log entries.
+
+### 2. Live Vulkan Compute Caps, GELU & Reductions (`src/gpu.c`)
+- Added `gpu_vulkan_caps` dynamic Vulkan ICD symbol inspection (`vkCreateShaderModule`, `vkCreateComputePipelines`, `vkQueueSubmit`, `vkEnumeratePhysicalDevices`), `gpu_reduce_sum`, `gpu_dot`, and `gelu`/`dot` SPIR-V shader kernels.
+
+### 3. Wayland/AT-SPI, Quartz & Camera Driver Probe (`src/win32_hw.c`)
+- Added `win_wayland_caps` (`libwayland-client.so.0`, `libatspi.so.0`, Quartz scroll/key, Win32 UIA) and `hw_camera_probe` (Media Foundation / `/dev/video0` V4L2 / AVFoundation).
+
+### 4. `Veg-VM` Method-Dispatch Inline Cache & Conditional DAP Breakpoints (`src/vm.c`, `src/ai.c`)
+- Added an 8-slot `VEG_OP_METHOD_CALL` inline cache (`method_ic_hits` in `vm_profile_report`) plus breakpoint `condition` & `hitCount` tracking in `v56_dap_dispatch_json`.
+
+### 5. Starter Kits 63–65, VS Code `5.9.0` & Tests
+- Added Starter Kits 63–65 (`--kit=raft-cluster`, `--kit=vulkan-live`, `--kit=wayland-rpa`), packaged VS Code `5.9.0` `.vsix`, and added **10 new `v590_*` CTest suites** (**1,587 / 1,587 passing**).
+
+---
+
 # GujaratiLang v5.8.0: Sovereign Hybrid RAG, Tool Agents, GPU Attention & Native HPixel Fullstack Runtime (એઆઈ એજન્ટ, હાઇબ્રિડ રેગ અને એચપિક્સેલ સર્વર)
 
 GujaratiLang **v5.8.0** is officially released! Reaching **1,577 Automated Tests (100% Pass Rate)** across **11 modular ANSI C99 compilation units** with zero external dependencies:

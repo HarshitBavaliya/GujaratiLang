@@ -1,6 +1,6 @@
 # GujaratiLang
 
-**GujaratiLang (`v5.8.0`)** is a trilingual, zero-dependency programming language runtime implemented in modular pure ANSI C99 (**11 source units**), featuring an AST interpreter, **Hybrid BM25+Vector RAG, Structured JSON & Multi-Turn Tool Agents**, live **`/v1/chat/completions` SSE Server**, **GPU AI Attention/Softmax/LayerNorm**, **Native HPixel Fullstack Server (`hpixel_serve`, `hpixel_parse_meta`, `hpixel_emit_rpc_client`)**, the **Veg-VM v5.7** distributed actor cluster & profiler, live **Vidya-DAP** debugger, **Vulkan SPIR-V GPU Compute Shaders**, **Cross-OS Win32/X11/Quartz RPA**, and an **`--aot` C99 native stdlib compiler**.
+**GujaratiLang (`v5.9.0`)** is a trilingual, zero-dependency programming language runtime implemented in modular pure ANSI C99 (**11 source units**), featuring **Raft Cluster Replication**, **Live Vulkan Compute Caps & GELU/Reductions**, **Wayland/AT-SPI/Quartz RPA & Camera Bus Probes**, **`Veg-VM` Property/Method Inline Caches & Conditional DAP Breakpoints**, plus **Hybrid BM25+Vector RAG, Tool-Calling AI Agents, GPU Attention, Live `/v1/chat/completions` SSE Server**, and **Native HPixel Fullstack Runtime**.
 
 New to GujaratiLang? Visit the official website and try the interactive playground at [gujaratilang.hp-square.com](https://gujaratilang.hp-square.com/), or start with the [beginner tutorial](docs/tutorial.md). If
 you use Visual Studio Code, install the
@@ -11,13 +11,23 @@ you use Visual Studio Code, install the
 Whether you are writing applications in GujaratiLang or contributing to the C99 engine itself, explore our comprehensive developer guides:
 
 - 🎮 **[Game Development Guide](docs/GAME_DEV.md)**: Build 2D/3D games with Khel-Window, Khel-2D, Gati v2 physics, Niyantran v2 ECS, Dhwani-SFX, Khel-Web HTML5 bundling, Khel-3D & Underbash-Setu.
-- 🚀 **[Getting Started Guide](docs/GETTING_STARTED.md)**: Quick installation, writing programs across all 3 language styles, REPL usage, and scaffolding projects with the 62 pre-coded starter kits.
+- 🚀 **[Getting Started Guide](docs/GETTING_STARTED.md)**: Quick installation, writing programs across all 3 language styles, REPL usage, and scaffolding projects with the 65 pre-coded starter kits.
 - 🛠️ **[Core Engine Developer Guide](docs/DEVELOPER_GUIDE.md)**: Definitive guide for contributing to the C99 interpreter, compiler, build workflows (MSVC / GCC / Clang), and a step-by-step tutorial on adding new built-in functions.
 - 🏛️ **[Runtime Architecture](docs/ARCHITECTURE.md)**: Deep dive into lexical analysis, recursive descent AST parsing, the tagged union `Value` system, environment scoping, and zero-dependency subsystems.
 - 📖 **[Complete Language Reference](docs/LANGUAGE_REFERENCE.md)**: Exhaustive catalog of trilingual keywords, operators, control flow, object-oriented classes, and standard library built-ins.
 - 🤝 **[Contributing Guidelines](CONTRIBUTING.md)**: Code of conduct, pull request checklist, and quality assurance rules (C99 purity, trilingual parity, 100% test pass rate).
 
 ## Current features
+
+### What's New in v5.9.0: Raft Quorum Replication, Live Vulkan Caps & Reductions, Wayland/Camera Probes & Method Inline Cache (1,587 Automated Tests Milestone)
+
+GujaratiLang **v5.9.0** completes the planned systems & GPU execution milestone alongside `v5.8.0`'s AI and HPixel release, reaching **1,587 Automated Tests (100% Pass Rate)** across **11 modular C99 files** with zero external dependencies:
+
+- **Raft Cluster Leader Election & Log Replication (`vm_cluster_elect`, `vm_cluster_replicate`, `vm_cluster_log_state`)**: Majority-quorum Raft elections across live actor cluster nodes with committed log indexing and key-value state recovery.
+- **Live Vulkan Compute Symbols, GELU & Reductions (`gpu_vulkan_caps`, `gpu_reduce_sum`, `gpu_dot`, `gelu` SPIR-V kernel)**: Dynamic Vulkan ICD entry-point resolution (`vkCreateInstance`, `vkCreateShaderModule`, `vkCreateComputePipelines`, `vkQueueSubmit`, `vkEnumeratePhysicalDevices`) and GPU dot/sum/GELU kernels.
+- **Wayland/AT-SPI/Quartz RPA & Camera Driver Probe (`win_wayland_caps`, `hw_camera_probe`)**: Runtime probing for Wayland (`libwayland-client.so.0`), AT-SPI (`libatspi.so.0`), macOS Quartz events, Win32 UIA, and Windows Media Foundation / Linux V4L2 / macOS AVFoundation camera drivers.
+- **`Veg-VM` Method-Dispatch Inline Cache & Conditional DAP Breakpoints (`method_ic_hits`, `hitCount`)**: 8-slot `VEG_OP_METHOD_CALL` inline cache inside `Veg-VM` plus `condition` and `hitCount` support in `Vidya-DAP`.
+- **Starter Kits 63–65 & Test Suite**: `--kit=raft-cluster`, `--kit=vulkan-live`, and `--kit=wayland-rpa`, plus **10 new `v590_*` CTest suites** (**1,587 total**).
 
 ### What's New in v5.8.0: Sovereign Hybrid RAG, Tool-Calling AI Agents, GPU Attention & Native HPixel Fullstack Runtime (1,577 Automated Tests Milestone)
 

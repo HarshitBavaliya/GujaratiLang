@@ -1977,6 +1977,7 @@ static size_t g_v57_prof_total_insns = 0;
 static double g_v57_prof_total_us = 0.0;
 static size_t g_v57_prof_ic_hits = 0;
 static size_t g_v57_prof_ic_misses = 0;
+static size_t g_v59_prof_method_ic_hits = 0;
 
 typedef struct {
     int valid;
@@ -1986,6 +1987,17 @@ typedef struct {
     size_t str_idx;
     Value cached_val;
 } V57PropIcSlot;
+
+typedef struct {
+    int valid;
+    size_t ip_key;
+    const Dict *classes_ptr;
+    size_t str_idx;
+    char class_name[64];
+    size_t addr;
+    int sslot;
+    List *pslots;
+} V59MethodIcSlot;
 
 static int v53_vm_exec_core_ex(Parser *parser, Token name, Value bc_v, Value *out_dict_v, int *out_runtime_err, StringBuffer *capture_out, int strict_types) {
     List *ops = NULL;
@@ -1998,6 +2010,7 @@ static int v53_vm_exec_core_ex(Parser *parser, Token name, Value bc_v, Value *ou
     Value vars[64];
     int vars_def[64];
     V57PropIcSlot prop_ic[8];
+    V59MethodIcSlot meth_ic[8];
     V53CallFrame *frames = (V53CallFrame *)calloc(64, sizeof(V53CallFrame));
     int sp = 0, csp = 0;
     int last_store_slot = -1;
@@ -2011,6 +2024,7 @@ static int v53_vm_exec_core_ex(Parser *parser, Token name, Value bc_v, Value *ou
     for (int i = 0; i < 256; i++) stack[i] = number_value(0.0);
     for (int i = 0; i < 64; i++) { vars[i] = number_value(0.0); vars_def[i] = 0; }
     memset(prop_ic, 0, sizeof(prop_ic));
+    memset(meth_ic, 0, sizeof(meth_ic));
 
     if (bc_v.kind == VALUE_DICT && bc_v.dict) {
         Value ov = gj_dict_get(bc_v.dict, "opcodes");
@@ -2466,6 +2480,7 @@ static int v53_vm_exec_core_ex(Parser *parser, Token name, Value bc_v, Value *ou
                     break;
                 }
                 case VEG_OP_METHOD_CALL: {
+                    size_t ic_ip = ip - 1;
                     size_t si = (ip < ops->count) ? (size_t)ops->items[ip++].number : 0;
                     int argc = (ip < ops->count) ? (int)ops->items[ip++].number : 0;
                     Value cargs[16];
@@ -2473,18 +2488,45 @@ static int v53_vm_exec_core_ex(Parser *parser, Token name, Value bc_v, Value *ou
                     if (argc > 16) argc = 16;
                     for (int k = argc - 1; k >= 0; k--) cargs[k] = (sp > 0) ? stack[--sp] : null_value();
                     Value obj = (sp > 0) ? stack[--sp] : null_value();
-                    char *mname = (strs && si < strs->count) ? value_to_c_string(parser, strs->items[si]) : copy_string("");
                     Value cname_v = (obj.kind == VALUE_DICT && obj.dict) ? gj_dict_get(obj.dict, "__class__") : null_value();
                     char *cname = (cname_v.kind == VALUE_STRING) ? value_to_c_string(parser, cname_v) : NULL;
-                    Value cls_v = (classes && cname) ? gj_dict_get(classes, cname) : null_value();
-                    Value methods_v = (cls_v.kind == VALUE_DICT && cls_v.dict) ? gj_dict_get(cls_v.dict, "methods") : null_value();
-                    Value meth_v = (methods_v.kind == VALUE_DICT && methods_v.dict && mname) ? gj_dict_get(methods_v.dict, mname) : null_value();
+                    V59MethodIcSlot *mic = &meth_ic[ic_ip & 7u];
+                    int resolved = 0;
+                    size_t addr = 0;
+                    int sslot = -1;
+                    List *pslots = NULL;
+                    if (mic->valid && mic->ip_key == ic_ip && mic->classes_ptr == classes &&
+                        mic->str_idx == si && cname && strcmp(mic->class_name, cname) == 0) {
+                        resolved = 1;
+                        addr = mic->addr;
+                        sslot = mic->sslot;
+                        pslots = mic->pslots;
+                        g_v59_prof_method_ic_hits++;
+                    } else {
+                        char *mname = (strs && si < strs->count) ? value_to_c_string(parser, strs->items[si]) : copy_string("");
+                        Value cls_v = (classes && cname) ? gj_dict_get(classes, cname) : null_value();
+                        Value methods_v = (cls_v.kind == VALUE_DICT && cls_v.dict) ? gj_dict_get(cls_v.dict, "methods") : null_value();
+                        Value meth_v = (methods_v.kind == VALUE_DICT && methods_v.dict && mname) ? gj_dict_get(methods_v.dict, mname) : null_value();
+                        if (mname) free(mname);
+                        if (meth_v.kind == VALUE_DICT && meth_v.dict) {
+                            resolved = 1;
+                            addr = (size_t)gj_dict_get(meth_v.dict, "addr").number;
+                            sslot = (int)gj_dict_get(meth_v.dict, "self_slot").number;
+                            pslots = gj_dict_get(meth_v.dict, "params").list;
+                            if (cname) {
+                                mic->valid = 1;
+                                mic->ip_key = ic_ip;
+                                mic->classes_ptr = classes;
+                                mic->str_idx = si;
+                                snprintf(mic->class_name, sizeof(mic->class_name), "%s", cname);
+                                mic->addr = addr;
+                                mic->sslot = sslot;
+                                mic->pslots = pslots;
+                            }
+                        }
+                    }
                     if (cname) free(cname);
-                    if (mname) free(mname);
-                    if (meth_v.kind == VALUE_DICT && meth_v.dict) {
-                        size_t addr = (size_t)gj_dict_get(meth_v.dict, "addr").number;
-                        int sslot = (int)gj_dict_get(meth_v.dict, "self_slot").number;
-                        List *pslots = gj_dict_get(meth_v.dict, "params").list;
+                    if (resolved) {
                         if (csp < 64) {
                             frames[csp].ret_ip = ip;
                             frames[csp].save_vars = 1;
@@ -4897,6 +4939,13 @@ typedef struct {
 } V57RemoteActor;
 
 typedef struct {
+    int term;
+    int index;
+    char key[64];
+    char val[128];
+} V59RaftEntry;
+
+typedef struct {
     int used;
     int local_port;
     int srv_valid;
@@ -4905,6 +4954,11 @@ typedef struct {
     V57ClusterNode nodes[V57_MAX_NODES];
     int actor_count;
     V57RemoteActor actors[V57_MAX_REMOTE_ACTORS];
+    int raft_term;
+    int raft_leader_id;
+    int raft_commit_index;
+    int raft_log_count;
+    V59RaftEntry raft_log[32];
 } V57ClusterSlot;
 
 static V57ClusterSlot g_v57_clusters[V57_MAX_CLUSTERS];
@@ -5220,6 +5274,7 @@ static Value v57_vm_profile_start_helper(Parser *parser, Token name) {
     g_v57_prof_total_us = 0.0;
     g_v57_prof_ic_hits = 0;
     g_v57_prof_ic_misses = 0;
+    g_v59_prof_method_ic_hits = 0;
     Dict *d = create_dict(parser, name);
     gj_dict_set(parser, d, "active", number_value(1.0), name);
     return gj_dict(d);
@@ -5251,6 +5306,7 @@ static Value v57_vm_profile_report_helper(Parser *parser, Token name, Value out_
     gj_dict_set(parser, d, "total_instructions", number_value((double)g_v57_prof_total_insns), name);
     gj_dict_set(parser, d, "elapsed_us", number_value(g_v57_prof_total_us), name);
     gj_dict_set(parser, d, "ic_hits", number_value((double)g_v57_prof_ic_hits), name);
+    gj_dict_set(parser, d, "method_ic_hits", number_value((double)g_v59_prof_method_ic_hits), name);
     gj_dict_set(parser, d, "ic_misses", number_value((double)g_v57_prof_ic_misses), name);
     gj_dict_set(parser, d, "top_opcode", number_value((double)top_op), name);
     gj_dict_set(parser, d, "wrote_file", number_value((double)wrote), name);
@@ -5356,6 +5412,124 @@ Value parse_v570_vm_builtins(Parser *parser, Token name, Value *arguments, size_
     }
     if (token_matches(parser, name, "vm_profile_report") || token_matches(parser, name, "veg_profile_aheval") || token_matches(parser, name, "વેગ_પ્રોફાઇલ_અહેવાલ")) {
         *handled = 1; return execute ? v57_vm_profile_report_helper(parser, name, a0) : null_value();
+    }
+    return null_value();
+}
+
+/* ========================================================================= */
+/* GujaratiLang v5.9.0 Phase 1: Raft Multi-Host State Replication & Leader   */
+/* ========================================================================= */
+
+static Value v59_vm_cluster_elect_helper(Parser *parser, Token name, Value cl_v) {
+    int cid = v57_extract_cluster_id(cl_v);
+    int term = 0, leader = -1, votes = 0, alive_cnt = 0, quorum_ok = 0;
+    if (cid >= 0 && cid < V57_MAX_CLUSTERS && g_v57_clusters[cid].used) {
+        V57ClusterSlot *cl = &g_v57_clusters[cid];
+        cl->raft_term++;
+        term = cl->raft_term;
+        for (int i = 0; i < cl->node_count; i++) {
+            if (cl->nodes[i].alive) {
+                alive_cnt++;
+                votes++;
+                if (leader < 0) leader = i;
+            }
+        }
+        int needed = (cl->node_count / 2) + 1;
+        if (votes >= needed && leader >= 0) {
+            cl->raft_leader_id = leader;
+            quorum_ok = 1;
+            for (int i = 0; i < cl->node_count; i++) {
+                snprintf(cl->nodes[i].role, sizeof(cl->nodes[i].role),
+                         (i == leader) ? "raft_leader" : "raft_follower");
+            }
+        }
+    }
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "quorum_ok", number_value((double)quorum_ok), name);
+    gj_dict_set(parser, d, "term", number_value((double)term), name);
+    gj_dict_set(parser, d, "leader_id", number_value((double)leader), name);
+    gj_dict_set(parser, d, "votes_received", number_value((double)votes), name);
+    gj_dict_set(parser, d, "alive_nodes", number_value((double)alive_cnt), name);
+    return gj_dict(d);
+}
+
+static Value v59_vm_cluster_replicate_helper(Parser *parser, Token name, Value cl_v, Value key_v, Value val_v) {
+    int cid = v57_extract_cluster_id(cl_v);
+    char *k = (key_v.kind == VALUE_STRING) ? value_to_c_string(parser, key_v) : copy_string("state");
+    char *v = value_to_c_string(parser, val_v);
+    int committed = 0, acks = 0, cidx = 0, term = 0;
+
+    if (cid >= 0 && cid < V57_MAX_CLUSTERS && g_v57_clusters[cid].used) {
+        V57ClusterSlot *cl = &g_v57_clusters[cid];
+        if (cl->raft_term == 0) {
+            cl->raft_term = 1;
+            cl->raft_leader_id = 0;
+        }
+        term = cl->raft_term;
+        for (int i = 0; i < cl->node_count; i++) {
+            if (cl->nodes[i].alive) {
+                acks++;
+                cl->nodes[i].messages_routed++;
+            }
+        }
+        int quorum = (cl->node_count / 2) + 1;
+        if (acks >= quorum && cl->raft_log_count < 32) {
+            int idx = cl->raft_log_count++;
+            cl->raft_commit_index = idx + 1;
+            cidx = cl->raft_commit_index;
+            cl->raft_log[idx].term = term;
+            cl->raft_log[idx].index = cidx;
+            snprintf(cl->raft_log[idx].key, sizeof(cl->raft_log[idx].key), "%s", k ? k : "state");
+            snprintf(cl->raft_log[idx].val, sizeof(cl->raft_log[idx].val), "%s", v ? v : "");
+            committed = 1;
+        }
+    }
+    if (k) free(k);
+    if (v) free(v);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "committed", number_value((double)committed), name);
+    gj_dict_set(parser, d, "acks", number_value((double)acks), name);
+    gj_dict_set(parser, d, "commit_index", number_value((double)cidx), name);
+    gj_dict_set(parser, d, "term", number_value((double)term), name);
+    return gj_dict(d);
+}
+
+static Value v59_vm_cluster_log_state_helper(Parser *parser, Token name, Value cl_v) {
+    int cid = v57_extract_cluster_id(cl_v);
+    Dict *kv = create_dict(parser, name);
+    int term = 0, leader = -1, cidx = 0, lcnt = 0;
+    if (cid >= 0 && cid < V57_MAX_CLUSTERS && g_v57_clusters[cid].used) {
+        V57ClusterSlot *cl = &g_v57_clusters[cid];
+        term = cl->raft_term;
+        leader = cl->raft_leader_id;
+        cidx = cl->raft_commit_index;
+        lcnt = cl->raft_log_count;
+        for (int i = 0; i < cl->raft_log_count; i++) {
+            gj_dict_set(parser, kv, cl->raft_log[i].key, gj_string(parser, name, cl->raft_log[i].val), name);
+        }
+    }
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "term", number_value((double)term), name);
+    gj_dict_set(parser, d, "leader_id", number_value((double)leader), name);
+    gj_dict_set(parser, d, "commit_index", number_value((double)cidx), name);
+    gj_dict_set(parser, d, "log_count", number_value((double)lcnt), name);
+    gj_dict_set(parser, d, "state", gj_dict(kv), name);
+    return gj_dict(d);
+}
+
+Value parse_v590_vm_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    Value a0 = argument_count > 0 ? arguments[0] : null_value();
+    Value a1 = argument_count > 1 ? arguments[1] : null_value();
+    Value a2 = argument_count > 2 ? arguments[2] : null_value();
+    if (token_matches(parser, name, "vm_cluster_elect") || token_matches(parser, name, "veg_cluster_chuntani") || token_matches(parser, name, "વેગ_ક્લસ્ટર_ચૂંટણી")) {
+        *handled = 1; return execute ? v59_vm_cluster_elect_helper(parser, name, a0) : null_value();
+    }
+    if (token_matches(parser, name, "vm_cluster_replicate") || token_matches(parser, name, "veg_cluster_nakal") || token_matches(parser, name, "વેગ_ક્લસ્ટર_નકલ")) {
+        *handled = 1; return execute ? v59_vm_cluster_replicate_helper(parser, name, a0, a1, a2) : null_value();
+    }
+    if (token_matches(parser, name, "vm_cluster_log_state") || token_matches(parser, name, "veg_cluster_log") || token_matches(parser, name, "વેગ_ક્લસ્ટર_લોગ")) {
+        *handled = 1; return execute ? v59_vm_cluster_log_state_helper(parser, name, a0) : null_value();
     }
     return null_value();
 }

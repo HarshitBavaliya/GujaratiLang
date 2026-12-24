@@ -364,7 +364,9 @@ typedef enum {
     V57_KERN_MUL = 2,
     V57_KERN_FMA = 3,
     V57_KERN_RELU = 4,
-    V57_KERN_SQUARE = 5
+    V57_KERN_SQUARE = 5,
+    V57_KERN_GELU = 6,
+    V57_KERN_DOT = 7
 } V57KernelKind;
 
 typedef struct {
@@ -421,6 +423,8 @@ static void v57_spv_emit4(V57SpirvShader *sh, uint16_t op, uint32_t a0, uint32_t
 
 static V57KernelKind v57_parse_kernel_expr(const char *src, const char **op_out) {
     if (!src) { *op_out = "add"; return V57_KERN_ADD; }
+    if (strstr(src, "gelu") != NULL) { *op_out = "gelu"; return V57_KERN_GELU; }
+    if (strstr(src, "dot") != NULL) { *op_out = "dot"; return V57_KERN_DOT; }
     if (strstr(src, "relu") != NULL) { *op_out = "relu"; return V57_KERN_RELU; }
     if (strstr(src, "square") != NULL || strstr(src, "^2") != NULL || strstr(src, "* a") != NULL) { *op_out = "square"; return V57_KERN_SQUARE; }
     if ((strstr(src, "*") != NULL && strstr(src, "+") != NULL) || strstr(src, "fma") != NULL) { *op_out = "fma"; return V57_KERN_FMA; }
@@ -637,6 +641,8 @@ static Value v57_gpu_dispatch_kernel_helper(Parser *parser, Token name, Value pi
                 else if (sh->kind == V57_KERN_FMA) y = a * b + c;
                 else if (sh->kind == V57_KERN_RELU) y = (a > 0.0) ? a : 0.0;
                 else if (sh->kind == V57_KERN_SQUARE) y = a * a;
+                else if (sh->kind == V57_KERN_GELU) y = 0.5 * a * (1.0 + tanh(0.7978845608 * (a + 0.044715 * a * a * a)));
+                else if (sh->kind == V57_KERN_DOT) y = a * b;
                 append_list_item(parser, res_list, number_value(y), name);
                 if (outb && i < outb->count) outb->data[i] = y;
             }
@@ -812,6 +818,98 @@ Value parse_v580_gpu_builtins(Parser *parser, Token name, Value *arguments, size
     }
     if (token_matches(parser, name, "ai_attention_step") || token_matches(parser, name, "ai_dhyan_paglu") || token_matches(parser, name, "એઆઈ_ધ્યાન_પગલું")) {
         *handled = 1; return execute ? v58_ai_attention_step_helper(parser, name, a0, a1, a2, a3) : null_value();
+    }
+    return null_value();
+}
+
+/* ========================================================================= */
+/* GujaratiLang v5.9.0 Phase 2: Live Vulkan Symbol Resolution & Reductions   */
+/* ========================================================================= */
+
+static Value v59_gpu_vulkan_caps_helper(Parser *parser, Token name) {
+    int has_inst = 0, has_mod = 0, has_pipe = 0, has_sub = 0, has_enum = 0;
+#ifdef _WIN32
+    HMODULE h = LoadLibraryA("vulkan-1.dll");
+    if (h) {
+        if (GetProcAddress(h, "vkCreateInstance")) has_inst = 1;
+        if (GetProcAddress(h, "vkCreateShaderModule")) has_mod = 1;
+        if (GetProcAddress(h, "vkCreateComputePipelines")) has_pipe = 1;
+        if (GetProcAddress(h, "vkQueueSubmit")) has_sub = 1;
+        if (GetProcAddress(h, "vkEnumeratePhysicalDevices")) has_enum = 1;
+        FreeLibrary(h);
+    }
+#elif defined(__APPLE__)
+    void *h = dlopen("libMoltenVK.dylib", RTLD_LAZY);
+    if (!h) h = dlopen("libvulkan.1.dylib", RTLD_LAZY);
+    if (h) {
+        if (dlsym(h, "vkCreateInstance")) has_inst = 1;
+        if (dlsym(h, "vkCreateShaderModule")) has_mod = 1;
+        if (dlsym(h, "vkCreateComputePipelines")) has_pipe = 1;
+        if (dlsym(h, "vkQueueSubmit")) has_sub = 1;
+        if (dlsym(h, "vkEnumeratePhysicalDevices")) has_enum = 1;
+        dlclose(h);
+    }
+#else
+    void *h = dlopen("libvulkan.so.1", RTLD_LAZY);
+    if (h) {
+        if (dlsym(h, "vkCreateInstance")) has_inst = 1;
+        if (dlsym(h, "vkCreateShaderModule")) has_mod = 1;
+        if (dlsym(h, "vkCreateComputePipelines")) has_pipe = 1;
+        if (dlsym(h, "vkQueueSubmit")) has_sub = 1;
+        if (dlsym(h, "vkEnumeratePhysicalDevices")) has_enum = 1;
+        dlclose(h);
+    }
+#endif
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "has_create_instance", number_value((double)has_inst), name);
+    gj_dict_set(parser, d, "has_create_shader_module", number_value((double)has_mod), name);
+    gj_dict_set(parser, d, "has_create_compute_pipelines", number_value((double)has_pipe), name);
+    gj_dict_set(parser, d, "has_queue_submit", number_value((double)has_sub), name);
+    gj_dict_set(parser, d, "has_enumerate_devices", number_value((double)has_enum), name);
+    gj_dict_set(parser, d, "live_pipeline_ready", number_value((has_inst && has_mod && has_pipe && has_sub) ? 1.0 : 0.0), name);
+    return gj_dict(d);
+}
+
+static Value v59_gpu_reduce_sum_helper(Parser *parser, Token name, Value buf_v) {
+    const double *pa = NULL;
+    double *ta = NULL;
+    size_t n = v56_resolve_f64_array(buf_v, &pa, &ta);
+    double sum = 0.0;
+    for (size_t i = 0; i < n; i++) sum += pa[i];
+    if (ta) free(ta);
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "sum", number_value(sum), name);
+    gj_dict_set(parser, d, "elements", number_value((double)n), name);
+    return gj_dict(d);
+}
+
+static Value v59_gpu_dot_helper(Parser *parser, Token name, Value a_v, Value b_v) {
+    const double *pa = NULL, *pb = NULL;
+    double *ta = NULL, *tb = NULL;
+    size_t na = v56_resolve_f64_array(a_v, &pa, &ta);
+    size_t nb = v56_resolve_f64_array(b_v, &pb, &tb);
+    size_t n = (na < nb) ? na : nb;
+    double dot = 0.0;
+    for (size_t i = 0; i < n; i++) dot += pa[i] * pb[i];
+    if (ta) free(ta);
+    if (tb) free(tb);
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "dot", number_value(dot), name);
+    gj_dict_set(parser, d, "elements", number_value((double)n), name);
+    return gj_dict(d);
+}
+
+Value parse_v590_gpu_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    Value a0 = argument_count > 0 ? arguments[0] : null_value();
+    Value a1 = argument_count > 1 ? arguments[1] : null_value();
+    if (token_matches(parser, name, "gpu_vulkan_caps") || token_matches(parser, name, "gpu_vulkan_kshamta") || token_matches(parser, name, "જીપીયુ_વલ્કન_ક્ષમતા")) {
+        *handled = 1; return execute ? v59_gpu_vulkan_caps_helper(parser, name) : null_value();
+    }
+    if (token_matches(parser, name, "gpu_reduce_sum") || token_matches(parser, name, "gpu_sarvalo") || token_matches(parser, name, "જીપીયુ_સરવાળો")) {
+        *handled = 1; return execute ? v59_gpu_reduce_sum_helper(parser, name, a0) : null_value();
+    }
+    if (token_matches(parser, name, "gpu_dot") || token_matches(parser, name, "gpu_bindu_gunakar") || token_matches(parser, name, "જીપીયુ_બિંદુ_ગુણાકાર")) {
+        *handled = 1; return execute ? v59_gpu_dot_helper(parser, name, a0, a1) : null_value();
     }
     return null_value();
 }

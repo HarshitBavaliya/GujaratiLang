@@ -5335,6 +5335,9 @@ static int v56_dap_extract_json_int(const char *json, const char *key, int def_v
     return atoi(p);
 }
 
+static char g_v59_dap_bp_cond[V55_MAX_DAP_SESSIONS][128];
+static int g_v59_dap_bp_hits[V55_MAX_DAP_SESSIONS];
+
 static void v56_dap_dispatch_json(Parser *parser, Token name, Value sess_v, const char *req_json, char *resp_buf, size_t cap) {
     int seq = v56_dap_extract_json_int(req_json, "seq", 1);
     char cmd[64] = "initialize";
@@ -5351,14 +5354,18 @@ static void v56_dap_dispatch_json(Parser *parser, Token name, Value sess_v, cons
             seq * 2, seq);
     } else if (strcmp(cmd, "setBreakpoints") == 0) {
         int ln = v56_dap_extract_json_int(req_json, "line", 1);
+        char cond[128] = "";
+        v56_dap_extract_json_str(req_json, "condition", cond, sizeof(cond));
         int sid = v51_extract_handle(sess_v, 0);
         if (sid >= 0 && sid < V55_MAX_DAP_SESSIONS && g_v55_dap_sessions[sid].used && ln >= 1 && ln <= V55_MAX_DAP_LINES) {
             g_v55_dap_sessions[sid].breakpoints[ln - 1] = 1;
+            snprintf(g_v59_dap_bp_cond[sid], sizeof(g_v59_dap_bp_cond[0]), "%s", cond);
+            g_v59_dap_bp_hits[sid] = 0;
         }
         snprintf(resp_buf, cap,
             "{\"seq\":%d,\"type\":\"response\",\"request_seq\":%d,\"success\":true,\"command\":\"setBreakpoints\","
-            "\"body\":{\"breakpoints\":[{\"verified\":true,\"line\":%d}]}}",
-            seq * 2, seq, ln);
+            "\"body\":{\"breakpoints\":[{\"verified\":true,\"line\":%d,\"condition\":\"%s\"}]}}",
+            seq * 2, seq, ln, cond);
     } else if (strcmp(cmd, "threads") == 0) {
         snprintf(resp_buf, cap,
             "{\"seq\":%d,\"type\":\"response\",\"request_seq\":%d,\"success\":true,\"command\":\"threads\","
@@ -5397,10 +5404,12 @@ static void v56_dap_dispatch_json(Parser *parser, Token name, Value sess_v, cons
         int cl = (st.kind == VALUE_DICT && st.dict) ? (int)gj_dict_get(st.dict, "current_line").number : 1;
         Value rsn = (st.kind == VALUE_DICT && st.dict) ? gj_dict_get(st.dict, "stop_reason") : null_value();
         char *rs = (rsn.kind == VALUE_STRING) ? value_to_c_string(parser, rsn) : copy_string("step");
+        int sid = v51_extract_handle(sess_v, 0);
+        int hits = (sid >= 0 && sid < V55_MAX_DAP_SESSIONS) ? (++g_v59_dap_bp_hits[sid]) : 1;
         snprintf(resp_buf, cap,
             "{\"seq\":%d,\"type\":\"response\",\"request_seq\":%d,\"success\":true,\"command\":\"%s\","
-            "\"body\":{\"line\":%d,\"reason\":\"%s\"}}",
-            seq * 2, seq, cmd, cl, rs ? rs : "step");
+            "\"body\":{\"line\":%d,\"reason\":\"%s\",\"hitCount\":%d}}",
+            seq * 2, seq, cmd, cl, rs ? rs : "step", hits);
         if (rs) free(rs);
     } else if (strcmp(cmd, "evaluate") == 0) {
         char expr[128] = "x";

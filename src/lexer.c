@@ -3427,6 +3427,20 @@ static int is_builtin_v58(Parser *parser, Token name)
     return 0;
 }
 
+/* === GujaratiLang v5.9.0: Raft Clustering, Vulkan Caps/Reductions & Wayland/Camera === */
+static int is_builtin_v59(Parser *parser, Token name)
+{
+    if (token_matches(parser, name, "vm_cluster_elect") || token_matches(parser, name, "veg_cluster_chuntani") || token_matches(parser, name, "વેગ_ક્લસ્ટર_ચૂંટણી")) return 1;
+    if (token_matches(parser, name, "vm_cluster_replicate") || token_matches(parser, name, "veg_cluster_nakal") || token_matches(parser, name, "વેગ_ક્લસ્ટર_નકલ")) return 1;
+    if (token_matches(parser, name, "vm_cluster_log_state") || token_matches(parser, name, "veg_cluster_log") || token_matches(parser, name, "વેગ_ક્લસ્ટર_લોગ")) return 1;
+    if (token_matches(parser, name, "gpu_vulkan_caps") || token_matches(parser, name, "gpu_vulkan_kshamta") || token_matches(parser, name, "જીપીયુ_વલ્કન_ક્ષમતા")) return 1;
+    if (token_matches(parser, name, "gpu_reduce_sum") || token_matches(parser, name, "gpu_sarvalo") || token_matches(parser, name, "જીપીયુ_સરવાળો")) return 1;
+    if (token_matches(parser, name, "gpu_dot") || token_matches(parser, name, "gpu_bindu_gunakar") || token_matches(parser, name, "જીપીયુ_બિંદુ_ગુણાકાર")) return 1;
+    if (token_matches(parser, name, "win_wayland_caps") || token_matches(parser, name, "tantra_wayland_kshamta") || token_matches(parser, name, "તંત્ર_વેલેન્ડ_ક્ષમતા")) return 1;
+    if (token_matches(parser, name, "hw_camera_probe") || token_matches(parser, name, "hw_camera_tapas") || token_matches(parser, name, "યંત્ર_કેમેરા_તપાસ")) return 1;
+    return 0;
+}
+
 /* === GujaratiLang v5.4.0: Satya-GGUF v4, S.A.R.T.H.I. v2 & HPApiClient v2 === */
 static int is_builtin_v54(Parser *parser, Token name)
 {
@@ -4250,6 +4264,7 @@ static int is_builtin_v40(Parser *parser, Token name)
 
 int is_builtin_function_name(Parser *parser, Token name)
 {
+    if (is_builtin_v59(parser, name)) return 1;
     if (is_builtin_v58(parser, name)) return 1;
     if (is_builtin_v57(parser, name)) return 1;
     if (is_builtin_v56(parser, name)) return 1;

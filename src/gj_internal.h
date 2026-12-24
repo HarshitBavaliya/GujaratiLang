@@ -1329,4 +1329,9 @@ Value parse_v580_net_builtins(Parser *parser, Token name, Value *arguments, size
 int run_cli_ai_serve(const char *port_str, const char *model_path, int once_mode, int listen_mode);
 int run_cli_hpixel_serve(const char *dist_dir, const char *port_str, int once_mode, int listen_mode);
 
+/* === GujaratiLang v5.9.0 Shared Prototypes (Raft Replication, Live Vulkan Caps & Reductions, Wayland/Camera & Method IC) === */
+Value parse_v590_vm_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+Value parse_v590_gpu_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+Value parse_v590_hw_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+
 #endif /* GJ_INTERNAL_H */

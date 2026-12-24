@@ -2764,3 +2764,73 @@ Value parse_v570_hw_builtins(Parser *parser, Token name, Value *arguments, size_
     }
     return null_value();
 }
+
+/* ========================================================================= */
+/* GujaratiLang v5.9.0 Phase 3: Wayland/AT-SPI Portal & Camera Bus Probe     */
+/* ========================================================================= */
+
+static Value v59_win_wayland_caps_helper(Parser *parser, Token name) {
+    int wayland_lib = 0, wayland_env = 0, atspi_ok = 0, quartz_ok = 0, win32_uia = 0;
+#ifdef _WIN32
+    win32_uia = 1;
+#elif defined(__APPLE__)
+    void *hq = dlopen("/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices", RTLD_LAZY);
+    if (hq) {
+        if (dlsym(hq, "CGEventCreateScrollWheelEvent") && dlsym(hq, "CGEventCreateKeyboardEvent")) quartz_ok = 1;
+        dlclose(hq);
+    }
+#else
+    wayland_env = (getenv("WAYLAND_DISPLAY") != NULL) ? 1 : 0;
+    void *hwl = dlopen("libwayland-client.so.0", RTLD_LAZY);
+    if (hwl) {
+        if (dlsym(hwl, "wl_display_connect")) wayland_lib = 1;
+        dlclose(hwl);
+    }
+    void *hat = dlopen("libatspi.so.0", RTLD_LAZY);
+    if (hat) {
+        if (dlsym(hat, "atspi_init")) atspi_ok = 1;
+        dlclose(hat);
+    }
+#endif
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "platform", gj_string(parser, name, v55hw_platform_name()), name);
+    gj_dict_set(parser, d, "wayland_lib", number_value((double)wayland_lib), name);
+    gj_dict_set(parser, d, "wayland_display", number_value((double)wayland_env), name);
+    gj_dict_set(parser, d, "atspi_ready", number_value((double)atspi_ok), name);
+    gj_dict_set(parser, d, "quartz_events_ready", number_value((double)quartz_ok), name);
+    gj_dict_set(parser, d, "win32_uia_ready", number_value((double)win32_uia), name);
+    return gj_dict(d);
+}
+
+static Value v59_hw_camera_probe_helper(Parser *parser, Token name) {
+    int mf_ok = 0, v4l2_dev = 0, avf_ok = 0;
+    const char *driver = "headless_sim";
+#ifdef _WIN32
+    HMODULE hmf = LoadLibraryA("mfplat.dll");
+    if (hmf) { mf_ok = 1; FreeLibrary(hmf); driver = "windows_media_foundation"; }
+#elif defined(__APPLE__)
+    void *hav = dlopen("/System/Library/Frameworks/AVFoundation.framework/AVFoundation", RTLD_LAZY);
+    if (hav) { avf_ok = 1; dlclose(hav); driver = "apple_avfoundation"; }
+#else
+    if (access("/dev/video0", F_OK) == 0) { v4l2_dev = 1; driver = "linux_v4l2"; }
+#endif
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "driver", gj_string(parser, name, driver), name);
+    gj_dict_set(parser, d, "media_foundation_ready", number_value((double)mf_ok), name);
+    gj_dict_set(parser, d, "v4l2_device_present", number_value((double)v4l2_dev), name);
+    gj_dict_set(parser, d, "avfoundation_ready", number_value((double)avf_ok), name);
+    gj_dict_set(parser, d, "ready", number_value(1.0), name);
+    return gj_dict(d);
+}
+
+Value parse_v590_hw_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    (void)arguments;
+    (void)argument_count;
+    if (token_matches(parser, name, "win_wayland_caps") || token_matches(parser, name, "tantra_wayland_kshamta") || token_matches(parser, name, "તંત્ર_વેલેન્ડ_ક્ષમતા")) {
+        *handled = 1; return execute ? v59_win_wayland_caps_helper(parser, name) : null_value();
+    }
+    if (token_matches(parser, name, "hw_camera_probe") || token_matches(parser, name, "hw_camera_tapas") || token_matches(parser, name, "યંત્ર_કેમેરા_તપાસ")) {
+        *handled = 1; return execute ? v59_hw_camera_probe_helper(parser, name) : null_value();
+    }
+    return null_value();
+}

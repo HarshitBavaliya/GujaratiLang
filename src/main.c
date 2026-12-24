@@ -332,11 +332,11 @@ int main(int argc, char **argv)
 #endif
 #endif
     if (argc >= 2 && (strcmp(argv[1], "--version") == 0 || strcmp(argv[1], "-v") == 0)) {
-        printf("5.8.0\n");
+        printf("5.9.0\n");
         return EXIT_SUCCESS;
     }
     if (argc >= 2 && (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "help") == 0 || strcmp(argv[1], "મદદ") == 0)) {
-        printf("GujaratiLang v5.8.0 — The Sovereign Gujarati Programming Language\n");
+        printf("GujaratiLang v5.9.0 — The Sovereign Gujarati Programming Language\n");
         printf("Usage:\n");
         printf("  gujarati <file.gj|file.gjbc>             Run via Veg-VM v5 fast execution path\n");
         printf("  gujarati --vm <file.gj>                  Run explicitly via Veg-VM v5 bytecode engine\n");
@@ -503,6 +503,15 @@ int main(int argc, char **argv)
     }
     if (argc >= 2 && (strcmp(argv[1], "kit:hpixel-ai") == 0 || strcmp(argv[1], "new:hpixel-ai") == 0)) {
         return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_hpixel_ai", "hpixel-ai");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:raft-cluster") == 0 || strcmp(argv[1], "new:raft-cluster") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_raft_cluster", "raft-cluster");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:vulkan-live") == 0 || strcmp(argv[1], "new:vulkan-live") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_vulkan_live", "vulkan-live");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:wayland-rpa") == 0 || strcmp(argv[1], "new:wayland-rpa") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_wayland_rpa", "wayland-rpa");
     }
     if (argc >= 2 && (strcmp(argv[1], "ai:serve") == 0 || strcmp(argv[1], "એઆઈ:સેવા") == 0)) {
         const char *pstr = NULL, *mstr = NULL;

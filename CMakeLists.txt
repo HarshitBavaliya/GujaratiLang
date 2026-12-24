@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 if(POLICY CMP0091)
     cmake_policy(SET CMP0091 NEW)
 endif()
-project(gujaratilang VERSION 5.8.0 LANGUAGES C)
+project(gujaratilang VERSION 5.9.0 LANGUAGES C)
 
 include(CTest)
 
@@ -1601,7 +1601,17 @@ if(BUILD_TESTING)
             v580_trilingual_v580_gujarati
             v580_kit_ai_rag_agent_run
             v580_kit_ai_gpu_serve_run
-            v580_kit_hpixel_ai_run)
+            v580_kit_hpixel_ai_run
+            v590_version_cli_590
+            v590_vm_cluster_raft_quorum_log
+            v590_vm_method_ic_and_dap_cond
+            v590_gpu_vulkan_caps_gelu_reductions
+            v590_hw_wayland_caps_and_cam_probe
+            v590_trilingual_v590_roman
+            v590_trilingual_v590_gujarati
+            v590_kit_raft_cluster_run
+            v590_kit_vulkan_live_run
+            v590_kit_wayland_rpa_run)
         add_test(
             NAME ${test_case}
             COMMAND "${CMAKE_COMMAND}"

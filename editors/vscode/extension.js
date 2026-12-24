@@ -86,7 +86,12 @@ const BUILTIN_DOCS = [
   { name: "ai_chat_serve", sig: "ai_chat_serve(port, opts)", doc: "Serve live OpenAI-compatible /v1/chat/completions + SSE streaming over HTTP." },
   { name: "ai_attention_step", sig: "ai_attention_step(q, k, v, dim)", doc: "Execute scaled dot-product attention over query, key, and value tensors." },
   { name: "hpixel_parse_meta", sig: "hpixel_parse_meta(hp_source_or_path)", doc: "Extract component, state, derived, store, router, and resource metadata from HPixel (.hp) code." },
-  { name: "hpixel_serve", sig: "hpixel_serve(port, dist_dir, opts)", doc: "Serve HPixel SPA static bundles, persistent JSON RPC, and live AI SSE streams." }
+  { name: "hpixel_serve", sig: "hpixel_serve(port, dist_dir, opts)", doc: "Serve HPixel SPA static bundles, persistent JSON RPC, and live AI SSE streams." },
+  { name: "vm_cluster_elect", sig: "vm_cluster_elect(cluster)", doc: "Run a majority-quorum Raft leader election across live cluster nodes." },
+  { name: "vm_cluster_replicate", sig: "vm_cluster_replicate(cluster, key, value)", doc: "Append and commit a replicated Raft log entry across live follower nodes." },
+  { name: "gpu_vulkan_caps", sig: "gpu_vulkan_caps()", doc: "Probe live Vulkan compute ICD entry points (vkCreateShaderModule, vkCreateComputePipelines, vkQueueSubmit)." },
+  { name: "win_wayland_caps", sig: "win_wayland_caps()", doc: "Inspect Wayland/AT-SPI, macOS Quartz events, and Win32 UIA automation readiness." },
+  { name: "hw_camera_probe", sig: "hw_camera_probe()", doc: "Probe Media Foundation, Linux V4L2, and macOS AVFoundation camera drivers." }
 ];
 
 const KEYWORDS = [

@@ -3189,7 +3189,7 @@ p = platform_nam();
 chhapo (p == "windows" || p == "linux" || p == "macos");
 aavjo
 ]=])
-    set(expected_stdout "5.8.0\n1\n")
+    set(expected_stdout "5.9.0\n1\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "builtin_env")
@@ -3604,7 +3604,7 @@ chhapo 1;
 aavjo
 ]=])
     set(program_arguments "-v")
-    set(expected_stdout "5.8.0\n")
+    set(expected_stdout "5.9.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v120_url_and_static_web")
@@ -3963,7 +3963,7 @@ tr = debug_trace(0);
 chhapo tr;
 aavjo
 ]=])
-    set(expected_stdout "5.8.0\n1\n0\n")
+    set(expected_stdout "5.9.0\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
@@ -3987,7 +3987,7 @@ elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
 છાપો મેમ["version"];
 આવજો
 ]=])
-    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n5.8.0\n")
+    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n5.9.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -4907,7 +4907,7 @@ ver = bhasha_avrutti();
 print ver;
 end
 ]=])
-    set(expected_stdout "5.8.0\n1\n1\n5.8.0\n")
+    set(expected_stdout "5.9.0\n1\n1\n5.9.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
@@ -4955,7 +4955,7 @@ elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
 છાપો ખોટું_મૂલ્ય;
 આવજો
 ]=])
-    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n5.8.0\n1\n1\n0\n")
+    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n5.9.0\n1\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5212,7 +5212,7 @@ connected
 હર્ષિત
 ખાતા
 નમસ્તે, ગુજરાતી!
-5.8.0
+5.9.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5354,7 +5354,7 @@ Android
 હર્ષિત
 નમસ્તે ભારત
 દબાવો
-5.8.0
+5.9.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5453,7 +5453,7 @@ elseif(TEST_CASE STREQUAL "v230_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n5.8.0\n")
+    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n5.9.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5563,7 +5563,7 @@ elseif(TEST_CASE STREQUAL "v240_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n5.8.0\n")
+    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n5.9.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5578,7 +5578,7 @@ end
 ]=])
     set(expected_stdout "1
 1
-5.8.0
+5.9.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5828,7 +5828,7 @@ elseif(TEST_CASE STREQUAL "v250_gujarati_syntax")
 મોકલેલ
 1
 ગુપ્ત_૧૨૩
-5.8.0
+5.9.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -8015,7 +8015,7 @@ print 1;
 end
 ]=])
     set(program_arguments "--version")
-    set(expected_stdout [=[5.8.0
+    set(expected_stdout [=[5.9.0
 ]=])
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -18677,7 +18677,7 @@ elseif(TEST_CASE STREQUAL "v490_cli_help_v490")
     set(source "start\nend\n")
     set(program_arguments "--help")
     set(expected_stdout [=[
-GujaratiLang v5.8.0 — The Sovereign Gujarati Programming Language
+GujaratiLang v5.9.0 — The Sovereign Gujarati Programming Language
 Usage:
   gujarati <file.gj|file.gjbc>             Run via Veg-VM v5 fast execution path
   gujarati --vm <file.gj>                  Run explicitly via Veg-VM v5 bytecode engine
@@ -21277,7 +21277,7 @@ elseif(TEST_CASE STREQUAL "v520_version_cli_520")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.8.0\n")
+    set(expected_stdout "5.9.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -21679,7 +21679,7 @@ elseif(TEST_CASE STREQUAL "v530_version_cli_530")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.8.0\n")
+    set(expected_stdout "5.9.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -21921,7 +21921,7 @@ elseif(TEST_CASE STREQUAL "v540_version_cli_540")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.8.0\n")
+    set(expected_stdout "5.9.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -22126,7 +22126,7 @@ elseif(TEST_CASE STREQUAL "v550_version_cli_550")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.8.0\n")
+    set(expected_stdout "5.9.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -22507,7 +22507,7 @@ elseif(TEST_CASE STREQUAL "v560_version_cli_560")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.8.0\n")
+    set(expected_stdout "5.9.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -22709,7 +22709,7 @@ elseif(TEST_CASE STREQUAL "v570_version_cli_570")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.8.0\n")
+    set(expected_stdout "5.9.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -22990,7 +22990,7 @@ elseif(TEST_CASE STREQUAL "v580_version_cli_580")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.8.0\n")
+    set(expected_stdout "5.9.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -23185,6 +23185,176 @@ elseif(TEST_CASE STREQUAL "v580_kit_hpixel_ai_run")
     set(expected_stdout "[HPixel-AI] Comp: AiAssistant | Served: 3 | SSE: 1\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v590_version_cli_590")
+    set(source [=[start
+end]=])
+    set(program_arguments "--version")
+    set(expected_stdout "5.9.0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v590_vm_cluster_raft_quorum_log")
+    set(source [=[start
+cl = vm_cluster_start("127.0.0.1", 0, {});
+vm_cluster_join(cl, "127.0.0.1", cl["port"]);
+vm_cluster_join(cl, "127.0.0.1", cl["port"]);
+el = vm_cluster_elect(cl);
+r1 = vm_cluster_replicate(cl, "config", "prod");
+r2 = vm_cluster_replicate(cl, "replicas", "3");
+lg = vm_cluster_log_state(cl);
+vm_cluster_stop(cl);
+print el["quorum_ok"];
+print el["votes_received"];
+print r1["committed"];
+print r2["commit_index"];
+print lg["log_count"];
+print lg["state"]["config"];
+end]=])
+    set(expected_stdout "1\n3\n1\n2\n2\nprod\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v590_vm_method_ic_and_dap_cond")
+    set(source [=[start
+vm_profile_start();
+code = "start\nclass Counter {\n  constructor(v) {\n    this.v = v;\n  }\n  addOne() {\n    return this.v + 1;\n  }\n}\nc = new Counter(10);\ns = 0;\ni = 0;\nwhile (i < 4) {\n  s = s + c.addOne();\n  i = i + 1;\n}\nans = s;\nend";
+r = vm_run(code);
+rep = vm_profile_report(null);
+ds = dap_session_start("start\nx = 10;\nend", [2], {});
+bp = dap_handle_packet(ds, "{\"seq\":1,\"command\":\"setBreakpoints\",\"arguments\":{\"line\":2,\"condition\":\"x > 5\"}}");
+st = dap_handle_packet(ds, "{\"seq\":2,\"command\":\"next\"}");
+print r["result"];
+print (rep["method_ic_hits"] >= 3);
+print (shodho(bp["response_json"], "x > 5") >= 0);
+print (shodho(st["response_json"], "\"hitCount\":1") >= 0);
+end]=])
+    set(expected_stdout "44\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v590_gpu_vulkan_caps_gelu_reductions")
+    set(source [=[start
+vc = gpu_vulkan_caps();
+sh = gpu_shader_compile_spirv("gelu", {});
+pl = gpu_pipeline_create(sh, {});
+dp = gpu_dispatch_kernel(pl, [[0.0, 2.0]], 1, null);
+dt = gpu_dot([2, 3, 4], [10, 10, 10]);
+sm = gpu_reduce_sum([5, 15, 25]);
+print (vc["has_create_instance"] >= 0);
+print sh["kernel_op"];
+print (dp["result"][1] > 1.9);
+print dt["dot"];
+print sm["sum"];
+end]=])
+    set(expected_stdout "1\ngelu\n1\n90\n45\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v590_hw_wayland_caps_and_cam_probe")
+    set(source [=[start
+wl = win_wayland_caps();
+cm = hw_camera_probe();
+print (lambai(wl["platform"]) > 0);
+print cm["ready"];
+print (lambai(cm["driver"]) > 0);
+end]=])
+    set(expected_stdout "1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v590_trilingual_v590_roman")
+    set(source [=[aavo
+cl = vm_cluster_start("127.0.0.1", 0, {});
+el = veg_cluster_chuntani(cl);
+rp = veg_cluster_nakal(cl, "k", "v");
+lg = veg_cluster_log(cl);
+vm_cluster_stop(cl);
+dt = gpu_bindu_gunakar([2, 4], [3, 5]);
+wl = tantra_wayland_kshamta();
+chhapo el["quorum_ok"];
+chhapo rp["committed"];
+chhapo lg["state"]["k"];
+chhapo dt["dot"];
+chhapo (lambai(wl["platform"]) > 0);
+aavjo]=])
+    set(expected_stdout "1\n1\nv\n26\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v590_trilingual_v590_gujarati")
+    set(source [=[આવો
+ક = vm_cluster_start("127.0.0.1", 0, {});
+ચ = વેગ_ક્લસ્ટર_ચૂંટણી(ક);
+ન = વેગ_ક્લસ્ટર_નકલ(ક, "ભાષા", "ગુજરાતી");
+લ = વેગ_ક્લસ્ટર_લોગ(ક);
+vm_cluster_stop(ક);
+સ = જીપીયુ_સરવાળો([10, 20, 30]);
+વ = તંત્ર_વેલેન્ડ_ક્ષમતા();
+છાપો ચ["quorum_ok"];
+છાપો ન["committed"];
+છાપો લ["state"]["ભાષા"];
+છાપો સ["sum"];
+છાપો (લંબાઈ(વ["platform"]) > 0);
+આવજો]=])
+    set(expected_stdout "1\n1\nગુજરાતી\n60\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v590_kit_raft_cluster_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:raft-cluster" "${TEST_BINARY_DIR}/v59_kit_raft" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v59_kit_raft/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[Raft-Cluster] Quorum: 1 | Commit: 1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v590_kit_vulkan_live_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:vulkan-live" "${TEST_BINARY_DIR}/v59_kit_vk" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v59_kit_vk/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+    execute_process(
+        COMMAND "${PROGRAM}" "${source_path}"
+        RESULT_VARIABLE actual_status
+        OUTPUT_FILE "${TEST_BINARY_DIR}/${TEST_CASE}.stdout"
+        ERROR_FILE "${TEST_BINARY_DIR}/${TEST_CASE}.stderr"
+    )
+    if(NOT actual_status STREQUAL "0")
+        message(FATAL_ERROR "${TEST_CASE}: kit failed")
+    endif()
+    file(READ "${TEST_BINARY_DIR}/${TEST_CASE}.stdout" _kout)
+    string(FIND "${_kout}" "[Vulkan-Live] Dot: 32 | Sum: 60 |" _m0)
+    if(_m0 EQUAL -1)
+        message(FATAL_ERROR "${TEST_CASE}: unexpected output '${_kout}'")
+    endif()
+    return()
+
+elseif(TEST_CASE STREQUAL "v590_kit_wayland_rpa_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:wayland-rpa" "${TEST_BINARY_DIR}/v59_kit_wl" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v59_kit_wl/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+    execute_process(
+        COMMAND "${PROGRAM}" "${source_path}"
+        RESULT_VARIABLE actual_status
+        OUTPUT_FILE "${TEST_BINARY_DIR}/${TEST_CASE}.stdout"
+        ERROR_FILE "${TEST_BINARY_DIR}/${TEST_CASE}.stderr"
+    )
+    if(NOT actual_status STREQUAL "0")
+        message(FATAL_ERROR "${TEST_CASE}: kit failed")
+    endif()
+    file(READ "${TEST_BINARY_DIR}/${TEST_CASE}.stdout" _wout)
+    string(FIND "${_wout}" "[Wayland-RPA] Platform:" _m0)
+    string(FIND "${_wout}" "CamReady: 1" _m1)
+    if(_m0 EQUAL -1 OR _m1 EQUAL -1)
+        message(FATAL_ERROR "${TEST_CASE}: unexpected output '${_wout}'")
+    endif()
+    return()
 
 else()
     message(FATAL_ERROR "Unknown interpreter test case: ${TEST_CASE}")

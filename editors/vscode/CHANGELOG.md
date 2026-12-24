@@ -1,3 +1,11 @@
+## [5.9.0] - 2026-12-24
+
+### Major Release — Synchronized with GujaratiLang v5.9.0 (Raft State Replication, Live Vulkan Caps, Wayland/Camera Probes & Method Inline Cache)
+
+- **Raft Quorum & State Replication**: Added highlighting and hover docs for `vm_cluster_elect`, `vm_cluster_replicate`, and `vm_cluster_log_state`.
+- **Vulkan Compute Caps, GELU & Reductions**: Added `gpu_vulkan_caps`, `gpu_reduce_sum`, and `gpu_dot`.
+- **Wayland/AT-SPI & Camera Probes**: Added `win_wayland_caps` and `hw_camera_probe`, plus DAP conditional breakpoints (`hitCount`).
+
 ## [5.8.0] - 2026-12-24
 
 ### Major Release — Synchronized with GujaratiLang v5.8.0 (Hybrid RAG, Multi-Turn AI Agents, GPU Attention & Native HPixel Runtime)

@@ -1,7 +1,7 @@
 # GujaratiLang project handoff
 
 Use this file to resume work on GujaratiLang in a later session or with another
-coding assistant. It summarizes the project state as of **2026-12-24 (v5.8.0 built & verified locally)**.
+coding assistant. It summarizes the project state as of **2026-12-24 (v5.9.0 built & verified locally)**.
 Recheck `git status`, `CMakeLists.txt`, and Marketplace status before acting
 because versions and workflow status can change.
 
@@ -15,15 +15,28 @@ because versions and workflow status can change.
 
 ---
 
-## Current state (v5.8.0 built & verified locally)
+## Current state (v5.9.0 built & verified locally)
 
-- **Build version:** `5.8.0` across 11 modular C99 files (`CMakeLists.txt`, `src/gj_internal.h`, `src/gpu.c`, `src/win32_hw.c`, etc.), with **1,577 CTest cases** (`1,565` unit/feature + `12` example tests).
-- **VS Code extension:** Updated to `v5.8.0` with Hybrid RAG/Agents/Attention & HPixel syntax/hover docs ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js`, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`).
+- **Build version:** `5.9.0` across 11 modular C99 files (`CMakeLists.txt`, `src/gj_internal.h`, `src/gpu.c`, `src/win32_hw.c`, etc.), with **1,587 CTest cases** (`1,575` unit/feature + `12` example tests).
+- **VS Code extension:** Updated to `v5.9.0` with Raft/Vulkan/Wayland & Hybrid AI/HPixel highlighting/docs ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js`, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`).
 - **Website & docs:** Updated [docs/GETTING_STARTED.md](file:///D:/gujaratilang/docs/GETTING_STARTED.md), [README.md](file:///D:/gujaratilang/README.md), [release/RELEASE_NOTES.md](file:///D:/gujaratilang/release/RELEASE_NOTES.md), and the `website/` portal (`index.html`, `docs.html`, `history.html`, `sitemap.xml`).
   ```powershell
   code --install-extension HarshitBavaliya.gujarati
   ```
 - **Website & docs:** Official portal & playground at <https://gujaratilang.hp-square.com/>; developer docs in [docs/](file:///D:/gujaratilang/docs) (`GETTING_STARTED.md`, `GAME_DEV.md`, `LANGUAGE_REFERENCE.md`, `ARCHITECTURE.md`, `DEVELOPER_GUIDE.md`, `LOCAL_LLM_RAG.md`, `SARTHI_JARVIS.md`, `VEGA_DOOT_HPAPICLIENT.md`, `CHALACHITRA_BLENDER.md`, `TEMPLATES_WEB.md`, `TEMPLATES_DESKTOP.md`, `TEMPLATES_ANDROID.md`, `tutorial.md`).
+
+---
+
+## Completed in v5.9.0
+
+**Theme:** *Raft Quorum Replication, Live Vulkan Caps & Reductions, Wayland/Camera Probes & Method Inline Cache*  
+**Test Suite Size:** 1,587 Automated Tests (`10` new `v590_*` suites)
+
+- **Raft Quorum & State Replication (`src/vm.c`):** `vm_cluster_elect`, `vm_cluster_replicate`, `vm_cluster_log_state`.
+- **Live Vulkan Compute Caps & Reductions (`src/gpu.c`):** `gpu_vulkan_caps`, `gpu_reduce_sum`, `gpu_dot`, and `gelu`/`dot` SPIR-V shader kernels.
+- **Wayland/AT-SPI, Quartz & Camera Driver Probe (`src/win32_hw.c`):** `win_wayland_caps` and `hw_camera_probe`.
+- **Method-Dispatch Inline Cache & Conditional DAP Breakpoints (`src/vm.c`, `src/ai.c`):** `VEG_OP_METHOD_CALL` 8-slot IC (`method_ic_hits`) and DAP `condition`/`hitCount`.
+- **Starter Kits 63–65 & Tests:** `--kit=raft-cluster`, `--kit=vulkan-live`, `--kit=wayland-rpa`, VS Code `5.9.0`, and `10` `v590_*` CTest suites (**1,587 / 1,587 passing**).
 
 ---
 
@@ -132,9 +145,9 @@ because versions and workflow status can change.
 
 ---
 
-## Planned Next Release (`v5.9.0`)
+## Planned Next Release (`v6.0.0`)
 
-Queued `v5.9.0` systems release: multi-host Raft state replication (`vm_cluster_replicate`, `vm_cluster_elect`), live Vulkan `vkCreateComputePipelines` execution over emitted SPIR-V blobs (`src/gpu.c`), Wayland/AT-SPI + Quartz scroll/keys & live V4L2/MediaFoundation camera probes (`src/win32_hw.c`), plus `Veg-VM` method inline cache & DAP conditional breakpoints (`src/vm.c`, `src/ai.c`).
+Future `v6.0.0` flagship focus: zero-copy GGUF + HPixel AI workspace SDK, full live Vulkan command buffer submission over SPIR-V pipelines, and `--aot` closure + class native codegen.
 
 ---
 
