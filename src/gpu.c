@@ -680,3 +680,138 @@ Value parse_v570_gpu_builtins(Parser *parser, Token name, Value *arguments, size
     }
     return null_value();
 }
+
+/* ========================================================================= */
+/* GujaratiLang v5.8.0 Phase 2: GPU-Backed AI Tensors, Softmax, LayerNorm    */
+/* & Scaled Dot-Product Attention                                            */
+/* ========================================================================= */
+
+static Value v58_ai_softmax_helper(Parser *parser, Token name, Value vec_v) {
+    const double *px = NULL;
+    double *tx = NULL;
+    size_t n = v56_resolve_f64_array(vec_v, &px, &tx);
+    List *probs = create_list(parser, name);
+    int argmax = 0;
+    double max_p = 0.0;
+    if (n > 0 && px) {
+        double m = px[0];
+        for (size_t i = 1; i < n; i++) if (px[i] > m) m = px[i];
+        double *exps = (double *)calloc(n, sizeof(double));
+        if (exps) {
+            double sum = 0.0;
+            for (size_t i = 0; i < n; i++) {
+                exps[i] = exp(px[i] - m);
+                sum += exps[i];
+            }
+            for (size_t i = 0; i < n; i++) {
+                double p = (sum > 0.0) ? (exps[i] / sum) : (1.0 / (double)n);
+                append_list_item(parser, probs, number_value(p), name);
+                if (i == 0 || p > max_p) { max_p = p; argmax = (int)i; }
+            }
+            free(exps);
+        }
+    }
+    if (tx) free(tx);
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "probs", gj_list(probs), name);
+    gj_dict_set(parser, d, "argmax", number_value((double)argmax), name);
+    gj_dict_set(parser, d, "max_prob", number_value(max_p), name);
+    gj_dict_set(parser, d, "length", number_value((double)n), name);
+    return gj_dict(d);
+}
+
+static Value v58_ai_layer_norm_helper(Parser *parser, Token name, Value vec_v, Value eps_v) {
+    const double *px = NULL;
+    double *tx = NULL;
+    size_t n = v56_resolve_f64_array(vec_v, &px, &tx);
+    double eps = (eps_v.kind == VALUE_NUMBER && eps_v.number > 0.0) ? eps_v.number : 1e-5;
+    List *out = create_list(parser, name);
+    double mean = 0.0, var = 0.0;
+    if (n > 0 && px) {
+        for (size_t i = 0; i < n; i++) mean += px[i];
+        mean /= (double)n;
+        for (size_t i = 0; i < n; i++) {
+            double dv = px[i] - mean;
+            var += dv * dv;
+        }
+        var /= (double)n;
+        double inv_std = 1.0 / sqrt(var + eps);
+        for (size_t i = 0; i < n; i++) {
+            append_list_item(parser, out, number_value((px[i] - mean) * inv_std), name);
+        }
+    }
+    if (tx) free(tx);
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "result", gj_list(out), name);
+    gj_dict_set(parser, d, "mean", number_value(mean), name);
+    gj_dict_set(parser, d, "std", number_value(sqrt(var)), name);
+    return gj_dict(d);
+}
+
+static Value v58_ai_attention_step_helper(Parser *parser, Token name, Value q_v, Value k_v, Value v_v, Value dim_v) {
+    const double *pq = NULL, *pk = NULL, *pv = NULL;
+    double *tq = NULL, *tk = NULL, *tv = NULL;
+    size_t nq = v56_resolve_f64_array(q_v, &pq, &tq);
+    size_t nk = v56_resolve_f64_array(k_v, &pk, &tk);
+    size_t nv = v56_resolve_f64_array(v_v, &pv, &tv);
+    size_t dim = (dim_v.kind == VALUE_NUMBER && dim_v.number >= 1.0) ? (size_t)dim_v.number : nq;
+    if (dim == 0) dim = 1;
+    size_t seq_k = (nk >= dim) ? (nk / dim) : 1;
+    if (nv / dim < seq_k) seq_k = (nv >= dim) ? (nv / dim) : 1;
+
+    List *weights = create_list(parser, name);
+    List *out_vec = create_list(parser, name);
+    if (pq && pk && pv && nq >= dim && seq_k > 0) {
+        double scale = 1.0 / sqrt((double)dim);
+        double logits[64];
+        size_t sk = (seq_k < 64u) ? seq_k : 64u;
+        double mx = -1e30;
+        for (size_t t = 0; t < sk; t++) {
+            double dot = 0.0;
+            for (size_t i = 0; i < dim; i++) dot += pq[i] * pk[t * dim + i];
+            logits[t] = dot * scale;
+            if (logits[t] > mx) mx = logits[t];
+        }
+        double sum = 0.0;
+        for (size_t t = 0; t < sk; t++) { logits[t] = exp(logits[t] - mx); sum += logits[t]; }
+        for (size_t t = 0; t < sk; t++) {
+            logits[t] = (sum > 0.0) ? (logits[t] / sum) : (1.0 / (double)sk);
+            append_list_item(parser, weights, number_value(logits[t]), name);
+        }
+        for (size_t d_i = 0; d_i < dim; d_i++) {
+            double acc = 0.0;
+            for (size_t t = 0; t < sk; t++) acc += logits[t] * pv[t * dim + d_i];
+            append_list_item(parser, out_vec, number_value(acc), name);
+        }
+    }
+    if (tq) free(tq);
+    if (tk) free(tk);
+    if (tv) free(tv);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "output", gj_list(out_vec), name);
+    gj_dict_set(parser, d, "weights", gj_list(weights), name);
+    gj_dict_set(parser, d, "dim", number_value((double)dim), name);
+    return gj_dict(d);
+}
+
+Value parse_v580_gpu_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    Value a0 = argument_count > 0 ? arguments[0] : null_value();
+    Value a1 = argument_count > 1 ? arguments[1] : null_value();
+    Value a2 = argument_count > 2 ? arguments[2] : null_value();
+    Value a3 = argument_count > 3 ? arguments[3] : null_value();
+    Value a4 = argument_count > 4 ? arguments[4] : null_value();
+    if (token_matches(parser, name, "ai_tensor_matmul") || token_matches(parser, name, "ai_matrix_gunakar") || token_matches(parser, name, "એઆઈ_મેટ્રિક્સ_ગુણાકાર")) {
+        *handled = 1; return execute ? v56_gpu_matmul_helper(parser, name, a0, a1, a2, a3, a4) : null_value();
+    }
+    if (token_matches(parser, name, "ai_softmax") || token_matches(parser, name, "ai_softmax_ganatari") || token_matches(parser, name, "એઆઈ_સોફ્ટમેક્સ")) {
+        *handled = 1; return execute ? v58_ai_softmax_helper(parser, name, a0) : null_value();
+    }
+    if (token_matches(parser, name, "ai_layer_norm") || token_matches(parser, name, "ai_sthar_naman") || token_matches(parser, name, "એઆઈ_સ્તર_નમન")) {
+        *handled = 1; return execute ? v58_ai_layer_norm_helper(parser, name, a0, a1) : null_value();
+    }
+    if (token_matches(parser, name, "ai_attention_step") || token_matches(parser, name, "ai_dhyan_paglu") || token_matches(parser, name, "એઆઈ_ધ્યાન_પગલું")) {
+        *handled = 1; return execute ? v58_ai_attention_step_helper(parser, name, a0, a1, a2, a3) : null_value();
+    }
+    return null_value();
+}

@@ -3407,6 +3407,26 @@ static int is_builtin_v57(Parser *parser, Token name)
     return 0;
 }
 
+/* === GujaratiLang v5.8.0: Hybrid RAG, Multi-Turn AI Agents, GPU Attention & Native HPixel === */
+static int is_builtin_v58(Parser *parser, Token name)
+{
+    if (token_matches(parser, name, "rag_chunk_document") || token_matches(parser, name, "rag_khand_banavo") || token_matches(parser, name, "રેગ_ખંડ_બનાવો")) return 1;
+    if (token_matches(parser, name, "rag_hybrid_index") || token_matches(parser, name, "rag_sankar_suchi") || token_matches(parser, name, "રેગ_સંકર_સૂચિ")) return 1;
+    if (token_matches(parser, name, "rag_hybrid_search") || token_matches(parser, name, "rag_sankar_shodh") || token_matches(parser, name, "રેગ_સંકર_શોધ")) return 1;
+    if (token_matches(parser, name, "ai_structured_json") || token_matches(parser, name, "ai_dhancha_json") || token_matches(parser, name, "એઆઈ_ઢાંચા_જેસન")) return 1;
+    if (token_matches(parser, name, "ai_agent_create") || token_matches(parser, name, "ai_doot_banavo") || token_matches(parser, name, "એઆઈ_દૂત_બનાવો")) return 1;
+    if (token_matches(parser, name, "ai_agent_step") || token_matches(parser, name, "ai_doot_paglu") || token_matches(parser, name, "એઆઈ_દૂત_પગલું")) return 1;
+    if (token_matches(parser, name, "ai_chat_serve") || token_matches(parser, name, "ai_samvad_seva") || token_matches(parser, name, "એઆઈ_સંવાદ_સેવા")) return 1;
+    if (token_matches(parser, name, "ai_tensor_matmul") || token_matches(parser, name, "ai_matrix_gunakar") || token_matches(parser, name, "એઆઈ_મેટ્રિક્સ_ગુણાકાર")) return 1;
+    if (token_matches(parser, name, "ai_softmax") || token_matches(parser, name, "ai_softmax_ganatari") || token_matches(parser, name, "એઆઈ_સોફ્ટમેક્સ")) return 1;
+    if (token_matches(parser, name, "ai_layer_norm") || token_matches(parser, name, "ai_sthar_naman") || token_matches(parser, name, "એઆઈ_સ્તર_નમન")) return 1;
+    if (token_matches(parser, name, "ai_attention_step") || token_matches(parser, name, "ai_dhyan_paglu") || token_matches(parser, name, "એઆઈ_ધ્યાન_પગલું")) return 1;
+    if (token_matches(parser, name, "hpixel_parse_meta") || token_matches(parser, name, "hpixel_mahiti") || token_matches(parser, name, "એચપિક્સેલ_માહિતી")) return 1;
+    if (token_matches(parser, name, "hpixel_emit_rpc_client") || token_matches(parser, name, "hpixel_rpc_banavo") || token_matches(parser, name, "એચપિક્સેલ_આરપીસી_બનાવો")) return 1;
+    if (token_matches(parser, name, "hpixel_serve") || token_matches(parser, name, "hpixel_seva") || token_matches(parser, name, "એચપિક્સેલ_સેવા")) return 1;
+    return 0;
+}
+
 /* === GujaratiLang v5.4.0: Satya-GGUF v4, S.A.R.T.H.I. v2 & HPApiClient v2 === */
 static int is_builtin_v54(Parser *parser, Token name)
 {
@@ -4230,6 +4250,7 @@ static int is_builtin_v40(Parser *parser, Token name)
 
 int is_builtin_function_name(Parser *parser, Token name)
 {
+    if (is_builtin_v58(parser, name)) return 1;
     if (is_builtin_v57(parser, name)) return 1;
     if (is_builtin_v56(parser, name)) return 1;
     if (is_builtin_v55(parser, name)) return 1;

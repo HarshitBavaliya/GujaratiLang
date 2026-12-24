@@ -3189,7 +3189,7 @@ p = platform_nam();
 chhapo (p == "windows" || p == "linux" || p == "macos");
 aavjo
 ]=])
-    set(expected_stdout "5.7.0\n1\n")
+    set(expected_stdout "5.8.0\n1\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "builtin_env")
@@ -3604,7 +3604,7 @@ chhapo 1;
 aavjo
 ]=])
     set(program_arguments "-v")
-    set(expected_stdout "5.7.0\n")
+    set(expected_stdout "5.8.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v120_url_and_static_web")
@@ -3963,7 +3963,7 @@ tr = debug_trace(0);
 chhapo tr;
 aavjo
 ]=])
-    set(expected_stdout "5.7.0\n1\n0\n")
+    set(expected_stdout "5.8.0\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
@@ -3987,7 +3987,7 @@ elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
 છાપો મેમ["version"];
 આવજો
 ]=])
-    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n5.7.0\n")
+    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n5.8.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -4907,7 +4907,7 @@ ver = bhasha_avrutti();
 print ver;
 end
 ]=])
-    set(expected_stdout "5.7.0\n1\n1\n5.7.0\n")
+    set(expected_stdout "5.8.0\n1\n1\n5.8.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
@@ -4955,7 +4955,7 @@ elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
 છાપો ખોટું_મૂલ્ય;
 આવજો
 ]=])
-    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n5.7.0\n1\n1\n0\n")
+    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n5.8.0\n1\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5212,7 +5212,7 @@ connected
 હર્ષિત
 ખાતા
 નમસ્તે, ગુજરાતી!
-5.7.0
+5.8.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5354,7 +5354,7 @@ Android
 હર્ષિત
 નમસ્તે ભારત
 દબાવો
-5.7.0
+5.8.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5453,7 +5453,7 @@ elseif(TEST_CASE STREQUAL "v230_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n5.7.0\n")
+    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n5.8.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5563,7 +5563,7 @@ elseif(TEST_CASE STREQUAL "v240_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n5.7.0\n")
+    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n5.8.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5578,7 +5578,7 @@ end
 ]=])
     set(expected_stdout "1
 1
-5.7.0
+5.8.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5828,7 +5828,7 @@ elseif(TEST_CASE STREQUAL "v250_gujarati_syntax")
 મોકલેલ
 1
 ગુપ્ત_૧૨૩
-5.7.0
+5.8.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -8015,7 +8015,7 @@ print 1;
 end
 ]=])
     set(program_arguments "--version")
-    set(expected_stdout [=[5.7.0
+    set(expected_stdout [=[5.8.0
 ]=])
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -18677,7 +18677,7 @@ elseif(TEST_CASE STREQUAL "v490_cli_help_v490")
     set(source "start\nend\n")
     set(program_arguments "--help")
     set(expected_stdout [=[
-GujaratiLang v5.7.0 — The Sovereign Gujarati Programming Language
+GujaratiLang v5.8.0 — The Sovereign Gujarati Programming Language
 Usage:
   gujarati <file.gj|file.gjbc>             Run via Veg-VM v5 fast execution path
   gujarati --vm <file.gj>                  Run explicitly via Veg-VM v5 bytecode engine
@@ -21277,7 +21277,7 @@ elseif(TEST_CASE STREQUAL "v520_version_cli_520")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.7.0\n")
+    set(expected_stdout "5.8.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -21679,7 +21679,7 @@ elseif(TEST_CASE STREQUAL "v530_version_cli_530")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.7.0\n")
+    set(expected_stdout "5.8.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -21921,7 +21921,7 @@ elseif(TEST_CASE STREQUAL "v540_version_cli_540")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.7.0\n")
+    set(expected_stdout "5.8.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -22126,7 +22126,7 @@ elseif(TEST_CASE STREQUAL "v550_version_cli_550")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.7.0\n")
+    set(expected_stdout "5.8.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -22507,7 +22507,7 @@ elseif(TEST_CASE STREQUAL "v560_version_cli_560")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.7.0\n")
+    set(expected_stdout "5.8.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -22709,7 +22709,7 @@ elseif(TEST_CASE STREQUAL "v570_version_cli_570")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.7.0\n")
+    set(expected_stdout "5.8.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -22985,6 +22985,206 @@ elseif(TEST_CASE STREQUAL "v570_kit_cross_rpa_run")
         message(FATAL_ERROR "${TEST_CASE}: unexpected output '${_rout}'")
     endif()
     return()
+
+elseif(TEST_CASE STREQUAL "v580_version_cli_580")
+    set(source [=[start
+end]=])
+    set(program_arguments "--version")
+    set(expected_stdout "5.8.0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v580_rag_chunk_and_hybrid_search")
+    set(source [=[start
+ch = rag_chunk_document("HPixel uses fine-grained signals with zero VDOM. GujaratiLang runs pure C99 AI inference and RAG.", 48, 8);
+ix = rag_hybrid_index(ch);
+hs = rag_hybrid_search(ix, "fine-grained signals HPixel", 2);
+print (ch["count"] >= 2);
+print (ix["doc_count"] >= 2);
+print (hs["count"] >= 1);
+print (shodho(hs["top_text"], "signals") >= 0);
+print (hs["hits"][0]["score"] > 0);
+end]=])
+    set(expected_stdout "1\n1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v580_ai_structured_json_and_agent")
+    set(source [=[start
+js = ai_structured_json("search docs for gujarati", ["intent", "language", "status"], {});
+ag = ai_agent_create("sarthi", ["rag_search", "hpixel_serve"], {});
+s1 = ai_agent_step(ag, "please run rag_search now", {});
+s2 = ai_agent_step(ag, "now check status", {});
+print js["valid"];
+print js["parsed"]["language"];
+print (shodho(js["json"], "\"intent\"") >= 0);
+print s1["turn"];
+print s1["tool_called"];
+print s2["turn"];
+print s2["history_len"];
+end]=])
+    set(expected_stdout "1\ngujarati\n1\n1\nrag_search\n2\n4\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v580_ai_chat_serve_sse_loopback")
+    set(source [=[start
+sv = ai_chat_serve(0, {"once": 1});
+print sv["bound"];
+print (sv["port"] > 0);
+print sv["requests_served"];
+print sv["sse_ok"];
+print (shodho(sv["sample_sse"], "[DONE]") >= 0);
+end]=])
+    set(expected_stdout "1\n1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v580_cli_ai_serve")
+    set(source [=[start
+end]=])
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    file(WRITE "${source_path}" "${source}")
+    execute_process(
+        COMMAND "${PROGRAM}" "ai:serve" "--port" "0" "--once"
+        RESULT_VARIABLE actual_status
+        OUTPUT_FILE "${TEST_BINARY_DIR}/${TEST_CASE}.stdout"
+        ERROR_FILE "${TEST_BINARY_DIR}/${TEST_CASE}.stderr"
+    )
+    if(NOT actual_status STREQUAL "0")
+        message(FATAL_ERROR "${TEST_CASE}: ai:serve failed")
+    endif()
+    file(READ "${TEST_BINARY_DIR}/${TEST_CASE}.stdout" _aout)
+    string(FIND "${_aout}" "[GujaratiLang AI Server v5.8.0]" _m0)
+    string(FIND "${_aout}" "SSE_OK: 1" _m1)
+    if(_m0 EQUAL -1 OR _m1 EQUAL -1)
+        message(FATAL_ERROR "${TEST_CASE}: unexpected output '${_aout}'")
+    endif()
+    return()
+
+elseif(TEST_CASE STREQUAL "v580_gpu_ai_softmax_layernorm_attn")
+    set(source [=[start
+mm = ai_tensor_matmul([1, 2, 3, 4], [5, 6, 7, 8], 2, 2, 2);
+sm = ai_softmax([1.0, 4.0, 1.0]);
+ln = ai_layer_norm([2.0, 4.0, 6.0], 0.00001);
+at = ai_attention_step([1.0, 0.0], [1.0, 0.0, 0.0, 1.0], [10.0, 20.0, 0.0, 0.0], 2);
+print mm["result"][0];
+print sm["argmax"];
+print (sm["max_prob"] > 0.8);
+print ln["mean"];
+print at["dim"];
+print (at["output"][0] > 6.5);
+end]=])
+    set(expected_stdout "19\n1\n1\n4\n2\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v580_hpixel_parse_meta_and_client")
+    set(source [=[start
+hp_src = "store AppStore { count = 0 }\ncomponent Showcase {\n  state query = \"\"\n  derived doubleCount = count * 2\n  resource docsRes = fetch(\"/api/docs\")\n  route \"/dashboard\" (p) { }\n}";
+mt = hpixel_parse_meta(hp_src);
+rc = hpixel_emit_rpc_client({"base_url": "http://127.0.0.1:8080", "out_path": "${TEST_BINARY_DIR}/v58_gj_rpc.js"});
+print mt["component"];
+print mt["states"][0];
+print mt["stores"][0];
+print mt["routes"][0];
+print (mt["reactive_count"] >= 4);
+print rc["wrote_file"];
+print (shodho(rc["code"], "streamChat") >= 0);
+end]=])
+    set(expected_stdout "Showcase\nquery\nAppStore\n/dashboard\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v580_hpixel_serve_spa_rpc_sse")
+    set(source [=[start
+sv = hpixel_serve(0, "${TEST_BINARY_DIR}", {"once": 1, "app_name": "HPixelDemo"});
+print sv["bound"];
+print (sv["port"] > 0);
+print sv["requests_served"];
+print sv["spa_served"];
+print sv["rpc_ok"];
+print sv["sse_streamed"];
+end]=])
+    set(expected_stdout "1\n1\n3\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v580_cli_hpixel_serve")
+    set(source [=[start
+end]=])
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    file(WRITE "${source_path}" "${source}")
+    execute_process(
+        COMMAND "${PROGRAM}" "hpixel:serve" "${TEST_BINARY_DIR}" "--port" "0" "--once"
+        RESULT_VARIABLE actual_status
+        OUTPUT_FILE "${TEST_BINARY_DIR}/${TEST_CASE}.stdout"
+        ERROR_FILE "${TEST_BINARY_DIR}/${TEST_CASE}.stderr"
+    )
+    if(NOT actual_status STREQUAL "0")
+        message(FATAL_ERROR "${TEST_CASE}: hpixel:serve failed")
+    endif()
+    file(READ "${TEST_BINARY_DIR}/${TEST_CASE}.stdout" _hout)
+    string(FIND "${_hout}" "[HPixel + GujaratiLang Server v5.8.0]" _m0)
+    string(FIND "${_hout}" "SSE_AI: 1" _m1)
+    if(_m0 EQUAL -1 OR _m1 EQUAL -1)
+        message(FATAL_ERROR "${TEST_CASE}: unexpected output '${_hout}'")
+    endif()
+    return()
+
+elseif(TEST_CASE STREQUAL "v580_trilingual_v580_roman")
+    set(source [=[aavo
+ch = rag_khand_banavo("HPixel plus GujaratiLang reactive AI engine.", 24, 4);
+ix = rag_sankar_suchi(ch);
+hs = rag_sankar_shodh(ix, "HPixel", 1);
+sm = ai_softmax_ganatari([0.2, 1.8]);
+mt = hpixel_mahiti("component Demo { state x = 1 }");
+chhapo (hs["count"] >= 1);
+chhapo sm["argmax"];
+chhapo mt["component"];
+aavjo]=])
+    set(expected_stdout "1\n1\nDemo\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v580_trilingual_v580_gujarati")
+    set(source [=[આવો
+ખ = રેગ_ખંડ_બનાવો("એચપિક્સેલ અને ગુજરાતી લેંગ્વેજ એઆઈ.", 32, 4);
+સ = રેગ_સંકર_સૂચિ(ખ);
+શ = રેગ_સંકર_શોધ(સ, "એચપિક્સેલ", 1);
+મ = એઆઈ_સોફ્ટમેક્સ([0.1, 2.5]);
+હ = એચપિક્સેલ_માહિતી("component GujUI { state v = 2 }");
+છાપો (શ["count"] >= 1);
+છાપો મ["argmax"];
+છાપો હ["component"];
+આવજો]=])
+    set(expected_stdout "1\n1\nGujUI\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v580_kit_ai_rag_agent_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:ai-rag-agent" "${TEST_BINARY_DIR}/v58_kit_rag" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v58_kit_rag/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[AI-RAG-Agent] Hits: 1 | Turn: 1 | Tool: rag_search\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v580_kit_ai_gpu_serve_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:ai-gpu-serve" "${TEST_BINARY_DIR}/v58_kit_gpu_ai" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v58_kit_gpu_ai/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[AI-GPU-Serve] Argmax: 1 | AttDim: 2 | SSE: 1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v580_kit_hpixel_ai_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:hpixel-ai" "${TEST_BINARY_DIR}/v58_kit_hpixel" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v58_kit_hpixel/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[HPixel-AI] Comp: AiAssistant | Served: 3 | SSE: 1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
 
 else()
     message(FATAL_ERROR "Unknown interpreter test case: ${TEST_CASE}")

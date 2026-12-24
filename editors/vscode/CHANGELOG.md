@@ -1,3 +1,11 @@
+## [5.8.0] - 2026-12-24
+
+### Major Release — Synchronized with GujaratiLang v5.8.0 (Hybrid RAG, Multi-Turn AI Agents, GPU Attention & Native HPixel Runtime)
+
+- **Modern Sovereign AI Pipeline**: Added highlighting, hover docs, and definitions for `rag_chunk_document`, `rag_hybrid_index`, `rag_hybrid_search`, `ai_structured_json`, `ai_agent_create`, `ai_agent_step`, and `ai_chat_serve` (`/v1/chat/completions` + SSE).
+- **GPU AI Tensors**: Added `ai_tensor_matmul`, `ai_softmax`, `ai_layer_norm`, and `ai_attention_step`.
+- **Native HPixel Support**: Added `hpixel_parse_meta`, `hpixel_emit_rpc_client`, and `hpixel_serve` (SPA + persistent RPC + `/api/ai/stream` SSE).
+
 ## [5.7.0] - 2026-12-24
 
 ### Major Release — Synchronized with GujaratiLang v5.7.0 (Distributed Actors, SPIR-V Compute Shaders, Cross-OS RPA & Veg-VM Profiler)

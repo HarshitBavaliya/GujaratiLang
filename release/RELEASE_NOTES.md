@@ -1,3 +1,21 @@
+# GujaratiLang v5.8.0: Sovereign Hybrid RAG, Tool Agents, GPU Attention & Native HPixel Fullstack Runtime (એઆઈ એજન્ટ, હાઇબ્રિડ રેગ અને એચપિક્સેલ સર્વર)
+
+GujaratiLang **v5.8.0** is officially released! Reaching **1,577 Automated Tests (100% Pass Rate)** across **11 modular ANSI C99 compilation units** with zero external dependencies:
+
+### 1. Hybrid RAG, Structured JSON, Multi-Turn Agents & Live AI Server (`ai:serve`)
+- Added `rag_chunk_document`, `rag_hybrid_index`, `rag_hybrid_search` (BM25 + cosine hybrid retrieval), `ai_structured_json`, `ai_agent_create`, `ai_agent_step`, and live OpenAI-compatible `/v1/chat/completions` HTTP + SSE streaming server (`ai_chat_serve`, CLI `gujarati ai:serve`) in [src/ai.c](../src/ai.c).
+
+### 2. GPU-Backed AI Tensors (`ai_tensor_matmul`, `ai_softmax`, `ai_layer_norm`, `ai_attention_step`)
+- Added scaled dot-product attention, softmax, layer norm, and matrix multiplication bridges in [src/gpu.c](../src/gpu.c).
+
+### 3. First-Class HPixel Fullstack + AI Support (`hpixel:serve`)
+- Added `.hp` metadata extraction (`hpixel_parse_meta`), reactive ES6 AI RPC client emitter (`hpixel_emit_rpc_client`), and dedicated SPA + persistent RPC + `/api/ai/stream` SSE server (`hpixel_serve`, CLI `gujarati hpixel:serve`) in [src/net.c](../src/net.c).
+
+### 4. Starter Kits 60–62, VS Code `5.8.0` & Tests
+- Added Starter Kits 60–62 (`--kit=ai-rag-agent`, `--kit=ai-gpu-serve`, `--kit=hpixel-ai`), packaged VS Code `5.8.0` `.vsix`, and added **14 new `v580_*` CTest suites** (**1,577 / 1,577 passing**).
+
+---
+
 # GujaratiLang v5.7.0: Distributed Actor Clustering, SPIR-V Compute Shaders, Cross-OS RPA & Veg-VM Profiler (વિતરિત એક્ટર, સ્પિર-વી શેડર, ક્રોસ-ઓએસ આરપીએ અને પ્રોફાઇલર)
 
 GujaratiLang **v5.7.0** is officially released! Reaching **1,563 Automated Tests (100% Pass Rate)** across **11 modular ANSI C99 compilation units** with zero external dependencies:

@@ -1322,4 +1322,11 @@ Value parse_v570_hw_builtins(Parser *parser, Token name, Value *arguments, size_
 int run_cli_vm_cluster(const char *port_str, const char *join_addr, int once_mode);
 int run_cli_vm_profile(const char *src_file, const char *out_json);
 
+/* === GujaratiLang v5.8.0 Shared Prototypes (Hybrid RAG, Multi-Turn AI Agents, GPU Attention & Native HPixel Runtime) === */
+Value parse_v580_ai_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+Value parse_v580_gpu_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+Value parse_v580_net_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+int run_cli_ai_serve(const char *port_str, const char *model_path, int once_mode, int listen_mode);
+int run_cli_hpixel_serve(const char *dist_dir, const char *port_str, int once_mode, int listen_mode);
+
 #endif /* GJ_INTERNAL_H */

@@ -332,11 +332,11 @@ int main(int argc, char **argv)
 #endif
 #endif
     if (argc >= 2 && (strcmp(argv[1], "--version") == 0 || strcmp(argv[1], "-v") == 0)) {
-        printf("5.7.0\n");
+        printf("5.8.0\n");
         return EXIT_SUCCESS;
     }
     if (argc >= 2 && (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "help") == 0 || strcmp(argv[1], "મદદ") == 0)) {
-        printf("GujaratiLang v5.7.0 — The Sovereign Gujarati Programming Language\n");
+        printf("GujaratiLang v5.8.0 — The Sovereign Gujarati Programming Language\n");
         printf("Usage:\n");
         printf("  gujarati <file.gj|file.gjbc>             Run via Veg-VM v5 fast execution path\n");
         printf("  gujarati --vm <file.gj>                  Run explicitly via Veg-VM v5 bytecode engine\n");
@@ -494,6 +494,31 @@ int main(int argc, char **argv)
     }
     if (argc >= 2 && (strcmp(argv[1], "kit:cross-rpa") == 0 || strcmp(argv[1], "new:cross-rpa") == 0)) {
         return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_cross_rpa", "cross-rpa");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:ai-rag-agent") == 0 || strcmp(argv[1], "new:ai-rag-agent") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_ai_rag_agent", "ai-rag-agent");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:ai-gpu-serve") == 0 || strcmp(argv[1], "new:ai-gpu-serve") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_ai_gpu_serve", "ai-gpu-serve");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:hpixel-ai") == 0 || strcmp(argv[1], "new:hpixel-ai") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_hpixel_ai", "hpixel-ai");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "ai:serve") == 0 || strcmp(argv[1], "એઆઈ:સેવા") == 0)) {
+        const char *pstr = NULL, *mstr = NULL;
+        for (int i = 2; i + 1 < argc; i++) {
+            if (strcmp(argv[i], "--port") == 0) pstr = argv[i + 1];
+            else if (strcmp(argv[i], "--model") == 0) mstr = argv[i + 1];
+        }
+        return run_cli_ai_serve(pstr, mstr, v49_argv_has_flag(argc, argv, "--once"), v49_argv_has_flag(argc, argv, "--listen"));
+    }
+    if (argc >= 2 && (strcmp(argv[1], "hpixel:serve") == 0 || strcmp(argv[1], "એચપિક્સેલ:સેવા") == 0)) {
+        const char *pstr = NULL;
+        const char *ddir = (argc >= 3 && argv[2][0] != '-') ? argv[2] : ".";
+        for (int i = 2; i + 1 < argc; i++) {
+            if (strcmp(argv[i], "--port") == 0) pstr = argv[i + 1];
+        }
+        return run_cli_hpixel_serve(ddir, pstr, v49_argv_has_flag(argc, argv, "--once"), v49_argv_has_flag(argc, argv, "--listen"));
     }
     if (argc >= 2 && (strcmp(argv[1], "vm:cluster") == 0 || strcmp(argv[1], "વેગ:ક્લસ્ટર") == 0)) {
         const char *pstr = NULL, *jstr = NULL;

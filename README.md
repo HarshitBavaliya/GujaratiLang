@@ -1,6 +1,6 @@
 # GujaratiLang
 
-**GujaratiLang (`v5.7.0`)** is a trilingual, zero-dependency programming language runtime implemented in modular pure ANSI C99 (**11 source units**), featuring an AST interpreter, the **Veg-VM v5.7** distributed actor cluster, inline cache & bytecode profiler, live **Vidya-DAP** TCP/Stdio VS Code debugger with `setVariable`/hot-reload, **Vulkan SPIR-V GPU Compute Shaders**, **Cross-OS Win32/X11/Quartz RPA & Physical Hardware I/O**, **Satya-GGUF v4** KV-cache inference, **S.A.R.T.H.I. v2**, **HPApiClient v2**, **Android NDK + Veg-WASM ES6** packaging, and an **`--aot` C99 native stdlib compiler**.
+**GujaratiLang (`v5.8.0`)** is a trilingual, zero-dependency programming language runtime implemented in modular pure ANSI C99 (**11 source units**), featuring an AST interpreter, **Hybrid BM25+Vector RAG, Structured JSON & Multi-Turn Tool Agents**, live **`/v1/chat/completions` SSE Server**, **GPU AI Attention/Softmax/LayerNorm**, **Native HPixel Fullstack Server (`hpixel_serve`, `hpixel_parse_meta`, `hpixel_emit_rpc_client`)**, the **Veg-VM v5.7** distributed actor cluster & profiler, live **Vidya-DAP** debugger, **Vulkan SPIR-V GPU Compute Shaders**, **Cross-OS Win32/X11/Quartz RPA**, and an **`--aot` C99 native stdlib compiler**.
 
 New to GujaratiLang? Visit the official website and try the interactive playground at [gujaratilang.hp-square.com](https://gujaratilang.hp-square.com/), or start with the [beginner tutorial](docs/tutorial.md). If
 you use Visual Studio Code, install the
@@ -11,13 +11,22 @@ you use Visual Studio Code, install the
 Whether you are writing applications in GujaratiLang or contributing to the C99 engine itself, explore our comprehensive developer guides:
 
 - 🎮 **[Game Development Guide](docs/GAME_DEV.md)**: Build 2D/3D games with Khel-Window, Khel-2D, Gati v2 physics, Niyantran v2 ECS, Dhwani-SFX, Khel-Web HTML5 bundling, Khel-3D & Underbash-Setu.
-- 🚀 **[Getting Started Guide](docs/GETTING_STARTED.md)**: Quick installation, writing programs across all 3 language styles, REPL usage, and scaffolding projects with the 59 pre-coded starter kits.
+- 🚀 **[Getting Started Guide](docs/GETTING_STARTED.md)**: Quick installation, writing programs across all 3 language styles, REPL usage, and scaffolding projects with the 62 pre-coded starter kits.
 - 🛠️ **[Core Engine Developer Guide](docs/DEVELOPER_GUIDE.md)**: Definitive guide for contributing to the C99 interpreter, compiler, build workflows (MSVC / GCC / Clang), and a step-by-step tutorial on adding new built-in functions.
 - 🏛️ **[Runtime Architecture](docs/ARCHITECTURE.md)**: Deep dive into lexical analysis, recursive descent AST parsing, the tagged union `Value` system, environment scoping, and zero-dependency subsystems.
 - 📖 **[Complete Language Reference](docs/LANGUAGE_REFERENCE.md)**: Exhaustive catalog of trilingual keywords, operators, control flow, object-oriented classes, and standard library built-ins.
 - 🤝 **[Contributing Guidelines](CONTRIBUTING.md)**: Code of conduct, pull request checklist, and quality assurance rules (C99 purity, trilingual parity, 100% test pass rate).
 
 ## Current features
+
+### What's New in v5.8.0: Sovereign Hybrid RAG, Tool-Calling AI Agents, GPU Attention & Native HPixel Fullstack Runtime (1,577 Automated Tests Milestone)
+
+GujaratiLang **v5.8.0** expands its local AI capabilities and introduces dedicated first-class backend & reactive bridge support for [HPixel](https://github.com/HarshitBavaliya/hpixel), reaching **1,577 Automated Tests (100% Pass Rate)** across **11 modular C99 files** with zero external dependencies:
+
+- **Hybrid RAG, Structured JSON & Multi-Turn Tool Agents (`rag_chunk_document`, `rag_hybrid_index`, `rag_hybrid_search`, `ai_structured_json`, `ai_agent_create`, `ai_agent_step`, `ai_chat_serve`, `gujarati ai:serve`)**: Document chunker, BM25 + cosine vector hybrid search, schema-constrained JSON output, stateful tool-calling agents, and a live `/v1/chat/completions` HTTP + SSE streaming server.
+- **GPU AI Tensors & Scaled Dot-Product Attention (`ai_tensor_matmul`, `ai_softmax`, `ai_layer_norm`, `ai_attention_step`)**: Pure-C99 numerical attention, layer normalization, softmax, and matrix kernels integrated with `src/gpu.c`.
+- **Native HPixel Bridge (`hpixel_parse_meta`, `hpixel_emit_rpc_client`, `hpixel_serve`, `gujarati hpixel:serve`)**: Scans `.hp` components/states/stores/routes/resources, emits reactive ES6 `createGjAiClient` with `streamChat()` & `ragQuery()`, and serves static/SPA bundles alongside `/api/health`, `/api/rpc/*`, `/api/state/*`, and `/api/ai/stream` SSE.
+- **Starter Kits 60–62 & Test Suite**: `--kit=ai-rag-agent`, `--kit=ai-gpu-serve`, and `--kit=hpixel-ai`, plus **14 new `v580_*` CTest suites** (**1,577 total**).
 
 ### What's New in v5.7.0: Distributed Actor Clustering, SPIR-V Compute Shaders, Cross-OS RPA & Veg-VM Profiler (1,563 Automated Tests Milestone)
 

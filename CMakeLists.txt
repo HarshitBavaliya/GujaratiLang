@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 if(POLICY CMP0091)
     cmake_policy(SET CMP0091 NEW)
 endif()
-project(gujaratilang VERSION 5.7.0 LANGUAGES C)
+project(gujaratilang VERSION 5.8.0 LANGUAGES C)
 
 include(CTest)
 
@@ -1587,7 +1587,21 @@ if(BUILD_TESTING)
             v570_trilingual_v570_gujarati
             v570_kit_actor_cluster_run
             v570_kit_gpu_spirv_run
-            v570_kit_cross_rpa_run)
+            v570_kit_cross_rpa_run
+            v580_version_cli_580
+            v580_rag_chunk_and_hybrid_search
+            v580_ai_structured_json_and_agent
+            v580_ai_chat_serve_sse_loopback
+            v580_cli_ai_serve
+            v580_gpu_ai_softmax_layernorm_attn
+            v580_hpixel_parse_meta_and_client
+            v580_hpixel_serve_spa_rpc_sse
+            v580_cli_hpixel_serve
+            v580_trilingual_v580_roman
+            v580_trilingual_v580_gujarati
+            v580_kit_ai_rag_agent_run
+            v580_kit_ai_gpu_serve_run
+            v580_kit_hpixel_ai_run)
         add_test(
             NAME ${test_case}
             COMMAND "${CMAKE_COMMAND}"

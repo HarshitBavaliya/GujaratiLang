@@ -79,7 +79,14 @@ const BUILTIN_DOCS = [
   { name: "gpu_shader_compile_spirv", sig: "gpu_shader_compile_spirv(expr, opts)", doc: "Compile a compute kernel expression directly into a validated SPIR-V 1.0 binary module." },
   { name: "gpu_dispatch_kernel", sig: "gpu_dispatch_kernel(pipeline, buffers, workgroups, out_buf)", doc: "Dispatch a compiled SPIR-V GPU compute pipeline across workgroups." },
   { name: "hw_rpa_capabilities", sig: "hw_rpa_capabilities()", doc: "Inspect Win32 SendInput/UIA, Linux X11/XTest/Wayland, and macOS Quartz/AX RPA readiness." },
-  { name: "hw_camera_stream_step", sig: "hw_camera_stream_step(camera_index, opts)", doc: "Advance live camera frame stream capture and emit RGB sample/checksum." }
+  { name: "hw_camera_stream_step", sig: "hw_camera_stream_step(camera_index, opts)", doc: "Advance live camera frame stream capture and emit RGB sample/checksum." },
+  { name: "rag_chunk_document", sig: "rag_chunk_document(text, chunk_size, overlap)", doc: "Split document text into overlapping chunks for Hybrid RAG indexing." },
+  { name: "rag_hybrid_search", sig: "rag_hybrid_search(index, query, top_k)", doc: "Execute fused BM25 + cosine vector hybrid retrieval over indexed documents." },
+  { name: "ai_agent_create", sig: "ai_agent_create(name, tools, opts)", doc: "Create a stateful multi-turn GujaratiLang AI tool-calling agent." },
+  { name: "ai_chat_serve", sig: "ai_chat_serve(port, opts)", doc: "Serve live OpenAI-compatible /v1/chat/completions + SSE streaming over HTTP." },
+  { name: "ai_attention_step", sig: "ai_attention_step(q, k, v, dim)", doc: "Execute scaled dot-product attention over query, key, and value tensors." },
+  { name: "hpixel_parse_meta", sig: "hpixel_parse_meta(hp_source_or_path)", doc: "Extract component, state, derived, store, router, and resource metadata from HPixel (.hp) code." },
+  { name: "hpixel_serve", sig: "hpixel_serve(port, dist_dir, opts)", doc: "Serve HPixel SPA static bundles, persistent JSON RPC, and live AI SSE streams." }
 ];
 
 const KEYWORDS = [

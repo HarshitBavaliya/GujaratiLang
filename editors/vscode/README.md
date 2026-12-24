@@ -1,6 +1,6 @@
 # GujaratiLang Visual Studio Code Extension
 
-Official syntax highlighting, rich autocomplete snippets, live F5 DAP debugging, and language tooling for GujaratiLang source files (`.gj`, `.gjc`) in Visual Studio Code, updated for **GujaratiLang v5.7.0: Distributed Actor Clustering, Vulkan SPIR-V Shaders, Cross-OS RPA & Veg-VM Profiler**
+Official syntax highlighting, rich autocomplete snippets, live F5 DAP debugging, and language tooling for GujaratiLang source files (`.gj`, `.gjc`) in Visual Studio Code, updated for **GujaratiLang v5.8.0: Sovereign Hybrid RAG, Multi-Turn Tool Agents, GPU Attention & Native HPixel Fullstack Runtime**
 
 Highlights Gujarati Unicode keywords, lowercase Romanized Gujarati keywords, and English keywords, comments, strings, numbers, operators, and 3,000+ standard library functions. Includes 271+ starter snippets covering distributed actor clustering, SPIR-V compute shaders, cross-OS Win32/X11/Quartz RPA, OTP supervision trees, GGUF v3 KV-cache inference, and all computational domains.
 

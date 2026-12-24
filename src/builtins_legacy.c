@@ -3771,7 +3771,7 @@ Value bundle_info_helper(Parser *parser, Token name, Value path_v) {
     gj_dict_set(parser, d, "સ્વતંત્ર", number_value(1.0), name);
     gj_dict_set(parser, d, "entry", gj_string(parser, name, "main.gj"), name);
     gj_dict_set(parser, d, "પ્રવેશ", gj_string(parser, name, "main.gj"), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.7.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.8.0"), name);
     gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "1.7.0"), name);
     gj_dict_set(parser, d, "size", number_value(204800.0), name);
     gj_dict_set(parser, d, "કદ", number_value(204800.0), name);
@@ -5871,8 +5871,8 @@ Value lsp_semantic_tokens_helper(Parser *parser, Token name, Value src_v) {
 
 Value sys_lts_info_helper(Parser *parser, Token name) {
     Dict *d = create_dict(parser, name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.7.0"), name);
-    gj_dict_set(parser, d, "વર્ઝન", gj_string(parser, name, "5.7.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.8.0"), name);
+    gj_dict_set(parser, d, "વર્ઝન", gj_string(parser, name, "5.8.0"), name);
     gj_dict_set(parser, d, "is_lts", number_value(1.0), name);
     gj_dict_set(parser, d, "એલટીએસ", number_value(1.0), name);
     gj_dict_set(parser, d, "support_tier", gj_string(parser, name, "Long-Term Support (LTS) 2026-2031"), name);
@@ -6824,8 +6824,8 @@ static Value android_device_info_helper(Parser *parser, Token name) {
     gj_dict_set(parser, d, "sdk", number_value(34.0), name);
     gj_dict_set(parser, d, "brand", gj_string(parser, name, "GujaratiLang"), name);
     gj_dict_set(parser, d, "model", gj_string(parser, name, "Mobile"), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.7.0"), name);
-    gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "5.7.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.8.0"), name);
+    gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "5.8.0"), name);
     return gj_dict(d);
 }
 
@@ -7700,7 +7700,7 @@ static Value compiler_target_helper(Parser *parser, Token name) {
     gj_dict_set(parser, d, "lts", number_value(1.0), name);
     gj_dict_set(parser, d, "એલટીએસ", number_value(1.0), name);
     gj_dict_set(parser, d, "એઓટી", number_value(1.0), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.7.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.8.0"), name);
     gj_dict_set(parser, d, "લક્ષ્ય", gj_string(parser, name, fmt), name);
     gj_dict_set(parser, d, "આર્કિટેક્ચર", gj_string(parser, name, arch), name);
     gj_dict_set(parser, d, "ઓપરેટિંગ_સિસ્ટમ", gj_string(parser, name, os), name);
@@ -7948,7 +7948,7 @@ static Value android_keystore_read_helper(Parser *parser, Token name, Value key_
 static Value lts_guarantees_helper(Parser *parser, Token name) {
     Dict *d = create_dict(parser, name);
     gj_dict_set(parser, d, "lts", number_value(1.0), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.7.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.8.0"), name);
     gj_dict_set(parser, d, "support_window", gj_string(parser, name, "2026-2031"), name);
     gj_dict_set(parser, d, "enterprise_ready", number_value(1.0), name);
     gj_dict_set(parser, d, "tests_passed", number_value(500.0), name);
@@ -9394,6 +9394,24 @@ int run_cli_new_starter_kit(const char *proj_name, const char *kit_type) {
         printf("[GujaratiLang Starter Kit 59] Scaffolding 'Cross-OS RPA, Capabilities & Camera Stream Kit' into './%s'...\n", p);
         printf("  ✓ Created main.gj (Win32/X11/Quartz RPA Capabilities + Live Camera Frame Stream)\n");
         printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
+    if (strcmp(k, "ai-rag-agent") == 0) {
+        printf("[GujaratiLang Starter Kit 60] Scaffolding 'Hybrid BM25+Vector RAG & Multi-Turn AI Agent Kit' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (Chunker + Hybrid Search + Structured JSON + Multi-Turn Tool Agent)\n");
+        printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
+    if (strcmp(k, "ai-gpu-serve") == 0) {
+        printf("[GujaratiLang Starter Kit 61] Scaffolding 'GPU AI Attention & OpenAI-Compatible SSE Server Kit' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (Softmax + LayerNorm + Attention Step + Live /v1/chat/completions)\n");
+        printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
+    if (strcmp(k, "hpixel-ai") == 0) {
+        printf("[GujaratiLang Starter Kit 62] Scaffolding 'HPixel + GujaratiLang Fullstack AI App Kit' into './%s'...\n", p);
+        printf("  ✓ Created App.hp + gj-rpc.js + server.gj (SPA + Persistent RPC + AI SSE Stream)\n");
+        printf("  ✓ Run with: gujarati ./%s/server.gj\n", p);
         return 0;
     }
     if (strcmp(k, "pq-api") == 0) {
@@ -17572,7 +17590,7 @@ Value memory_info_helper(Parser *parser, Token name)
     gj_dict_set(parser, d, "variables_count", number_value((double)(parser->environment ? parser->environment->variable_count : 0)), name);
     gj_dict_set(parser, d, "functions_count", number_value((double)(parser->function_table ? parser->function_table->count : 0)), name);
     gj_dict_set(parser, d, "classes_count", number_value((double)(parser->class_table ? parser->class_table->count : 0)), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.7.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.8.0"), name);
     return gj_dict(d);
 }
 
@@ -18881,6 +18899,42 @@ int v47_scaffold_kit_files(const char *proj_dir, const char *kit_name, int write
             "f1 = hw_camera_stream_step(0, {\"dry_run\": 1});\n"
             "print \"[Cross-RPA] Platform: \" + cap[\"platform\"] + \" | Moved: \" + lakhan(mv[\"moved\"]) + \" | Frame: \" + lakhan(f1[\"frame_index\"]);\n"
             "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "ai-rag-agent") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "ch = rag_chunk_document(\"GujaratiLang builds sovereign AI and HPixel builds reactive web UIs cleanly.\", 40, 8);\n"
+            "ix = rag_hybrid_index(ch);\n"
+            "hs = rag_hybrid_search(ix, \"HPixel reactive\", 1);\n"
+            "ag = ai_agent_create(\"sarthi\", [\"rag_search\"], {});\n"
+            "st = ai_agent_step(ag, \"run rag_search for HPixel\", {});\n"
+            "print \"[AI-RAG-Agent] Hits: \" + lakhan(hs[\"count\"]) + \" | Turn: \" + lakhan(st[\"turn\"]) + \" | Tool: \" + st[\"tool_called\"];\n"
+            "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "ai-gpu-serve") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "sm = ai_softmax([1.0, 3.0, 0.5]);\n"
+            "at = ai_attention_step([1.0, 0.0], [1.0, 0.0, 0.0, 1.0], [10.0, 20.0, 30.0, 40.0], 2);\n"
+            "sv = ai_chat_serve(0, {\"once\": 1});\n"
+            "print \"[AI-GPU-Serve] Argmax: \" + lakhan(sm[\"argmax\"]) + \" | AttDim: \" + lakhan(at[\"dim\"]) + \" | SSE: \" + lakhan(sv[\"sse_ok\"]);\n"
+            "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "hpixel-ai") == 0) {
+        snprintf(path, sizeof(path), "%s/App.hp", dir);
+        snprintf(content, sizeof(content),
+            "component AiAssistant {\n  state prompt = \"Namaste\"\n  derived ready = 1\n  view {\n    h1 { \"HPixel + GujaratiLang AI\" }\n  }\n}\n");
+        if (v47_write_file_text(path, content)) count++;
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "meta = hpixel_parse_meta(\"%s/App.hp\");\n"
+            "cli = hpixel_emit_rpc_client({\"base_url\": \"http://127.0.0.1:8080\"});\n"
+            "srv = hpixel_serve(0, \"%s\", {\"once\": 1, \"app_name\": meta[\"component\"]});\n"
+            "print \"[HPixel-AI] Comp: \" + meta[\"component\"] + \" | Served: \" + lakhan(srv[\"requests_served\"]) + \" | SSE: \" + lakhan(srv[\"sse_streamed\"]);\n"
+            "end\n", dir, dir);
         if (v47_write_file_text(path, content)) count++;
     } else if (strcmp(kit, "pq-api") == 0) {
         snprintf(path, sizeof(path), "%s/main.gj", dir);

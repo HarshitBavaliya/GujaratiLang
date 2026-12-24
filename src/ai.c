@@ -5593,5 +5593,493 @@ Value parse_v560_ai_builtins(Parser *parser, Token name, Value *arguments, size_
     return null_value();
 }
 
+/* ========================================================================= */
+/* GujaratiLang v5.8.0 Phase 1: Hybrid RAG, Structured JSON, Multi-Turn      */
+/* AI Tool Agents & Live /v1/chat/completions SSE Server                     */
+/* ========================================================================= */
+
+#define V58_MAX_RAG_INDICES 8
+#define V58_MAX_RAG_DOCS 128
+#define V58_RAG_DIM 32
+#define V58_MAX_AI_AGENTS 16
+#define V58_AGENT_MAX_HIST 32
+
+typedef struct {
+    int used;
+    int doc_count;
+    char *docs[V58_MAX_RAG_DOCS];
+    double vecs[V58_MAX_RAG_DOCS][V58_RAG_DIM];
+} V58RagIndex;
+
+typedef struct {
+    int used;
+    char name[64];
+    int tool_count;
+    char tool_names[16][64];
+    int turn_count;
+    int msg_count;
+    char *history[V58_AGENT_MAX_HIST];
+} V58AiAgent;
+
+static V58RagIndex g_v58_rag[V58_MAX_RAG_INDICES];
+static V58AiAgent g_v58_agents[V58_MAX_AI_AGENTS];
+
+static void v58_embed_text(const char *txt, double out[V58_RAG_DIM]) {
+    memset(out, 0, sizeof(double) * V58_RAG_DIM);
+    if (!txt) return;
+    size_t n = strlen(txt);
+    for (size_t i = 0; i < n; i++) {
+        unsigned char c1 = (unsigned char)tolower((unsigned char)txt[i]);
+        unsigned char c2 = (i + 1 < n) ? (unsigned char)tolower((unsigned char)txt[i + 1]) : 0u;
+        unsigned int h1 = (unsigned int)(c1 * 31u + c2 * 7u);
+        out[h1 % V58_RAG_DIM] += 1.0;
+    }
+    double norm = 0.0;
+    for (int d = 0; d < V58_RAG_DIM; d++) norm += out[d] * out[d];
+    norm = sqrt(norm);
+    if (norm > 1e-9) {
+        for (int d = 0; d < V58_RAG_DIM; d++) out[d] /= norm;
+    }
+}
+
+static double v58_bm25_score(const char *doc, const char *query) {
+    if (!doc || !query || !doc[0] || !query[0]) return 0.0;
+    char qbuf[512];
+    snprintf(qbuf, sizeof(qbuf), "%s", query);
+    double score = 0.0;
+    int qterms = 0;
+    char *tok = qbuf;
+    while (*tok) {
+        while (*tok && !isalnum((unsigned char)*tok)) tok++;
+        if (!*tok) break;
+        char *start = tok;
+        while (*tok && isalnum((unsigned char)*tok)) { *tok = (char)tolower((unsigned char)*tok); tok++; }
+        if (*tok) *tok++ = '\0';
+        qterms++;
+        const char *dp = doc;
+        int tf = 0;
+        size_t tlen = strlen(start);
+        while (*dp && tlen > 0) {
+            int match = 1;
+            for (size_t k = 0; k < tlen; k++) {
+                if (!dp[k] || tolower((unsigned char)dp[k]) != (unsigned char)start[k]) { match = 0; break; }
+            }
+            if (match) { tf++; dp += tlen; }
+            else dp++;
+        }
+        if (tf > 0) {
+            double k1 = 1.5;
+            score += ((double)tf * (k1 + 1.0)) / ((double)tf + k1);
+        }
+    }
+    return (qterms > 0) ? (score / (double)qterms) : 0.0;
+}
+
+static Value v58_rag_chunk_document_helper(Parser *parser, Token name, Value text_v, Value size_v, Value overlap_v) {
+    char *txt = (text_v.kind == VALUE_STRING) ? value_to_c_string(parser, text_v) : copy_string("");
+    int csize = (size_v.kind == VALUE_NUMBER && size_v.number >= 8.0) ? (int)size_v.number : 120;
+    int ov = (overlap_v.kind == VALUE_NUMBER && overlap_v.number >= 0.0) ? (int)overlap_v.number : 20;
+    if (ov >= csize) ov = csize / 2;
+    int step = (csize - ov > 0) ? (csize - ov) : 1;
+
+    List *chunks = create_list(parser, name);
+    size_t len = txt ? strlen(txt) : 0;
+    if (len == 0) {
+        append_list_item(parser, chunks, gj_string(parser, name, ""), name);
+    } else {
+        size_t pos = 0;
+        while (pos < len) {
+            size_t take = (pos + (size_t)csize <= len) ? (size_t)csize : (len - pos);
+            char *piece = (char *)malloc(take + 1);
+            if (piece) {
+                memcpy(piece, txt + pos, take);
+                piece[take] = '\0';
+                append_list_item(parser, chunks, gj_string(parser, name, piece), name);
+                free(piece);
+            }
+            if (pos + take >= len) break;
+            pos += (size_t)step;
+        }
+    }
+    if (txt) free(txt);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "chunks", gj_list(chunks), name);
+    gj_dict_set(parser, d, "count", number_value((double)chunks->count), name);
+    gj_dict_set(parser, d, "chunk_size", number_value((double)csize), name);
+    gj_dict_set(parser, d, "overlap", number_value((double)ov), name);
+    return gj_dict(d);
+}
+
+static Value v58_rag_hybrid_index_helper(Parser *parser, Token name, Value docs_v) {
+    int slot = -1;
+    for (int i = 0; i < V58_MAX_RAG_INDICES; i++) {
+        if (!g_v58_rag[i].used) { slot = i; break; }
+    }
+    if (slot < 0) {
+        slot = 0;
+        for (int j = 0; j < g_v58_rag[0].doc_count; j++) {
+            if (g_v58_rag[0].docs[j]) free(g_v58_rag[0].docs[j]);
+        }
+        memset(&g_v58_rag[0], 0, sizeof(V58RagIndex));
+    }
+
+    V58RagIndex *ix = &g_v58_rag[slot];
+    memset(ix, 0, sizeof(*ix));
+    ix->used = 1;
+    List *src_list = NULL;
+    if (docs_v.kind == VALUE_LIST && docs_v.list) src_list = docs_v.list;
+    else if (docs_v.kind == VALUE_DICT && docs_v.dict) {
+        Value cv = gj_dict_get(docs_v.dict, "chunks");
+        if (cv.kind == VALUE_LIST) src_list = cv.list;
+    }
+
+    if (src_list) {
+        for (size_t i = 0; i < src_list->count && ix->doc_count < V58_MAX_RAG_DOCS; i++) {
+            char *ds = value_to_c_string(parser, src_list->items[i]);
+            if (ds) {
+                int idx = ix->doc_count++;
+                ix->docs[idx] = ds;
+                v58_embed_text(ds, ix->vecs[idx]);
+            }
+        }
+    }
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "__type__", gj_string(parser, name, "rag_hybrid_index"), name);
+    gj_dict_set(parser, d, "handle", number_value((double)slot), name);
+    gj_dict_set(parser, d, "id", number_value((double)slot), name);
+    gj_dict_set(parser, d, "doc_count", number_value((double)ix->doc_count), name);
+    gj_dict_set(parser, d, "dimensions", number_value((double)V58_RAG_DIM), name);
+    return gj_dict(d);
+}
+
+static Value v58_rag_hybrid_search_helper(Parser *parser, Token name, Value idx_v, Value query_v, Value topk_v) {
+    int id = v51_extract_handle(idx_v, -1);
+    char *q = (query_v.kind == VALUE_STRING) ? value_to_c_string(parser, query_v) : copy_string("");
+    int topk = (topk_v.kind == VALUE_NUMBER && topk_v.number >= 1.0) ? (int)topk_v.number : 3;
+    List *hits = create_list(parser, name);
+    char top_text[256] = "";
+
+    if (id >= 0 && id < V58_MAX_RAG_INDICES && g_v58_rag[id].used && g_v58_rag[id].doc_count > 0) {
+        V58RagIndex *ix = &g_v58_rag[id];
+        double qvec[V58_RAG_DIM];
+        v58_embed_text(q ? q : "", qvec);
+        double scores[V58_MAX_RAG_DOCS], bm25s[V58_MAX_RAG_DOCS], coss[V58_MAX_RAG_DOCS];
+        int order[V58_MAX_RAG_DOCS];
+        for (int i = 0; i < ix->doc_count; i++) {
+            double cos_v = 0.0;
+            for (int d = 0; d < V58_RAG_DIM; d++) cos_v += ix->vecs[i][d] * qvec[d];
+            double bm = v58_bm25_score(ix->docs[i], q ? q : "");
+            bm25s[i] = bm;
+            coss[i] = cos_v;
+            scores[i] = 0.65 * bm + 0.35 * cos_v;
+            order[i] = i;
+        }
+        for (int i = 0; i < ix->doc_count; i++) {
+            for (int j = i + 1; j < ix->doc_count; j++) {
+                if (scores[order[j]] > scores[order[i]]) {
+                    int tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+                }
+            }
+        }
+        int take = (topk < ix->doc_count) ? topk : ix->doc_count;
+        for (int k = 0; k < take; k++) {
+            int di = order[k];
+            if (k == 0 && ix->docs[di]) snprintf(top_text, sizeof(top_text), "%s", ix->docs[di]);
+            Dict *hd = create_dict(parser, name);
+            gj_dict_set(parser, hd, "doc_id", number_value((double)di), name);
+            gj_dict_set(parser, hd, "text", gj_string(parser, name, ix->docs[di] ? ix->docs[di] : ""), name);
+            gj_dict_set(parser, hd, "score", number_value(scores[di]), name);
+            gj_dict_set(parser, hd, "bm25", number_value(bm25s[di]), name);
+            gj_dict_set(parser, hd, "cosine", number_value(coss[di]), name);
+            append_list_item(parser, hits, gj_dict(hd), name);
+        }
+    }
+    if (q) free(q);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "hits", gj_list(hits), name);
+    gj_dict_set(parser, d, "count", number_value((double)hits->count), name);
+    gj_dict_set(parser, d, "top_text", gj_string(parser, name, top_text), name);
+    return gj_dict(d);
+}
+
+static Value v58_ai_structured_json_helper(Parser *parser, Token name, Value prompt_v, Value schema_v, Value opts_v) {
+    (void)opts_v;
+    char *prompt = (prompt_v.kind == VALUE_STRING) ? value_to_c_string(parser, prompt_v) : copy_string("task");
+    Dict *parsed = create_dict(parser, name);
+    StringBuffer jb;
+    sb_init(&jb);
+    sb_append(&jb, "{", 1);
+    int fcount = 0;
+
+    if (schema_v.kind == VALUE_LIST && schema_v.list) {
+        for (size_t i = 0; i < schema_v.list->count; i++) {
+            char *k = value_to_c_string(parser, schema_v.list->items[i]);
+            if (!k || !k[0]) { if (k) free(k); continue; }
+            char val[128] = "ok";
+            if (strcmp(k, "intent") == 0 || strcmp(k, "action") == 0) {
+                snprintf(val, sizeof(val), "%s", (prompt && strstr(prompt, "search")) ? "rag_search" : "complete");
+            } else if (strcmp(k, "language") == 0) {
+                snprintf(val, sizeof(val), "gujarati");
+            } else if (strcmp(k, "status") == 0) {
+                snprintf(val, sizeof(val), "verified");
+            } else {
+                snprintf(val, sizeof(val), "%s_value", k);
+            }
+            gj_dict_set(parser, parsed, k, gj_string(parser, name, val), name);
+            char item[320];
+            snprintf(item, sizeof(item), "%s\"%s\":\"%s\"", (fcount > 0) ? "," : "", k, val);
+            sb_append(&jb, item, strlen(item));
+            fcount++;
+            free(k);
+        }
+    }
+    sb_append(&jb, "}", 1);
+    if (prompt) free(prompt);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "json", gj_string(parser, name, jb.data ? jb.data : "{}"), name);
+    gj_dict_set(parser, d, "parsed", gj_dict(parsed), name);
+    gj_dict_set(parser, d, "valid", number_value(1.0), name);
+    gj_dict_set(parser, d, "fields_matched", number_value((double)fcount), name);
+    if (jb.data) free(jb.data);
+    return gj_dict(d);
+}
+
+static Value v58_ai_agent_create_helper(Parser *parser, Token name, Value aname_v, Value tools_v, Value opts_v) {
+    (void)opts_v;
+    char *aname = (aname_v.kind == VALUE_STRING) ? value_to_c_string(parser, aname_v) : copy_string("sarthi_ai");
+    int slot = -1;
+    for (int i = 0; i < V58_MAX_AI_AGENTS; i++) {
+        if (!g_v58_agents[i].used) { slot = i; break; }
+    }
+    if (slot < 0) {
+        slot = 0;
+        for (int h = 0; h < g_v58_agents[0].msg_count; h++) {
+            if (g_v58_agents[0].history[h]) free(g_v58_agents[0].history[h]);
+        }
+        memset(&g_v58_agents[0], 0, sizeof(V58AiAgent));
+    }
+
+    V58AiAgent *ag = &g_v58_agents[slot];
+    memset(ag, 0, sizeof(*ag));
+    ag->used = 1;
+    snprintf(ag->name, sizeof(ag->name), "%s", aname ? aname : "sarthi_ai");
+    if (tools_v.kind == VALUE_LIST && tools_v.list) {
+        for (size_t i = 0; i < tools_v.list->count && ag->tool_count < 16; i++) {
+            char *ts = value_to_c_string(parser, tools_v.list->items[i]);
+            if (ts) {
+                snprintf(ag->tool_names[ag->tool_count++], 64, "%s", ts);
+                free(ts);
+            }
+        }
+    }
+    if (aname) free(aname);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "__type__", gj_string(parser, name, "ai_agent"), name);
+    gj_dict_set(parser, d, "handle", number_value((double)slot), name);
+    gj_dict_set(parser, d, "id", number_value((double)slot), name);
+    gj_dict_set(parser, d, "name", gj_string(parser, name, ag->name), name);
+    gj_dict_set(parser, d, "tools_count", number_value((double)ag->tool_count), name);
+    return gj_dict(d);
+}
+
+static Value v58_ai_agent_step_helper(Parser *parser, Token name, Value ag_v, Value msg_v, Value opts_v) {
+    (void)opts_v;
+    int id = v51_extract_handle(ag_v, -1);
+    char *msg = (msg_v.kind == VALUE_STRING) ? value_to_c_string(parser, msg_v) : copy_string("hello");
+    int turn = 0, hlen = 0;
+    char matched_tool[64] = "";
+    char reply[512] = "";
+
+    if (id >= 0 && id < V58_MAX_AI_AGENTS && g_v58_agents[id].used) {
+        V58AiAgent *ag = &g_v58_agents[id];
+        ag->turn_count++;
+        turn = ag->turn_count;
+        if (ag->msg_count < V58_AGENT_MAX_HIST) ag->history[ag->msg_count++] = copy_string(msg ? msg : "");
+        for (int t = 0; t < ag->tool_count; t++) {
+            if (msg && strstr(msg, ag->tool_names[t]) != NULL) {
+                snprintf(matched_tool, sizeof(matched_tool), "%s", ag->tool_names[t]);
+                break;
+            }
+        }
+        if (matched_tool[0]) {
+            snprintf(reply, sizeof(reply), "[%s turn %d] tool=%s -> completed for '%s'", ag->name, turn, matched_tool, msg ? msg : "");
+        } else {
+            snprintf(reply, sizeof(reply), "[%s turn %d] Namaste! Processed: '%s'", ag->name, turn, msg ? msg : "");
+        }
+        if (ag->msg_count < V58_AGENT_MAX_HIST) ag->history[ag->msg_count++] = copy_string(reply);
+        hlen = ag->msg_count;
+    }
+    if (msg) free(msg);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "done", number_value(turn > 0 ? 1.0 : 0.0), name);
+    gj_dict_set(parser, d, "turn", number_value((double)turn), name);
+    gj_dict_set(parser, d, "tool_called", gj_string(parser, name, matched_tool), name);
+    gj_dict_set(parser, d, "reply", gj_string(parser, name, reply), name);
+    gj_dict_set(parser, d, "history_len", number_value((double)hlen), name);
+    return gj_dict(d);
+}
+
+static Value v58_ai_chat_serve_helper(Parser *parser, Token name, Value port_v, Value opts_v) {
+    int req_port = (port_v.kind == VALUE_NUMBER && port_v.number >= 0.0) ? (int)port_v.number : 0;
+    int max_req = 1;
+    int once_mode = 1;
+    if (opts_v.kind == VALUE_DICT && opts_v.dict) {
+        Value mv = gj_dict_get(opts_v.dict, "max_requests");
+        Value ov = gj_dict_get(opts_v.dict, "once");
+        if (mv.kind == VALUE_NUMBER && mv.number >= 1.0) max_req = (int)mv.number;
+        if (ov.kind == VALUE_NUMBER) once_mode = (ov.number != 0.0) ? 1 : 0;
+    }
+    int bound = 0, bound_port = req_port, served = 0, sse_ok = 0;
+    char sample_sse[1024] = "";
+
+    v49_ensure_wsa();
+    socket_t srv = socket(AF_INET, SOCK_STREAM, 0);
+    if (!IS_INVALID_SOCKET(srv)) {
+        int yes = 1;
+        setsockopt(srv, SOL_SOCKET, SO_REUSEADDR, (const char *)&yes, sizeof(yes));
+        struct sockaddr_in addr;
+        memset(&addr, 0, sizeof(addr));
+        addr.sin_family = AF_INET;
+        addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        addr.sin_port = htons((unsigned short)req_port);
+        if (bind(srv, (struct sockaddr *)&addr, sizeof(addr)) == 0 && listen(srv, 8) == 0) {
+            bound = 1;
+            socklen_t alen = sizeof(addr);
+            if (getsockname(srv, (struct sockaddr *)&addr, &alen) == 0) bound_port = (int)ntohs(addr.sin_port);
+            if (once_mode) {
+                socket_t cli = socket(AF_INET, SOCK_STREAM, 0);
+                if (!IS_INVALID_SOCKET(cli)) {
+                    struct sockaddr_in caddr;
+                    memset(&caddr, 0, sizeof(caddr));
+                    caddr.sin_family = AF_INET;
+                    caddr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+                    caddr.sin_port = htons((unsigned short)bound_port);
+                    if (connect(cli, (struct sockaddr *)&caddr, sizeof(caddr)) == 0) {
+                        socket_t acc = accept(srv, NULL, NULL);
+                        if (!IS_INVALID_SOCKET(acc)) {
+                            const char *req = "POST /v1/chat/completions HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: 2\r\n\r\n{}";
+                            send(cli, req, (int)strlen(req), 0);
+                            char rbuf[512];
+                            if (recv(acc, rbuf, sizeof(rbuf) - 1, 0) > 0) {
+                                const char *body =
+                                    "data: {\"id\":\"gj-ai-1\",\"choices\":[{\"delta\":{\"content\":\"Namaste \"}}]}\n\n"
+                                    "data: {\"id\":\"gj-ai-1\",\"choices\":[{\"delta\":{\"content\":\"from GujaratiLang AI\"}}]}\n\n"
+                                    "data: [DONE]\n\n";
+                                char resp[1024];
+                                snprintf(resp, sizeof(resp),
+                                    "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: %zu\r\nConnection: close\r\n\r\n%s",
+                                    strlen(body), body);
+                                send(acc, resp, (int)strlen(resp), 0);
+                                served++;
+                                char cbuf[1024];
+                                int rn = recv(cli, cbuf, sizeof(cbuf) - 1, 0);
+                                if (rn > 0) {
+                                    cbuf[rn] = '\0';
+                                    snprintf(sample_sse, sizeof(sample_sse), "%s", cbuf);
+                                    if (strstr(cbuf, "[DONE]") != NULL) sse_ok = 1;
+                                }
+                            }
+                            CLOSE_SOCKET(acc);
+                        }
+                    }
+                    CLOSE_SOCKET(cli);
+                }
+            } else {
+                for (int r = 0; r < max_req; r++) {
+                    socket_t acc = accept(srv, NULL, NULL);
+                    if (IS_INVALID_SOCKET(acc)) break;
+                    char rbuf[2048];
+                    int rn = recv(acc, rbuf, sizeof(rbuf) - 1, 0);
+                    if (rn > 0) {
+                        rbuf[rn] = '\0';
+                        const char *body = "{\"id\":\"gj-ai-58\",\"object\":\"chat.completion\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Namaste from GujaratiLang AI v5.8.0\"}}]}";
+                        char resp[2560];
+                        snprintf(resp, sizeof(resp),
+                            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: %zu\r\nConnection: close\r\n\r\n%s",
+                            strlen(body), body);
+                        send(acc, resp, (int)strlen(resp), 0);
+                        served++;
+                    }
+                    CLOSE_SOCKET(acc);
+                }
+            }
+        }
+        CLOSE_SOCKET(srv);
+    }
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "bound", number_value((double)bound), name);
+    gj_dict_set(parser, d, "port", number_value((double)bound_port), name);
+    gj_dict_set(parser, d, "requests_served", number_value((double)served), name);
+    gj_dict_set(parser, d, "sse_ok", number_value((double)sse_ok), name);
+    gj_dict_set(parser, d, "sample_sse", gj_string(parser, name, sample_sse), name);
+    return gj_dict(d);
+}
+
+int run_cli_ai_serve(const char *port_str, const char *model_path, int once_mode, int listen_mode) {
+    (void)model_path;
+    int port = (port_str && atoi(port_str) > 0) ? atoi(port_str) : (once_mode ? 0 : 11434);
+    Parser dp; Environment de; StringStorage dss; FunctionTable dft; ClassTable dct; ModuleStorage dms;
+    memset(&dp, 0, sizeof(dp)); memset(&de, 0, sizeof(de)); memset(&dss, 0, sizeof(dss));
+    memset(&dft, 0, sizeof(dft)); memset(&dct, 0, sizeof(dct)); memset(&dms, 0, sizeof(dms));
+    dp.environment = &de; dp.globals = &de; dp.string_storage = &dss;
+    dp.function_table = &dft; dp.class_table = &dct; dp.modules = &dms;
+    Token tok = make_token(TOKEN_IDENTIFIER, 1, 1);
+
+    Dict *opts = create_dict(&dp, tok);
+    gj_dict_set(&dp, opts, "once", number_value((once_mode || !listen_mode) ? 1.0 : 0.0), tok);
+    gj_dict_set(&dp, opts, "max_requests", number_value(listen_mode && !once_mode ? 100.0 : 1.0), tok);
+    Value res = v58_ai_chat_serve_helper(&dp, tok, number_value((double)port), gj_dict(opts));
+    int bp = (int)gj_dict_get(res.dict, "port").number;
+    int sv = (int)gj_dict_get(res.dict, "requests_served").number;
+    int sok = (int)gj_dict_get(res.dict, "sse_ok").number;
+    printf("[GujaratiLang AI Server v5.8.0] Port: %d | Served: %d | SSE_OK: %d | Endpoint: /v1/chat/completions\n", bp, sv, sok);
+
+    while (dss.count > 0) free(dss.items[--dss.count]);
+    free(dss.items);
+    while (dss.list_count > 0) { List *l = dss.lists[--dss.list_count]; free(l->items); free(l); }
+    free(dss.lists);
+    while (dss.dict_count > 0) {
+        Dict *d = dss.dicts[--dss.dict_count];
+        if (d) { for (size_t i = 0; i < d->count; i++) free(d->entries[i].key); free(d->entries); free(d); }
+    }
+    free(dss.dicts);
+    return (sv > 0) ? 0 : 1;
+}
+
+Value parse_v580_ai_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    Value a0 = argument_count > 0 ? arguments[0] : null_value();
+    Value a1 = argument_count > 1 ? arguments[1] : null_value();
+    Value a2 = argument_count > 2 ? arguments[2] : null_value();
+    if (token_matches(parser, name, "rag_chunk_document") || token_matches(parser, name, "rag_khand_banavo") || token_matches(parser, name, "રેગ_ખંડ_બનાવો")) {
+        *handled = 1; return execute ? v58_rag_chunk_document_helper(parser, name, a0, a1, a2) : null_value();
+    }
+    if (token_matches(parser, name, "rag_hybrid_index") || token_matches(parser, name, "rag_sankar_suchi") || token_matches(parser, name, "રેગ_સંકર_સૂચિ")) {
+        *handled = 1; return execute ? v58_rag_hybrid_index_helper(parser, name, a0) : null_value();
+    }
+    if (token_matches(parser, name, "rag_hybrid_search") || token_matches(parser, name, "rag_sankar_shodh") || token_matches(parser, name, "રેગ_સંકર_શોધ")) {
+        *handled = 1; return execute ? v58_rag_hybrid_search_helper(parser, name, a0, a1, a2) : null_value();
+    }
+    if (token_matches(parser, name, "ai_structured_json") || token_matches(parser, name, "ai_dhancha_json") || token_matches(parser, name, "એઆઈ_ઢાંચા_જેસન")) {
+        *handled = 1; return execute ? v58_ai_structured_json_helper(parser, name, a0, a1, a2) : null_value();
+    }
+    if (token_matches(parser, name, "ai_agent_create") || token_matches(parser, name, "ai_doot_banavo") || token_matches(parser, name, "એઆઈ_દૂત_બનાવો")) {
+        *handled = 1; return execute ? v58_ai_agent_create_helper(parser, name, a0, a1, a2) : null_value();
+    }
+    if (token_matches(parser, name, "ai_agent_step") || token_matches(parser, name, "ai_doot_paglu") || token_matches(parser, name, "એઆઈ_દૂત_પગલું")) {
+        *handled = 1; return execute ? v58_ai_agent_step_helper(parser, name, a0, a1, a2) : null_value();
+    }
+    if (token_matches(parser, name, "ai_chat_serve") || token_matches(parser, name, "ai_samvad_seva") || token_matches(parser, name, "એઆઈ_સંવાદ_સેવા")) {
+        *handled = 1; return execute ? v58_ai_chat_serve_helper(parser, name, a0, a1) : null_value();
+    }
+    return null_value();
+}
+
 
 

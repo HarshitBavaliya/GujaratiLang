@@ -1,7 +1,7 @@
 # GujaratiLang project handoff
 
 Use this file to resume work on GujaratiLang in a later session or with another
-coding assistant. It summarizes the project state as of **2026-12-24 (v5.7.0 built & verified locally)**.
+coding assistant. It summarizes the project state as of **2026-12-24 (v5.8.0 built & verified locally)**.
 Recheck `git status`, `CMakeLists.txt`, and Marketplace status before acting
 because versions and workflow status can change.
 
@@ -15,15 +15,27 @@ because versions and workflow status can change.
 
 ---
 
-## Current state (v5.7.0 built & verified locally)
+## Current state (v5.8.0 built & verified locally)
 
-- **Build version:** `5.7.0` across 11 modular C99 files (`CMakeLists.txt`, `src/gj_internal.h`, `src/gpu.c`, `src/win32_hw.c`, etc.), with **1,563 CTest cases** (`1,551` unit/feature + `12` example tests).
-- **VS Code extension:** Updated to `v5.7.0` with F5 `Vidya-DAP` hot-reload and distributed/SPIR-V/RPA docs ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js`, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`).
+- **Build version:** `5.8.0` across 11 modular C99 files (`CMakeLists.txt`, `src/gj_internal.h`, `src/gpu.c`, `src/win32_hw.c`, etc.), with **1,577 CTest cases** (`1,565` unit/feature + `12` example tests).
+- **VS Code extension:** Updated to `v5.8.0` with Hybrid RAG/Agents/Attention & HPixel syntax/hover docs ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js`, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`).
 - **Website & docs:** Updated [docs/GETTING_STARTED.md](file:///D:/gujaratilang/docs/GETTING_STARTED.md), [README.md](file:///D:/gujaratilang/README.md), [release/RELEASE_NOTES.md](file:///D:/gujaratilang/release/RELEASE_NOTES.md), and the `website/` portal (`index.html`, `docs.html`, `history.html`, `sitemap.xml`).
   ```powershell
   code --install-extension HarshitBavaliya.gujarati
   ```
 - **Website & docs:** Official portal & playground at <https://gujaratilang.hp-square.com/>; developer docs in [docs/](file:///D:/gujaratilang/docs) (`GETTING_STARTED.md`, `GAME_DEV.md`, `LANGUAGE_REFERENCE.md`, `ARCHITECTURE.md`, `DEVELOPER_GUIDE.md`, `LOCAL_LLM_RAG.md`, `SARTHI_JARVIS.md`, `VEGA_DOOT_HPAPICLIENT.md`, `CHALACHITRA_BLENDER.md`, `TEMPLATES_WEB.md`, `TEMPLATES_DESKTOP.md`, `TEMPLATES_ANDROID.md`, `tutorial.md`).
+
+---
+
+## Completed in v5.8.0
+
+**Theme:** *Sovereign Hybrid RAG, Tool Agents, GPU Attention & Native HPixel Fullstack Runtime*  
+**Test Suite Size:** 1,577 Automated Tests (`14` new `v580_*` suites)
+
+- **Hybrid RAG, Structured JSON & Multi-Turn Agents (`src/ai.c`):** `rag_chunk_document`, `rag_hybrid_index`/`search`, `ai_structured_json`, `ai_agent_create`/`step`, and live `/v1/chat/completions` HTTP+SSE server (`ai_chat_serve`, CLI `ai:serve`).
+- **GPU AI Tensors (`src/gpu.c`):** `ai_tensor_matmul`, `ai_softmax`, `ai_layer_norm`, and `ai_attention_step`.
+- **Native HPixel Support (`src/net.c`):** `hpixel_parse_meta`, `hpixel_emit_rpc_client`, and dedicated SPA + persistent JSON RPC + `/api/ai/stream` SSE server (`hpixel_serve`, CLI `hpixel:serve`).
+- **Starter Kits 60–62 & Tests:** `--kit=ai-rag-agent`, `--kit=ai-gpu-serve`, `--kit=hpixel-ai`, VS Code `5.8.0`, and `14` `v580_*` CTest suites (**1,577 / 1,577 passing**).
 
 ---
 
@@ -120,9 +132,9 @@ because versions and workflow status can change.
 
 ---
 
-## Planned Next Release (`v5.8.0`)
+## Planned Next Release (`v5.9.0`)
 
-Future `v5.8.0` focus candidates: live multi-host Raft state replication for `vm_cluster_*`, live Vulkan `vkCreateComputePipelines` execution over emitted SPIR-V blobs, and Wayland `libwayland-client` virtual-pointer/portal integration.
+Queued `v5.9.0` systems release: multi-host Raft state replication (`vm_cluster_replicate`, `vm_cluster_elect`), live Vulkan `vkCreateComputePipelines` execution over emitted SPIR-V blobs (`src/gpu.c`), Wayland/AT-SPI + Quartz scroll/keys & live V4L2/MediaFoundation camera probes (`src/win32_hw.c`), plus `Veg-VM` method inline cache & DAP conditional breakpoints (`src/vm.c`, `src/ai.c`).
 
 ---
 
