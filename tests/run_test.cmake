@@ -3189,7 +3189,7 @@ p = platform_nam();
 chhapo (p == "windows" || p == "linux" || p == "macos");
 aavjo
 ]=])
-    set(expected_stdout "5.6.0\n1\n")
+    set(expected_stdout "5.7.0\n1\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "builtin_env")
@@ -3604,7 +3604,7 @@ chhapo 1;
 aavjo
 ]=])
     set(program_arguments "-v")
-    set(expected_stdout "5.6.0\n")
+    set(expected_stdout "5.7.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v120_url_and_static_web")
@@ -3963,7 +3963,7 @@ tr = debug_trace(0);
 chhapo tr;
 aavjo
 ]=])
-    set(expected_stdout "5.6.0\n1\n0\n")
+    set(expected_stdout "5.7.0\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
@@ -3987,7 +3987,7 @@ elseif(TEST_CASE STREQUAL "v140_gujarati_syntax")
 છાપો મેમ["version"];
 આવજો
 ]=])
-    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n5.6.0\n")
+    set(expected_stdout "1\nસુરક્ષિત\n~05X\nXXXXX\n346137\n1\nગુજરાતી\n5.7.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -4907,7 +4907,7 @@ ver = bhasha_avrutti();
 print ver;
 end
 ]=])
-    set(expected_stdout "5.6.0\n1\n1\n5.6.0\n")
+    set(expected_stdout "5.7.0\n1\n1\n5.7.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
@@ -4955,7 +4955,7 @@ elseif(TEST_CASE STREQUAL "v200_gujarati_syntax")
 છાપો ખોટું_મૂલ્ય;
 આવજો
 ]=])
-    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n5.6.0\n1\n1\n0\n")
+    set(expected_stdout "1\n2\n50\n1\n1\n1\n1\n1\n1\nનમસ્તે ગુજરાત!\nmatrix_dot\n5.7.0\n1\n1\n0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5212,7 +5212,7 @@ connected
 હર્ષિત
 ખાતા
 નમસ્તે, ગુજરાતી!
-5.6.0
+5.7.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5354,7 +5354,7 @@ Android
 હર્ષિત
 નમસ્તે ભારત
 દબાવો
-5.6.0
+5.7.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5453,7 +5453,7 @@ elseif(TEST_CASE STREQUAL "v230_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n5.6.0\n")
+    set(expected_stdout "100\n1\n1\nડેસ્કટોપ\nસક્રિય\n/ખાતું\n1\n5.7.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5563,7 +5563,7 @@ elseif(TEST_CASE STREQUAL "v240_gujarati_syntax")
 છાપો આવૃત્તિ;
 આવજો
 ]=])
-    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n5.6.0\n")
+    set(expected_stdout "1\nહર્ષિત\n10\nસમાચાર\n1\n1\nસફળ\nસક્રિય\n/data/data/org.gujaratilang.app/databases/એપ.db\n5.7.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
     set(language_args --language gu)
@@ -5578,7 +5578,7 @@ end
 ]=])
     set(expected_stdout "1
 1
-5.6.0
+5.7.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -5828,7 +5828,7 @@ elseif(TEST_CASE STREQUAL "v250_gujarati_syntax")
 મોકલેલ
 1
 ગુપ્ત_૧૨૩
-5.6.0
+5.7.0
 ")
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -8015,7 +8015,7 @@ print 1;
 end
 ]=])
     set(program_arguments "--version")
-    set(expected_stdout [=[5.6.0
+    set(expected_stdout [=[5.7.0
 ]=])
     set(expected_stderr "")
     set(expect_failure FALSE)
@@ -18677,7 +18677,7 @@ elseif(TEST_CASE STREQUAL "v490_cli_help_v490")
     set(source "start\nend\n")
     set(program_arguments "--help")
     set(expected_stdout [=[
-GujaratiLang v5.6.0 — The Sovereign Gujarati Programming Language
+GujaratiLang v5.7.0 — The Sovereign Gujarati Programming Language
 Usage:
   gujarati <file.gj|file.gjbc>             Run via Veg-VM v5 fast execution path
   gujarati --vm <file.gj>                  Run explicitly via Veg-VM v5 bytecode engine
@@ -21277,7 +21277,7 @@ elseif(TEST_CASE STREQUAL "v520_version_cli_520")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.6.0\n")
+    set(expected_stdout "5.7.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -21679,7 +21679,7 @@ elseif(TEST_CASE STREQUAL "v530_version_cli_530")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.6.0\n")
+    set(expected_stdout "5.7.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -21921,7 +21921,7 @@ elseif(TEST_CASE STREQUAL "v540_version_cli_540")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.6.0\n")
+    set(expected_stdout "5.7.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -22126,7 +22126,7 @@ elseif(TEST_CASE STREQUAL "v550_version_cli_550")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.6.0\n")
+    set(expected_stdout "5.7.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -22507,7 +22507,7 @@ elseif(TEST_CASE STREQUAL "v560_version_cli_560")
     set(source [=[start
 end]=])
     set(program_arguments "--version")
-    set(expected_stdout "5.6.0\n")
+    set(expected_stdout "5.7.0\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
 
@@ -22704,6 +22704,287 @@ elseif(TEST_CASE STREQUAL "v560_kit_win_uia_run")
     set(expected_stdout "[Win-UIA+Cam] Found: 1 | Clicked: 1 | Snap: 1\n")
     set(expected_stderr "")
     set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v570_version_cli_570")
+    set(source [=[start
+end]=])
+    set(program_arguments "--version")
+    set(expected_stdout "5.7.0\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v570_vm_cluster_tcp_failover")
+    set(source [=[start
+cl = vm_cluster_start("127.0.0.1", 0, {});
+jn = vm_cluster_join(cl, "127.0.0.1", cl["port"]);
+sp = vm_actor_remote_spawn(cl, jn["node_id"], "calc", "start\nr = __msg__ * 5;\nend");
+s1 = vm_actor_remote_send(cl, "calc", 8, {});
+s2 = vm_actor_remote_send(cl, "calc", 9, {"simulate_drop": 1});
+ns = vm_cluster_nodes(cl);
+st = vm_cluster_stop(cl);
+print cl["socket_listening"];
+print jn["tcp_verified"];
+print sp["spawned"];
+print s1["tcp_routed"];
+print s1["result"];
+print s2["failover_triggered"];
+print s2["result"];
+print ns["node_count"];
+print st["stopped"];
+end]=])
+    set(expected_stdout "1\n1\n1\n1\n40\n1\n45\n2\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v570_cli_vm_cluster_loopback")
+    set(source [=[start
+end]=])
+    set(program_arguments "vm:cluster" "--port" "0" "--once")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(actual_stdout_path "${TEST_BINARY_DIR}/${TEST_CASE}.stdout")
+    set(actual_stderr_path "${TEST_BINARY_DIR}/${TEST_CASE}.stderr")
+    file(WRITE "${source_path}" "${source}")
+    execute_process(
+        COMMAND "${PROGRAM}" ${program_arguments}
+        RESULT_VARIABLE actual_status
+        OUTPUT_FILE "${actual_stdout_path}"
+        ERROR_FILE "${actual_stderr_path}"
+    )
+    if(NOT actual_status STREQUAL "0")
+        message(FATAL_ERROR "${TEST_CASE}: cluster CLI failed with ${actual_status}")
+    endif()
+    file(READ "${actual_stdout_path}" _clout)
+    string(FIND "${_clout}" "[Veg-VM Cluster v5.7.0]" _m0)
+    string(FIND "${_clout}" "Delivered: 1 | Result: 42" _m1)
+    if(_m0 EQUAL -1 OR _m1 EQUAL -1)
+        message(FATAL_ERROR "${TEST_CASE}: unexpected output '${_clout}'")
+    endif()
+    return()
+
+elseif(TEST_CASE STREQUAL "v570_vm_inline_cache_profiler")
+    set(source [=[start
+vm_profile_start();
+code = "start\nclass Box {\n  constructor(v) {\n    this.val = v;\n  }\n}\nb = new Box(12);\nsum = 0;\ni = 0;\nwhile (i < 5) {\n  sum = sum + b.val;\n  i = i + 1;\n}\nans = sum;\nend";
+r = vm_run(code);
+rep = vm_profile_report("${TEST_BINARY_DIR}/v57_flame.json");
+print r["result"];
+print (rep["total_instructions"] > 10);
+print (rep["ic_hits"] >= 3);
+print rep["wrote_file"];
+print (shodho(rep["flame_json"], "Veg-VM v5.7") >= 0);
+end]=])
+    set(expected_stdout "60\n1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v570_cli_vm_profile")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    set(source [=[start
+x = 10;
+y = x * 3;
+end]=])
+    set(program_arguments "vm:profile" "${source_path}" "${TEST_BINARY_DIR}/v57_cli_prof.json")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+    file(WRITE "${source_path}" "${source}")
+    execute_process(
+        COMMAND "${PROGRAM}" ${program_arguments}
+        RESULT_VARIABLE actual_status
+        OUTPUT_FILE "${TEST_BINARY_DIR}/${TEST_CASE}.stdout"
+        ERROR_FILE "${TEST_BINARY_DIR}/${TEST_CASE}.stderr"
+    )
+    if(NOT actual_status STREQUAL "0")
+        message(FATAL_ERROR "${TEST_CASE}: vm:profile failed")
+    endif()
+    file(READ "${TEST_BINARY_DIR}/${TEST_CASE}.stdout" _pout)
+    string(FIND "${_pout}" "[Veg-VM Profiler v5.7.0]" _m0)
+    if(_m0 EQUAL -1)
+        message(FATAL_ERROR "${TEST_CASE}: unexpected output '${_pout}'")
+    endif()
+    return()
+
+elseif(TEST_CASE STREQUAL "v570_gpu_spirv_compile_validate")
+    set(source [=[start
+sh = gpu_shader_compile_spirv("a * b + c", {"local_size": 64, "out_spv": "${TEST_BINARY_DIR}/v57_kern.spv"});
+vl = gpu_shader_validate(sh);
+print sh["magic"];
+print sh["kernel_op"];
+print (sh["word_count"] >= 15);
+print sh["valid"];
+print vl["valid"];
+print vl["magic_ok"];
+print vl["has_entry_point"];
+end]=])
+    set(expected_stdout "0x07230203\nfma\n1\n1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v570_gpu_pipeline_dispatch_kernels")
+    set(source [=[start
+sh_fma = gpu_shader_compile_spirv("a * b + c", {});
+sh_relu = gpu_shader_compile_spirv("relu", {});
+pl_fma = gpu_pipeline_create(sh_fma, {});
+pl_relu = gpu_pipeline_create(sh_relu, {});
+outb = gpu_buffer_create(4);
+d1 = gpu_dispatch_kernel(pl_fma, [[2, 3, 4, 5], [10, 10, 10, 10], [1, 2, 3, 4]], 2, outb);
+rd = gpu_buffer_read(outb);
+d2 = gpu_dispatch_kernel(pl_relu, [[-5, 3, -1, 8]], 1, null);
+print pl_fma["ready"];
+print d1["dispatched"];
+print d1["threads_invoked"];
+print rd[0];
+print rd[3];
+print d2["result"][0];
+print d2["result"][1];
+end]=])
+    set(expected_stdout "1\n1\n128\n21\n54\n0\n3\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v570_cli_gpu_spirv")
+    set(source [=[start
+end]=])
+    set(program_arguments "gpu:bench" "--spirv")
+    set(source_path "${TEST_BINARY_DIR}/${TEST_CASE}.gj")
+    file(WRITE "${source_path}" "${source}")
+    execute_process(
+        COMMAND "${PROGRAM}" ${program_arguments}
+        RESULT_VARIABLE actual_status
+        OUTPUT_FILE "${TEST_BINARY_DIR}/${TEST_CASE}.stdout"
+        ERROR_FILE "${TEST_BINARY_DIR}/${TEST_CASE}.stderr"
+    )
+    if(NOT actual_status STREQUAL "0")
+        message(FATAL_ERROR "${TEST_CASE}: gpu:bench --spirv failed")
+    endif()
+    file(READ "${TEST_BINARY_DIR}/${TEST_CASE}.stdout" _gout)
+    string(FIND "${_gout}" "[GujaratiLang GPU SPIR-V v5.7.0]" _m0)
+    string(FIND "${_gout}" "0x07230203" _m1)
+    if(_m0 EQUAL -1 OR _m1 EQUAL -1)
+        message(FATAL_ERROR "${TEST_CASE}: unexpected output '${_gout}'")
+    endif()
+    return()
+
+elseif(TEST_CASE STREQUAL "v570_hw_cross_rpa_and_stream")
+    set(source [=[start
+cap = hw_rpa_capabilities();
+s1 = hw_camera_stream_step(0, {"dry_run": 1, "out_bmp": "${TEST_BINARY_DIR}/v57_stream.bmp"});
+s2 = hw_camera_stream_step(0, {"dry_run": 1});
+print (lambai(cap["platform"]) > 0);
+print (lambai(cap["active_backend"]) > 0);
+print s1["ok"];
+print s1["frame_index"];
+print s1["wrote_bmp"];
+print (s2["frame_index"] > s1["frame_index"]);
+end]=])
+    set(expected_stdout "1\n1\n1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v570_vidya_dap_setvar_reload")
+    set(source [=[start
+ds = dap_session_start("start\nx = 10;\ny = x + 5;\nend", [2], {});
+p1 = dap_handle_packet(ds, "{\"seq\":1,\"command\":\"setVariable\",\"arguments\":{\"name\":\"x\",\"value\":\"99\"}}");
+p2 = dap_handle_packet(ds, "{\"seq\":2,\"command\":\"variables\"}");
+p3 = dap_handle_packet(ds, "{\"seq\":3,\"command\":\"reload\"}");
+print (shodho(p1["response_json"], "99") >= 0);
+print (shodho(p2["response_json"], "99") >= 0);
+print (shodho(p3["response_json"], "\"reloaded\":true") >= 0);
+end]=])
+    set(expected_stdout "1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v570_trilingual_v570_roman")
+    set(source [=[aavo
+veg_profile_sharu();
+sh = gpu_shader_spirv("a * b", {});
+vl = gpu_shader_tapas(sh);
+cp = tantra_rpa_kshamta();
+st = hw_camera_pravah(0, {"dry_run": 1});
+rp = veg_profile_aheval();
+chhapo vl["valid"];
+chhapo st["ok"];
+chhapo (lambai(cp["platform"]) > 0);
+chhapo (rp["total_instructions"] >= 0);
+aavjo]=])
+    set(expected_stdout "1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v570_trilingual_v570_gujarati")
+    set(source [=[આવો
+વેગ_પ્રોફાઇલ_શરૂ();
+શ = જીપીયુ_શેડર_સ્પિરવી("a + b", {});
+ત = જીપીયુ_શેડર_તપાસ(શ);
+ક્ષ = તંત્ર_આરપીએ_ક્ષમતા();
+પ = યંત્ર_કેમેરા_પ્રવાહ(0, {"dry_run": 1});
+અ = વેગ_પ્રોફાઇલ_અહેવાલ();
+છાપો ત["valid"];
+છાપો પ["ok"];
+છાપો (લંબાઈ(ક્ષ["platform"]) > 0);
+છાપો (અ["total_instructions"] >= 0);
+આવજો]=])
+    set(expected_stdout "1\n1\n1\n1\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v570_kit_actor_cluster_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:actor-cluster" "${TEST_BINARY_DIR}/v57_kit_cluster" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v57_kit_cluster/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "[Actor-Cluster] TCP: 1 | Delivered: 1 | Val: 32\n")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+
+elseif(TEST_CASE STREQUAL "v570_kit_gpu_spirv_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:gpu-spirv" "${TEST_BINARY_DIR}/v57_kit_spirv" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v57_kit_spirv/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+    execute_process(
+        COMMAND "${PROGRAM}" "${source_path}"
+        RESULT_VARIABLE actual_status
+        OUTPUT_FILE "${TEST_BINARY_DIR}/${TEST_CASE}.stdout"
+        ERROR_FILE "${TEST_BINARY_DIR}/${TEST_CASE}.stderr"
+    )
+    if(NOT actual_status STREQUAL "0")
+        message(FATAL_ERROR "${TEST_CASE}: kit failed")
+    endif()
+    file(READ "${TEST_BINARY_DIR}/${TEST_CASE}.stdout" _kout)
+    string(FIND "${_kout}" "[GPU-SPIRV] Valid: 1 |" _m0)
+    string(FIND "${_kout}" "Y0: 9" _m1)
+    if(_m0 EQUAL -1 OR _m1 EQUAL -1)
+        message(FATAL_ERROR "${TEST_CASE}: unexpected output '${_kout}'")
+    endif()
+    return()
+
+elseif(TEST_CASE STREQUAL "v570_kit_cross_rpa_run")
+    execute_process(COMMAND "${PROGRAM}" "kit:cross-rpa" "${TEST_BINARY_DIR}/v57_kit_rpa" RESULT_VARIABLE _kr)
+    set(source_path "${TEST_BINARY_DIR}/v57_kit_rpa/main.gj")
+    file(READ "${source_path}" source)
+    set(expected_stdout "")
+    set(expected_stderr "")
+    set(expect_failure FALSE)
+    execute_process(
+        COMMAND "${PROGRAM}" "${source_path}"
+        RESULT_VARIABLE actual_status
+        OUTPUT_FILE "${TEST_BINARY_DIR}/${TEST_CASE}.stdout"
+        ERROR_FILE "${TEST_BINARY_DIR}/${TEST_CASE}.stderr"
+    )
+    if(NOT actual_status STREQUAL "0")
+        message(FATAL_ERROR "${TEST_CASE}: kit failed")
+    endif()
+    file(READ "${TEST_BINARY_DIR}/${TEST_CASE}.stdout" _rout)
+    string(FIND "${_rout}" "[Cross-RPA] Platform:" _m0)
+    string(FIND "${_rout}" "Moved: 1 | Frame: 1" _m1)
+    if(_m0 EQUAL -1 OR _m1 EQUAL -1)
+        message(FATAL_ERROR "${TEST_CASE}: unexpected output '${_rout}'")
+    endif()
+    return()
 
 else()
     message(FATAL_ERROR "Unknown interpreter test case: ${TEST_CASE}")

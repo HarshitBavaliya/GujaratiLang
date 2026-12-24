@@ -1,4 +1,34 @@
 {
+  "GujaratiLang Distributed Actor Cluster (v5.7.0)": {
+    "prefix": ["gj-actor-cluster", "vm_cluster_start"],
+    "body": [
+      "cl = vm_cluster_start(\"127.0.0.1\", 0, {});",
+      "jn = vm_cluster_join(cl, \"127.0.0.1\", cl[\"port\"]);",
+      "vm_actor_remote_spawn(cl, jn[\"node_id\"], \"${1:worker}\", \"start\\nr = __msg__ * 2;\\nend\");",
+      "res = vm_actor_remote_send(cl, \"${1:worker}\", ${2:21}, {});",
+      "vm_cluster_stop(cl);"
+    ],
+    "description": "Start a distributed Veg-VM actor cluster, join a peer, spawn a remote actor, and dispatch messages"
+  },
+  "GujaratiLang SPIR-V Compute Pipeline (v5.7.0)": {
+    "prefix": ["gj-gpu-spirv", "gpu_shader_compile_spirv"],
+    "body": [
+      "sh = gpu_shader_compile_spirv(\"${1:a * b + c}\", {\"local_size\": 64});",
+      "pl = gpu_pipeline_create(sh, {});",
+      "dp = gpu_dispatch_kernel(pl, [${2:[1,2,3]}, ${3:[4,5,6]}, ${4:[1,1,1]}], 1, null);"
+    ],
+    "description": "Compile a kernel to SPIR-V 1.0 words and dispatch a GPU compute pipeline"
+  },
+  "GujaratiLang VM Profiler & Cross-RPA (v5.7.0)": {
+    "prefix": ["gj-vm-profile", "vm_profile_start", "hw_rpa_capabilities"],
+    "body": [
+      "vm_profile_start();",
+      "cap = hw_rpa_capabilities();",
+      "frame = hw_camera_stream_step(0, {\"dry_run\": 1});",
+      "rep = vm_profile_report(\"flame.json\");"
+    ],
+    "description": "Profile Veg-VM execution with inline caches and check cross-OS RPA / camera stream"
+  },
   "GujaratiLang program": {
     "prefix": [
       "આ",

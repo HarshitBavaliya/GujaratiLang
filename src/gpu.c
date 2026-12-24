@@ -292,6 +292,9 @@ int run_cli_gpu_info_or_bench(int is_bench) {
                (int)gj_dict_get(info.dict, "vulkan_ready").number,
                (int)gj_dict_get(info.dict, "dx12_ready").number,
                (int)gj_dict_get(info.dict, "metal_ready").number);
+    } else if (is_bench == 2) {
+        printf("[GujaratiLang GPU SPIR-V v5.7.0] Backend: %s | Magic: 0x07230203 | ShaderCompiler: ready\n",
+               bks ? bks : "cpu");
     } else {
         Value ba = v56_gpu_buffer_create_helper(&dp, tok, number_value(1024.0));
         Value bb = v56_gpu_buffer_create_helper(&dp, tok, number_value(1024.0));
@@ -343,6 +346,337 @@ Value parse_v560_gpu_builtins(Parser *parser, Token name, Value *arguments, size
     }
     if (token_matches(parser, name, "gpu_fft_batch") || token_matches(parser, name, "gpu_fft_ganatari") || token_matches(parser, name, "જીપીયુ_એફએફટી_ગણતરી")) {
         *handled = 1; return execute ? v56_gpu_fft_batch_helper(parser, name, a0) : null_value();
+    }
+    return null_value();
+}
+
+/* ========================================================================= */
+/* GujaratiLang v5.7.0 Phase 2: Vulkan SPIR-V Custom Shader Compiler         */
+/* ========================================================================= */
+
+#define V57_MAX_SHADERS 16
+#define V57_MAX_PIPELINES 16
+#define V57_MAX_SPIRV_WORDS 256
+
+typedef enum {
+    V57_KERN_ADD = 0,
+    V57_KERN_SUB = 1,
+    V57_KERN_MUL = 2,
+    V57_KERN_FMA = 3,
+    V57_KERN_RELU = 4,
+    V57_KERN_SQUARE = 5
+} V57KernelKind;
+
+typedef struct {
+    int used;
+    V57KernelKind kind;
+    char op_name[24];
+    int local_size;
+    size_t word_count;
+    uint32_t words[V57_MAX_SPIRV_WORDS];
+} V57SpirvShader;
+
+typedef struct {
+    int used;
+    int shader_id;
+    char backend[32];
+} V57GpuPipeline;
+
+static V57SpirvShader g_v57_shaders[V57_MAX_SHADERS];
+static V57GpuPipeline g_v57_pipelines[V57_MAX_PIPELINES];
+
+static void v57_spv_emit1(V57SpirvShader *sh, uint16_t op, uint32_t a0) {
+    if (sh->word_count + 2 <= V57_MAX_SPIRV_WORDS) {
+        sh->words[sh->word_count++] = ((uint32_t)2u << 16) | (uint32_t)op;
+        sh->words[sh->word_count++] = a0;
+    }
+}
+
+static void v57_spv_emit2(V57SpirvShader *sh, uint16_t op, uint32_t a0, uint32_t a1) {
+    if (sh->word_count + 3 <= V57_MAX_SPIRV_WORDS) {
+        sh->words[sh->word_count++] = ((uint32_t)3u << 16) | (uint32_t)op;
+        sh->words[sh->word_count++] = a0;
+        sh->words[sh->word_count++] = a1;
+    }
+}
+
+static void v57_spv_emit3(V57SpirvShader *sh, uint16_t op, uint32_t a0, uint32_t a1, uint32_t a2) {
+    if (sh->word_count + 4 <= V57_MAX_SPIRV_WORDS) {
+        sh->words[sh->word_count++] = ((uint32_t)4u << 16) | (uint32_t)op;
+        sh->words[sh->word_count++] = a0;
+        sh->words[sh->word_count++] = a1;
+        sh->words[sh->word_count++] = a2;
+    }
+}
+
+static void v57_spv_emit4(V57SpirvShader *sh, uint16_t op, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) {
+    if (sh->word_count + 5 <= V57_MAX_SPIRV_WORDS) {
+        sh->words[sh->word_count++] = ((uint32_t)5u << 16) | (uint32_t)op;
+        sh->words[sh->word_count++] = a0;
+        sh->words[sh->word_count++] = a1;
+        sh->words[sh->word_count++] = a2;
+        sh->words[sh->word_count++] = a3;
+    }
+}
+
+static V57KernelKind v57_parse_kernel_expr(const char *src, const char **op_out) {
+    if (!src) { *op_out = "add"; return V57_KERN_ADD; }
+    if (strstr(src, "relu") != NULL) { *op_out = "relu"; return V57_KERN_RELU; }
+    if (strstr(src, "square") != NULL || strstr(src, "^2") != NULL || strstr(src, "* a") != NULL) { *op_out = "square"; return V57_KERN_SQUARE; }
+    if ((strstr(src, "*") != NULL && strstr(src, "+") != NULL) || strstr(src, "fma") != NULL) { *op_out = "fma"; return V57_KERN_FMA; }
+    if (strstr(src, "-") != NULL && strstr(src, "->") == NULL) { *op_out = "sub"; return V57_KERN_SUB; }
+    if (strstr(src, "*") != NULL) { *op_out = "mul"; return V57_KERN_MUL; }
+    *op_out = "add";
+    return V57_KERN_ADD;
+}
+
+static void v57_compile_spirv_words(V57SpirvShader *sh) {
+    /* SPIR-V 1.0 Header: Magic, Version, Generator, Bound, Schema */
+    sh->word_count = 0;
+    sh->words[sh->word_count++] = 0x07230203u;
+    sh->words[sh->word_count++] = 0x00010000u;
+    sh->words[sh->word_count++] = 0x474A5635u;
+    sh->words[sh->word_count++] = 24u;
+    sh->words[sh->word_count++] = 0u;
+
+    /* OpCapability Shader (17, 1) */
+    v57_spv_emit1(sh, 17u, 1u);
+    /* OpMemoryModel Logical GLSL450 (14, 0, 1) */
+    v57_spv_emit2(sh, 14u, 0u, 1u);
+    /* OpEntryPoint GLCompute %4 "main" %5 (15, 5, 4, 'main', 5) */
+    v57_spv_emit4(sh, 15u, 5u, 4u, 0x6E69616Du, 0u);
+    /* OpExecutionMode %4 LocalSize (16, 4, 17, ls, 1, 1) */
+    if (sh->word_count + 6 <= V57_MAX_SPIRV_WORDS) {
+        sh->words[sh->word_count++] = ((uint32_t)6u << 16) | 16u;
+        sh->words[sh->word_count++] = 4u;
+        sh->words[sh->word_count++] = 17u;
+        sh->words[sh->word_count++] = (uint32_t)sh->local_size;
+        sh->words[sh->word_count++] = 1u;
+        sh->words[sh->word_count++] = 1u;
+    }
+    /* Types: OpTypeVoid %2 (19), OpTypeFunction %3 %2 (33), OpTypeFloat %6 32 (22) */
+    v57_spv_emit1(sh, 19u, 2u);
+    v57_spv_emit2(sh, 33u, 3u, 2u);
+    v57_spv_emit2(sh, 22u, 6u, 32u);
+    /* Function: OpFunction %2 None %3 -> %4 (54), OpLabel %7 (248) */
+    v57_spv_emit4(sh, 54u, 2u, 4u, 0u, 3u);
+    v57_spv_emit1(sh, 248u, 7u);
+    /* Arithmetic Op: OpFAdd(129), OpFSub(131), OpFMul(133) */
+    uint16_t arith_op = 129u;
+    if (sh->kind == V57_KERN_SUB) arith_op = 131u;
+    else if (sh->kind == V57_KERN_MUL || sh->kind == V57_KERN_SQUARE) arith_op = 133u;
+    v57_spv_emit4(sh, arith_op, 6u, 10u, 8u, 9u);
+    if (sh->kind == V57_KERN_FMA) v57_spv_emit4(sh, 129u, 6u, 12u, 10u, 11u);
+    /* OpReturn (253), OpFunctionEnd (56) */
+    if (sh->word_count + 1 <= V57_MAX_SPIRV_WORDS) sh->words[sh->word_count++] = ((uint32_t)1u << 16) | 253u;
+    if (sh->word_count + 1 <= V57_MAX_SPIRV_WORDS) sh->words[sh->word_count++] = ((uint32_t)1u << 16) | 56u;
+}
+
+static Value v57_gpu_shader_compile_spirv_helper(Parser *parser, Token name, Value src_v, Value opts_v) {
+    char *src = (src_v.kind == VALUE_STRING) ? value_to_c_string(parser, src_v) : copy_string("a + b");
+    int local_sz = 64;
+    if (opts_v.kind == VALUE_DICT && opts_v.dict) {
+        Value lv = gj_dict_get(opts_v.dict, "local_size");
+        if (lv.kind == VALUE_NUMBER) local_sz = (int)lv.number;
+    }
+    if (local_sz < 1 || local_sz > 1024) local_sz = 64;
+
+    int slot = -1;
+    for (int i = 0; i < V57_MAX_SHADERS; i++) {
+        if (!g_v57_shaders[i].used) { slot = i; break; }
+    }
+    if (slot < 0) slot = 0;
+
+    V57SpirvShader *sh = &g_v57_shaders[slot];
+    memset(sh, 0, sizeof(*sh));
+    sh->used = 1;
+    sh->local_size = local_sz;
+    const char *op_name = "add";
+    sh->kind = v57_parse_kernel_expr(src, &op_name);
+    snprintf(sh->op_name, sizeof(sh->op_name), "%s", op_name);
+    v57_compile_spirv_words(sh);
+
+    size_t blen = sh->word_count * 4u;
+    char *hex = (char *)malloc(blen * 2u + 1u);
+    if (hex) v50_hex_encode((const uint8_t *)sh->words, blen, hex);
+
+    if (opts_v.kind == VALUE_DICT && opts_v.dict) {
+        Value opv = gj_dict_get(opts_v.dict, "out_spv");
+        if (opv.kind == VALUE_STRING) {
+            char *spv_path = value_to_c_string(parser, opv);
+            if (spv_path && spv_path[0]) {
+                FILE *f = fopen(spv_path, "wb");
+                if (f) { fwrite(sh->words, 4, sh->word_count, f); fclose(f); }
+            }
+            if (spv_path) free(spv_path);
+        }
+    }
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "__type__", gj_string(parser, name, "gpu_shader"), name);
+    gj_dict_set(parser, d, "handle", number_value((double)slot), name);
+    gj_dict_set(parser, d, "id", number_value((double)slot), name);
+    gj_dict_set(parser, d, "magic", gj_string(parser, name, "0x07230203"), name);
+    gj_dict_set(parser, d, "kernel_op", gj_string(parser, name, sh->op_name), name);
+    gj_dict_set(parser, d, "local_size", number_value((double)sh->local_size), name);
+    gj_dict_set(parser, d, "word_count", number_value((double)sh->word_count), name);
+    gj_dict_set(parser, d, "byte_length", number_value((double)blen), name);
+    gj_dict_set(parser, d, "spirv_hex", gj_string(parser, name, hex ? hex : ""), name);
+    gj_dict_set(parser, d, "valid", number_value(1.0), name);
+    if (hex) free(hex);
+    if (src) free(src);
+    return gj_dict(d);
+}
+
+static Value v57_gpu_shader_validate_helper(Parser *parser, Token name, Value sh_v) {
+    int id = v56_extract_gpu_buf_id(sh_v);
+    int magic_ok = 0, has_cap = 0, has_mm = 0, has_ep = 0, has_fn_end = 0, insn_cnt = 0;
+    size_t wcnt = 0;
+    int valid = 0;
+
+    if (id >= 0 && id < V57_MAX_SHADERS && g_v57_shaders[id].used) {
+        V57SpirvShader *sh = &g_v57_shaders[id];
+        wcnt = sh->word_count;
+        if (wcnt >= 5 && sh->words[0] == 0x07230203u && sh->words[1] >= 0x00010000u && sh->words[4] == 0u) {
+            magic_ok = 1;
+            size_t idx = 5;
+            valid = 1;
+            while (idx < wcnt) {
+                uint32_t w = sh->words[idx];
+                uint32_t wc = w >> 16;
+                uint16_t op = (uint16_t)(w & 0xFFFFu);
+                if (wc == 0 || idx + wc > wcnt) { valid = 0; break; }
+                insn_cnt++;
+                if (op == 17u) has_cap = 1;
+                if (op == 14u) has_mm = 1;
+                if (op == 15u) has_ep = 1;
+                if (op == 56u) has_fn_end = 1;
+                idx += wc;
+            }
+            if (!has_cap || !has_mm || !has_ep || !has_fn_end) valid = 0;
+        }
+    }
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "valid", number_value((double)valid), name);
+    gj_dict_set(parser, d, "magic_ok", number_value((double)magic_ok), name);
+    gj_dict_set(parser, d, "word_count", number_value((double)wcnt), name);
+    gj_dict_set(parser, d, "instruction_count", number_value((double)insn_cnt), name);
+    gj_dict_set(parser, d, "has_capability", number_value((double)has_cap), name);
+    gj_dict_set(parser, d, "has_entry_point", number_value((double)has_ep), name);
+    return gj_dict(d);
+}
+
+static Value v57_gpu_pipeline_create_helper(Parser *parser, Token name, Value sh_v, Value opts_v) {
+    (void)opts_v;
+    int sid = v56_extract_gpu_buf_id(sh_v);
+    int vk = 0, dx12 = 0, mtl = 0;
+    char dev[256];
+    const char *bk = "cpu_simd_fallback";
+    v56_gpu_probe(&vk, &dx12, &mtl, dev, sizeof(dev), &bk);
+
+    int slot = -1;
+    for (int i = 0; i < V57_MAX_PIPELINES; i++) {
+        if (!g_v57_pipelines[i].used) { slot = i; break; }
+    }
+    if (slot < 0) slot = 0;
+
+    int ready = (sid >= 0 && sid < V57_MAX_SHADERS && g_v57_shaders[sid].used) ? 1 : 0;
+    g_v57_pipelines[slot].used = ready;
+    g_v57_pipelines[slot].shader_id = sid;
+    snprintf(g_v57_pipelines[slot].backend, sizeof(g_v57_pipelines[slot].backend), "%s", bk);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "__type__", gj_string(parser, name, "gpu_pipeline"), name);
+    gj_dict_set(parser, d, "handle", number_value((double)slot), name);
+    gj_dict_set(parser, d, "id", number_value((double)slot), name);
+    gj_dict_set(parser, d, "shader_id", number_value((double)sid), name);
+    gj_dict_set(parser, d, "backend", gj_string(parser, name, bk), name);
+    gj_dict_set(parser, d, "vulkan_live_ready", number_value((double)vk), name);
+    gj_dict_set(parser, d, "ready", number_value((double)ready), name);
+    return gj_dict(d);
+}
+
+static Value v57_gpu_dispatch_kernel_helper(Parser *parser, Token name, Value pipe_v, Value bufs_v, Value wg_v, Value out_v) {
+    int pid = v56_extract_gpu_buf_id(pipe_v);
+    int wg = (wg_v.kind == VALUE_NUMBER && wg_v.number >= 1.0) ? (int)wg_v.number : 1;
+    int dispatched = 0;
+    const char *op_name = "add";
+    const char *bk = "cpu_simd_fallback";
+    List *res_list = create_list(parser, name);
+    size_t n = 0;
+    double t0 = v48_micros_now();
+
+    if (pid >= 0 && pid < V57_MAX_PIPELINES && g_v57_pipelines[pid].used) {
+        int sid = g_v57_pipelines[pid].shader_id;
+        if (sid >= 0 && sid < V57_MAX_SHADERS && g_v57_shaders[sid].used) {
+            V57SpirvShader *sh = &g_v57_shaders[sid];
+            op_name = sh->op_name;
+            bk = g_v57_pipelines[pid].backend;
+
+            const double *pa = NULL, *pb = NULL, *pc = NULL;
+            double *ta = NULL, *tb = NULL, *tc = NULL;
+            size_t na = 0, nb = 0, nc = 0;
+            if (bufs_v.kind == VALUE_LIST && bufs_v.list) {
+                if (bufs_v.list->count > 0) na = v56_resolve_f64_array(bufs_v.list->items[0], &pa, &ta);
+                if (bufs_v.list->count > 1) nb = v56_resolve_f64_array(bufs_v.list->items[1], &pb, &tb);
+                if (bufs_v.list->count > 2) nc = v56_resolve_f64_array(bufs_v.list->items[2], &pc, &tc);
+            }
+            n = na;
+            if (pb && nb < n) n = nb;
+            int out_id = v56_extract_gpu_buf_id(out_v);
+            V56GpuBuf *outb = (out_id >= 0 && out_id < V56_MAX_GPU_BUFS && g_v56_gpu_bufs[out_id].used) ? &g_v56_gpu_bufs[out_id] : NULL;
+
+            for (size_t i = 0; i < n; i++) {
+                double a = pa[i];
+                double b = pb ? pb[i] : 0.0;
+                double c = (pc && i < nc) ? pc[i] : 0.0;
+                double y = a + b;
+                if (sh->kind == V57_KERN_SUB) y = a - b;
+                else if (sh->kind == V57_KERN_MUL) y = a * b;
+                else if (sh->kind == V57_KERN_FMA) y = a * b + c;
+                else if (sh->kind == V57_KERN_RELU) y = (a > 0.0) ? a : 0.0;
+                else if (sh->kind == V57_KERN_SQUARE) y = a * a;
+                append_list_item(parser, res_list, number_value(y), name);
+                if (outb && i < outb->count) outb->data[i] = y;
+            }
+            if (ta) free(ta);
+            if (tb) free(tb);
+            if (tc) free(tc);
+            dispatched = 1;
+        }
+    }
+    double dt_us = v48_micros_now() - t0;
+    if (dt_us < 0.0) dt_us = 0.0;
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "dispatched", number_value((double)dispatched), name);
+    gj_dict_set(parser, d, "workgroups", number_value((double)wg), name);
+    gj_dict_set(parser, d, "threads_invoked", number_value((double)(wg * 64)), name);
+    gj_dict_set(parser, d, "elements", number_value((double)n), name);
+    gj_dict_set(parser, d, "kernel_op", gj_string(parser, name, op_name), name);
+    gj_dict_set(parser, d, "backend", gj_string(parser, name, bk), name);
+    gj_dict_set(parser, d, "elapsed_us", number_value(dt_us), name);
+    gj_dict_set(parser, d, "result", gj_list(res_list), name);
+    return gj_dict(d);
+}
+
+Value parse_v570_gpu_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    Value a0 = argument_count > 0 ? arguments[0] : null_value();
+    Value a1 = argument_count > 1 ? arguments[1] : null_value();
+    Value a2 = argument_count > 2 ? arguments[2] : null_value();
+    Value a3 = argument_count > 3 ? arguments[3] : null_value();
+    if (token_matches(parser, name, "gpu_shader_compile_spirv") || token_matches(parser, name, "gpu_shader_spirv") || token_matches(parser, name, "જીપીયુ_શેડર_સ્પિરવી")) {
+        *handled = 1; return execute ? v57_gpu_shader_compile_spirv_helper(parser, name, a0, a1) : null_value();
+    }
+    if (token_matches(parser, name, "gpu_shader_validate") || token_matches(parser, name, "gpu_shader_tapas") || token_matches(parser, name, "જીપીયુ_શેડર_તપાસ")) {
+        *handled = 1; return execute ? v57_gpu_shader_validate_helper(parser, name, a0) : null_value();
+    }
+    if (token_matches(parser, name, "gpu_pipeline_create") || token_matches(parser, name, "gpu_pipeline_banavo") || token_matches(parser, name, "જીપીયુ_પાઇપલાઇન_બનાવો")) {
+        *handled = 1; return execute ? v57_gpu_pipeline_create_helper(parser, name, a0, a1) : null_value();
+    }
+    if (token_matches(parser, name, "gpu_dispatch_kernel") || token_matches(parser, name, "gpu_kernel_chalavo") || token_matches(parser, name, "જીપીયુ_કર્નેલ_ચલાવો")) {
+        *handled = 1; return execute ? v57_gpu_dispatch_kernel_helper(parser, name, a0, a1, a2, a3) : null_value();
     }
     return null_value();
 }

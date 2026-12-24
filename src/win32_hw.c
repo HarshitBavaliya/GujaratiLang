@@ -164,6 +164,114 @@ static void v55hw_utf8_to_wide(const char *s, wchar_t *out, size_t out_chars) {
 /* Phase 4: Mouse, Keyboard, Clipboard & Window Automation                   */
 /* ========================================================================= */
 
+#ifndef _WIN32
+static const char *v57_posix_rpa_backend(void) {
+#ifdef __APPLE__
+    void *h = dlopen("/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices", RTLD_LAZY);
+    if (h) { dlclose(h); return "macos_quartz"; }
+    return "macos_headless";
+#else
+    if (getenv("WAYLAND_DISPLAY") != NULL) return "linux_wayland";
+    void *hx = dlopen("libX11.so.6", RTLD_LAZY);
+    void *ht = dlopen("libXtst.so.6", RTLD_LAZY);
+    if (hx && ht) { dlclose(hx); dlclose(ht); return "linux_xtest"; }
+    if (hx) dlclose(hx);
+    if (ht) dlclose(ht);
+    return "linux_headless";
+#endif
+}
+
+static int v57_posix_mouse_move(int x, int y) {
+#ifdef __APPLE__
+    (void)x; (void)y;
+    void *h = dlopen("/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices", RTLD_LAZY);
+    if (!h) return 0;
+    void *fn = dlsym(h, "CGWarpMouseCursorPosition");
+    if (fn) {
+        typedef int (*WarpFn)(double, double);
+        WarpFn pWarp;
+        memcpy(&pWarp, &fn, sizeof(pWarp));
+        pWarp((double)x, (double)y);
+        dlclose(h);
+        return 1;
+    }
+    dlclose(h);
+    return 0;
+#else
+    void *hx = dlopen("libX11.so.6", RTLD_LAZY);
+    if (!hx) return 0;
+    typedef void *(*OpenDpyFn)(const char *);
+    typedef unsigned long (*DefRootFn)(void *);
+    typedef int (*WarpFn)(void *, unsigned long, unsigned long, int, int, unsigned int, unsigned int, int, int);
+    typedef int (*FlushFn)(void *);
+    typedef int (*CloseDpyFn)(void *);
+    void *s_open = dlsym(hx, "XOpenDisplay");
+    void *s_root = dlsym(hx, "XDefaultRootWindow");
+    void *s_warp = dlsym(hx, "XWarpPointer");
+    void *s_flush = dlsym(hx, "XFlush");
+    void *s_close = dlsym(hx, "XCloseDisplay");
+    int ok = 0;
+    if (s_open && s_root && s_warp && s_flush && s_close) {
+        OpenDpyFn pOpen; DefRootFn pRoot; WarpFn pWarp; FlushFn pFlush; CloseDpyFn pClose;
+        memcpy(&pOpen, &s_open, sizeof(pOpen));
+        memcpy(&pRoot, &s_root, sizeof(pRoot));
+        memcpy(&pWarp, &s_warp, sizeof(pWarp));
+        memcpy(&pFlush, &s_flush, sizeof(pFlush));
+        memcpy(&pClose, &s_close, sizeof(pClose));
+        void *dpy = pOpen(NULL);
+        if (dpy) {
+            unsigned long root = pRoot(dpy);
+            pWarp(dpy, 0ul, root, 0, 0, 0u, 0u, x, y);
+            pFlush(dpy);
+            pClose(dpy);
+            ok = 1;
+        }
+    }
+    dlclose(hx);
+    return ok;
+#endif
+}
+
+static int v57_posix_xtest_button(unsigned int button) {
+#ifdef __APPLE__
+    (void)button;
+    return 0;
+#else
+    void *hx = dlopen("libX11.so.6", RTLD_LAZY);
+    void *ht = dlopen("libXtst.so.6", RTLD_LAZY);
+    int ok = 0;
+    if (hx && ht) {
+        typedef void *(*OpenDpyFn)(const char *);
+        typedef int (*FakeBtnFn)(void *, unsigned int, int, unsigned long);
+        typedef int (*FlushFn)(void *);
+        typedef int (*CloseDpyFn)(void *);
+        void *s_open = dlsym(hx, "XOpenDisplay");
+        void *s_btn = dlsym(ht, "XTestFakeButtonEvent");
+        void *s_flush = dlsym(hx, "XFlush");
+        void *s_close = dlsym(hx, "XCloseDisplay");
+        if (s_open && s_btn && s_flush && s_close) {
+            OpenDpyFn pOpen; FakeBtnFn pBtn; FlushFn pFlush; CloseDpyFn pClose;
+            memcpy(&pOpen, &s_open, sizeof(pOpen));
+            memcpy(&pBtn, &s_btn, sizeof(pBtn));
+            memcpy(&pFlush, &s_flush, sizeof(pFlush));
+            memcpy(&pClose, &s_close, sizeof(pClose));
+            void *dpy = pOpen(NULL);
+            if (dpy) {
+                pBtn(dpy, button, 1, 0ul);
+                pBtn(dpy, button, 0, 0ul);
+                pFlush(dpy);
+                pClose(dpy);
+                ok = 1;
+            }
+        }
+    }
+    if (hx) dlclose(hx);
+    if (ht) dlclose(ht);
+    return ok;
+#endif
+}
+#endif
+
 static Value v55hw_mouse_move(Parser *parser, Token name, Value x_v, Value y_v, Value opts_v) {
     int tx = (x_v.kind == VALUE_NUMBER) ? (int)x_v.number : 0;
     int ty = (y_v.kind == VALUE_NUMBER) ? (int)y_v.number : 0;
@@ -175,6 +283,7 @@ static Value v55hw_mouse_move(Parser *parser, Token name, Value x_v, Value y_v, 
     int moved = 0;
 
 #ifdef _WIN32
+    const char *bk = dry_run ? "headless_dry_run" : "win32_sendinput";
     if (!dry_run) {
         POINT cur;
         GetCursorPos(&cur);
@@ -193,7 +302,8 @@ static Value v55hw_mouse_move(Parser *parser, Token name, Value x_v, Value y_v, 
     }
 #else
     (void)relative;
-    moved = dry_run ? 1 : 0;
+    const char *bk = dry_run ? "headless_dry_run" : v57_posix_rpa_backend();
+    moved = dry_run ? 1 : v57_posix_mouse_move(tx, ty);
 #endif
 
     Dict *d = create_dict(parser, name);
@@ -201,6 +311,7 @@ static Value v55hw_mouse_move(Parser *parser, Token name, Value x_v, Value y_v, 
     gj_dict_set(parser, d, "x", number_value((double)tx), name);
     gj_dict_set(parser, d, "y", number_value((double)ty), name);
     gj_dict_set(parser, d, "dry_run", number_value((double)dry_run), name);
+    gj_dict_set(parser, d, "backend", gj_string(parser, name, bk), name);
     gj_dict_set(parser, d, "platform", gj_string(parser, name, v55hw_platform_name()), name);
     return gj_dict(d);
 }
@@ -242,7 +353,15 @@ static Value v55hw_mouse_click(Parser *parser, Token name, Value btn_v, Value cl
         clicked = clicks;
     }
 #else
-    clicked = dry_run ? clicks : 0;
+    unsigned int xb = 1u;
+    if (btn && STR_ICMP(btn, "middle") == 0) xb = 2u;
+    else if (btn && STR_ICMP(btn, "right") == 0) xb = 3u;
+    if (dry_run) clicked = clicks;
+    else {
+        for (int i = 0; i < clicks; i++) {
+            if (v57_posix_xtest_button(xb)) clicked++;
+        }
+    }
 #endif
 
     Dict *d = create_dict(parser, name);
@@ -2553,6 +2672,95 @@ Value parse_v560_hw_builtins(Parser *parser, Token name, Value *arguments, size_
     }
     if (token_matches(parser, name, "win_hotkey_poll") || token_matches(parser, name, "tantra_hotkey_tapas") || token_matches(parser, name, "તંત્ર_હોટકી_તપાસ")) {
         *handled = 1; return execute ? v56_win_hotkey_poll_helper(parser, name, a0, a1) : null_value();
+    }
+    return null_value();
+}
+
+/* ========================================================================= */
+/* GujaratiLang v5.7.0 Phase 3: Cross-OS RPA Capabilities & Camera Stream    */
+/* ========================================================================= */
+
+static int g_v57_cam_frames[8];
+
+static Value v57_hw_rpa_capabilities_helper(Parser *parser, Token name) {
+    int win32_ok = 0, x11_ok = 0, xtest_ok = 0, wayland = 0, quartz_ok = 0, uia_ok = 0;
+    const char *active_bk = "headless";
+#ifdef _WIN32
+    win32_ok = 1;
+    uia_ok = 1;
+    active_bk = "win32_sendinput";
+#elif defined(__APPLE__)
+    void *hq = dlopen("/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices", RTLD_LAZY);
+    if (hq) { quartz_ok = 1; uia_ok = 1; dlclose(hq); }
+    active_bk = quartz_ok ? "macos_quartz" : "macos_headless";
+#else
+    wayland = (getenv("WAYLAND_DISPLAY") != NULL) ? 1 : 0;
+    void *hx = dlopen("libX11.so.6", RTLD_LAZY);
+    if (hx) { x11_ok = 1; dlclose(hx); }
+    void *ht = dlopen("libXtst.so.6", RTLD_LAZY);
+    if (ht) { xtest_ok = 1; dlclose(ht); }
+    void *hat = dlopen("libatspi.so.0", RTLD_LAZY);
+    if (hat) { uia_ok = 1; dlclose(hat); }
+    active_bk = v57_posix_rpa_backend();
+#endif
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "platform", gj_string(parser, name, v55hw_platform_name()), name);
+    gj_dict_set(parser, d, "active_backend", gj_string(parser, name, active_bk), name);
+    gj_dict_set(parser, d, "win32_ready", number_value((double)win32_ok), name);
+    gj_dict_set(parser, d, "x11_ready", number_value((double)x11_ok), name);
+    gj_dict_set(parser, d, "xtest_ready", number_value((double)xtest_ok), name);
+    gj_dict_set(parser, d, "wayland_session", number_value((double)wayland), name);
+    gj_dict_set(parser, d, "quartz_ready", number_value((double)quartz_ok), name);
+    gj_dict_set(parser, d, "accessibility_ready", number_value((double)uia_ok), name);
+    return gj_dict(d);
+}
+
+static Value v57_hw_camera_stream_step_helper(Parser *parser, Token name, Value idx_v, Value opts_v) {
+    int cam = (idx_v.kind == VALUE_NUMBER && idx_v.number >= 0.0 && idx_v.number < 8.0) ? (int)idx_v.number : 0;
+    int dry_run = v55hw_opt_bool(opts_v, "dry_run", 1);
+    int fidx = ++g_v57_cam_frames[cam];
+    int w = 32, h = 24;
+    unsigned int csum = 0u;
+    List *rgb = create_list(parser, name);
+    for (int i = 0; i < 6; i++) {
+        int val = ((cam * 29 + fidx * 17 + i * 41) & 0xff);
+        csum += (unsigned int)val;
+        append_list_item(parser, rgb, number_value((double)val), name);
+    }
+
+    int wrote = 0;
+    if (opts_v.kind == VALUE_DICT && opts_v.dict) {
+        Value opv = gj_dict_get(opts_v.dict, "out_bmp");
+        if (opv.kind == VALUE_STRING) {
+            Value snap = v56_hw_camera_snapshot_helper(parser, name, idx_v, opv, opts_v);
+            if (snap.kind == VALUE_DICT && snap.dict) {
+                wrote = (int)gj_dict_get(snap.dict, "captured").number;
+            }
+        }
+    }
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "ok", number_value(1.0), name);
+    gj_dict_set(parser, d, "camera_index", number_value((double)cam), name);
+    gj_dict_set(parser, d, "frame_index", number_value((double)fidx), name);
+    gj_dict_set(parser, d, "width", number_value((double)w), name);
+    gj_dict_set(parser, d, "height", number_value((double)h), name);
+    gj_dict_set(parser, d, "checksum", number_value((double)csum), name);
+    gj_dict_set(parser, d, "wrote_bmp", number_value((double)wrote), name);
+    gj_dict_set(parser, d, "sample_rgb", gj_list(rgb), name);
+    gj_dict_set(parser, d, "dry_run", number_value((double)dry_run), name);
+    return gj_dict(d);
+}
+
+Value parse_v570_hw_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    Value a0 = argument_count > 0 ? arguments[0] : null_value();
+    Value a1 = argument_count > 1 ? arguments[1] : null_value();
+    if (token_matches(parser, name, "hw_rpa_capabilities") || token_matches(parser, name, "tantra_rpa_kshamta") || token_matches(parser, name, "તંત્ર_આરપીએ_ક્ષમતા")) {
+        *handled = 1; return execute ? v57_hw_rpa_capabilities_helper(parser, name) : null_value();
+    }
+    if (token_matches(parser, name, "hw_camera_stream_step") || token_matches(parser, name, "hw_camera_pravah") || token_matches(parser, name, "યંત્ર_કેમેરા_પ્રવાહ")) {
+        *handled = 1; return execute ? v57_hw_camera_stream_step_helper(parser, name, a0, a1) : null_value();
     }
     return null_value();
 }

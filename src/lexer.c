@@ -3387,6 +3387,26 @@ static int is_builtin_v56(Parser *parser, Token name)
     return 0;
 }
 
+/* === GujaratiLang v5.7.0: Distributed Actors, SPIR-V Compute, Cross-OS RPA & VM Profiler === */
+static int is_builtin_v57(Parser *parser, Token name)
+{
+    if (token_matches(parser, name, "vm_cluster_start") || token_matches(parser, name, "veg_cluster_sharu") || token_matches(parser, name, "વેગ_ક્લસ્ટર_શરૂ")) return 1;
+    if (token_matches(parser, name, "vm_cluster_join") || token_matches(parser, name, "veg_cluster_jodo") || token_matches(parser, name, "વેગ_ક્લસ્ટર_જોડો")) return 1;
+    if (token_matches(parser, name, "vm_cluster_nodes") || token_matches(parser, name, "veg_cluster_yadi") || token_matches(parser, name, "વેગ_ક્લસ્ટર_યાદી")) return 1;
+    if (token_matches(parser, name, "vm_actor_remote_spawn") || token_matches(parser, name, "veg_actor_door_janma") || token_matches(parser, name, "વેગ_એક્ટર_દૂર_જન્મ")) return 1;
+    if (token_matches(parser, name, "vm_actor_remote_send") || token_matches(parser, name, "veg_actor_door_moklo") || token_matches(parser, name, "વેગ_એક્ટર_દૂર_મોકલો")) return 1;
+    if (token_matches(parser, name, "vm_cluster_stop") || token_matches(parser, name, "veg_cluster_bandh") || token_matches(parser, name, "વેગ_ક્લસ્ટર_બંધ")) return 1;
+    if (token_matches(parser, name, "vm_profile_start") || token_matches(parser, name, "veg_profile_sharu") || token_matches(parser, name, "વેગ_પ્રોફાઇલ_શરૂ")) return 1;
+    if (token_matches(parser, name, "vm_profile_report") || token_matches(parser, name, "veg_profile_aheval") || token_matches(parser, name, "વેગ_પ્રોફાઇલ_અહેવાલ")) return 1;
+    if (token_matches(parser, name, "gpu_shader_compile_spirv") || token_matches(parser, name, "gpu_shader_spirv") || token_matches(parser, name, "જીપીયુ_શેડર_સ્પિરવી")) return 1;
+    if (token_matches(parser, name, "gpu_shader_validate") || token_matches(parser, name, "gpu_shader_tapas") || token_matches(parser, name, "જીપીયુ_શેડર_તપાસ")) return 1;
+    if (token_matches(parser, name, "gpu_pipeline_create") || token_matches(parser, name, "gpu_pipeline_banavo") || token_matches(parser, name, "જીપીયુ_પાઇપલાઇન_બનાવો")) return 1;
+    if (token_matches(parser, name, "gpu_dispatch_kernel") || token_matches(parser, name, "gpu_kernel_chalavo") || token_matches(parser, name, "જીપીયુ_કર્નેલ_ચલાવો")) return 1;
+    if (token_matches(parser, name, "hw_rpa_capabilities") || token_matches(parser, name, "tantra_rpa_kshamta") || token_matches(parser, name, "તંત્ર_આરપીએ_ક્ષમતા")) return 1;
+    if (token_matches(parser, name, "hw_camera_stream_step") || token_matches(parser, name, "hw_camera_pravah") || token_matches(parser, name, "યંત્ર_કેમેરા_પ્રવાહ")) return 1;
+    return 0;
+}
+
 /* === GujaratiLang v5.4.0: Satya-GGUF v4, S.A.R.T.H.I. v2 & HPApiClient v2 === */
 static int is_builtin_v54(Parser *parser, Token name)
 {
@@ -4210,6 +4230,7 @@ static int is_builtin_v40(Parser *parser, Token name)
 
 int is_builtin_function_name(Parser *parser, Token name)
 {
+    if (is_builtin_v57(parser, name)) return 1;
     if (is_builtin_v56(parser, name)) return 1;
     if (is_builtin_v55(parser, name)) return 1;
     if (is_builtin_v54(parser, name)) return 1;

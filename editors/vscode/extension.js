@@ -71,7 +71,15 @@ const BUILTIN_DOCS = [
   { name: "api_load_bench", sig: "api_load_bench(url, total_reqs, concurrency)", doc: "Vega-Doot parallel API load benchmarker returning p50/p95/p99 and RPS." },
   { name: "api_run_collection", sig: "api_run_collection(collection_json)", doc: "Vega-Doot CI runner executing request suites with assertions." },
   { name: "gguf_run_forward", sig: "gguf_run_forward(path, input_vec, quant)", doc: "Satya-GGUF binary GGUF forward pass (F32, Q8_0, Q4_0)." },
-  { name: "blender_prompt_to_scene", sig: "blender_prompt_to_scene(prompt, fps, sec)", doc: "Chalachitra zero-UI prompt-to-Blender 3D animation scene generator." }
+  { name: "blender_prompt_to_scene", sig: "blender_prompt_to_scene(prompt, fps, sec)", doc: "Chalachitra zero-UI prompt-to-Blender 3D animation scene generator." },
+  { name: "vm_cluster_start", sig: "vm_cluster_start(host, port, opts)", doc: "Start a distributed Veg-VM actor cluster coordinator over TCP." },
+  { name: "vm_actor_remote_send", sig: "vm_actor_remote_send(cluster, actor, msg, opts)", doc: "Send a framed message to a remote clustered Veg-VM actor with automatic node failover." },
+  { name: "vm_profile_start", sig: "vm_profile_start()", doc: "Start recording Veg-VM opcode histogram, instruction counts, and inline cache hits." },
+  { name: "vm_profile_report", sig: "vm_profile_report(out_json_path)", doc: "Return Veg-VM profiling report and optionally export JSON flame metrics." },
+  { name: "gpu_shader_compile_spirv", sig: "gpu_shader_compile_spirv(expr, opts)", doc: "Compile a compute kernel expression directly into a validated SPIR-V 1.0 binary module." },
+  { name: "gpu_dispatch_kernel", sig: "gpu_dispatch_kernel(pipeline, buffers, workgroups, out_buf)", doc: "Dispatch a compiled SPIR-V GPU compute pipeline across workgroups." },
+  { name: "hw_rpa_capabilities", sig: "hw_rpa_capabilities()", doc: "Inspect Win32 SendInput/UIA, Linux X11/XTest/Wayland, and macOS Quartz/AX RPA readiness." },
+  { name: "hw_camera_stream_step", sig: "hw_camera_stream_step(camera_index, opts)", doc: "Advance live camera frame stream capture and emit RGB sample/checksum." }
 ];
 
 const KEYWORDS = [
@@ -335,6 +343,13 @@ function activate(context) {
         createDebugAdapterDescriptor(session) {
           const prog = (session && session.configuration && session.configuration.program) || "";
           return new vscode.DebugAdapterExecutable("gujarati", ["vidya:dap", prog, "0", "--stdio"]);
+        }
+      })
+    );
+    context.subscriptions.push(
+      vscode.workspace.onDidSaveTextDocument((doc) => {
+        if (doc && doc.languageId === "gujarati" && vscode.debug.activeDebugSession && vscode.debug.activeDebugSession.type === "gujarati") {
+          vscode.debug.activeDebugSession.customRequest("reload", { source: doc.uri.fsPath }).catch(() => {});
         }
       })
     );

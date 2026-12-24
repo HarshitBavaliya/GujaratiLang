@@ -1,3 +1,12 @@
+## [5.7.0] - 2026-12-24
+
+### Major Release — Synchronized with GujaratiLang v5.7.0 (Distributed Actors, SPIR-V Compute Shaders, Cross-OS RPA & Veg-VM Profiler)
+
+- **Distributed Veg-VM Actor Clustering**: Added syntax highlighting, hover docs, and snippets for `vm_cluster_start`, `vm_cluster_join`, `vm_cluster_nodes`, `vm_actor_remote_spawn`, `vm_actor_remote_send`, and `vm_cluster_stop`.
+- **Vulkan SPIR-V Shader Compiler & Compute Pipeline**: Added highlighting, hover docs, and snippets for `gpu_shader_compile_spirv`, `gpu_shader_validate`, `gpu_pipeline_create`, and `gpu_dispatch_kernel`.
+- **Cross-OS RPA & Camera Stream**: Added `hw_rpa_capabilities` and `hw_camera_stream_step`.
+- **Veg-VM Profiler & DAP Hot-Reload**: Added `vm_profile_start`, `vm_profile_report`, and automatic `reload` notification on `.gj` file save during an active `gujarati` F5 debug session.
+
 ## [5.6.0] - 2026-12-23
 
 ### Major Release — Synchronized with GujaratiLang v5.6.0 (Supervision/Channels, Live F5 Vidya-DAP, GPU Compute & UIA/Unix Hardware Parity)

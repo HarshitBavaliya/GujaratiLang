@@ -1,6 +1,6 @@
 # GujaratiLang
 
-**GujaratiLang (`v5.6.0`)** is a trilingual, zero-dependency programming language runtime implemented in modular pure ANSI C99 (**11 source units**), featuring an AST interpreter, the **Veg-VM v5.6** parallel actor/supervision bytecode VM, live **Vidya-DAP** TCP/Stdio VS Code debugger, **GPU Compute** (Vulkan/DX12/Metal), **Windows UIA/RPA & Physical Hardware I/O**, **Satya-GGUF v4** KV-cache inference, **S.A.R.T.H.I. v2**, **HPApiClient v2**, **Android NDK + Veg-WASM ES6** packaging, and an **`--aot` C99 native stdlib compiler**.
+**GujaratiLang (`v5.7.0`)** is a trilingual, zero-dependency programming language runtime implemented in modular pure ANSI C99 (**11 source units**), featuring an AST interpreter, the **Veg-VM v5.7** distributed actor cluster, inline cache & bytecode profiler, live **Vidya-DAP** TCP/Stdio VS Code debugger with `setVariable`/hot-reload, **Vulkan SPIR-V GPU Compute Shaders**, **Cross-OS Win32/X11/Quartz RPA & Physical Hardware I/O**, **Satya-GGUF v4** KV-cache inference, **S.A.R.T.H.I. v2**, **HPApiClient v2**, **Android NDK + Veg-WASM ES6** packaging, and an **`--aot` C99 native stdlib compiler**.
 
 New to GujaratiLang? Visit the official website and try the interactive playground at [gujaratilang.hp-square.com](https://gujaratilang.hp-square.com/), or start with the [beginner tutorial](docs/tutorial.md). If
 you use Visual Studio Code, install the
@@ -11,13 +11,23 @@ you use Visual Studio Code, install the
 Whether you are writing applications in GujaratiLang or contributing to the C99 engine itself, explore our comprehensive developer guides:
 
 - 🎮 **[Game Development Guide](docs/GAME_DEV.md)**: Build 2D/3D games with Khel-Window, Khel-2D, Gati v2 physics, Niyantran v2 ECS, Dhwani-SFX, Khel-Web HTML5 bundling, Khel-3D & Underbash-Setu.
-- 🚀 **[Getting Started Guide](docs/GETTING_STARTED.md)**: Quick installation, writing programs across all 3 language styles, REPL usage, and scaffolding projects with the 56 pre-coded starter kits.
+- 🚀 **[Getting Started Guide](docs/GETTING_STARTED.md)**: Quick installation, writing programs across all 3 language styles, REPL usage, and scaffolding projects with the 59 pre-coded starter kits.
 - 🛠️ **[Core Engine Developer Guide](docs/DEVELOPER_GUIDE.md)**: Definitive guide for contributing to the C99 interpreter, compiler, build workflows (MSVC / GCC / Clang), and a step-by-step tutorial on adding new built-in functions.
 - 🏛️ **[Runtime Architecture](docs/ARCHITECTURE.md)**: Deep dive into lexical analysis, recursive descent AST parsing, the tagged union `Value` system, environment scoping, and zero-dependency subsystems.
 - 📖 **[Complete Language Reference](docs/LANGUAGE_REFERENCE.md)**: Exhaustive catalog of trilingual keywords, operators, control flow, object-oriented classes, and standard library built-ins.
 - 🤝 **[Contributing Guidelines](CONTRIBUTING.md)**: Code of conduct, pull request checklist, and quality assurance rules (C99 purity, trilingual parity, 100% test pass rate).
 
 ## Current features
+
+### What's New in v5.7.0: Distributed Actor Clustering, SPIR-V Compute Shaders, Cross-OS RPA & Veg-VM Profiler (1,563 Automated Tests Milestone)
+
+GujaratiLang **v5.7.0** extends actor concurrency across TCP nodes, compiles compute kernels directly into validated SPIR-V 1.0 shader binaries, expands RPA/accessibility probing across Windows, Linux X11/XTest, and macOS Quartz, and adds a `Veg-VM` inline property cache, bytecode profiler, and DAP live variable/hot-reload support, reaching **1,563 Automated Tests (100% Pass Rate)** across **11 modular C99 files** with zero external dependencies:
+
+- **Distributed `Veg-VM` Actor Clustering (`vm_cluster_start`, `vm_cluster_join`, `vm_cluster_nodes`, `vm_actor_remote_spawn`, `vm_actor_remote_send`, `vm_cluster_stop`, `gujarati vm:cluster`)**: Multi-node TCP loopback/network actor coordinator with peer join handshake, framed message routing, and automatic node-down failover.
+- **Vulkan SPIR-V Custom Shader Compiler & Compute Pipeline (`gpu_shader_compile_spirv`, `gpu_shader_validate`, `gpu_pipeline_create`, `gpu_dispatch_kernel`, `gujarati gpu:bench --spirv`)**: Pure-C99 SPIR-V 1.0 binary emitter (`0x07230203`), instruction-framing validator, and workgroup compute dispatcher supporting elementwise & reduction kernels (`add`, `sub`, `mul`, `fma`, `relu`, `square`).
+- **Cross-OS Desktop RPA & Camera Streaming (`hw_rpa_capabilities`, `hw_camera_stream_step`)**: Unified runtime backend detection and dynamic `dlopen` dispatch for **Linux X11/XTest** (`libX11.so.6`, `libXtst.so.6`), **macOS Quartz** (`CGWarpMouseCursorPosition`), and **Win32 SendInput/UIA**, alongside rolling live camera frame streaming.
+- **`Veg-VM` Inline Cache, Execution Profiler & DAP Hot-Reload (`vm_profile_start`, `vm_profile_report`, `gujarati vm:profile`, `setVariable`/`reload`)**: Direct-mapped `VEG_OP_PROP_GET` inline cache with `VEG_OP_PROP_SET` invalidation, opcode histogram + flame JSON export, and live DAP variable editing + save-to-reload hooks in VS Code.
+- **Starter Kits 57–59 & Test Suite**: `--kit=actor-cluster`, `--kit=gpu-spirv`, and `--kit=cross-rpa`, plus **15 new `v570_*` CTest suites** (**1,563 total**).
 
 ### What's New in v5.6.0: Actor Supervision/Channels, Live F5 Vidya-DAP, GPU Compute Runtime & UIA/Unix Parity (1,548 Automated Tests Milestone)
 

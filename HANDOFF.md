@@ -1,7 +1,7 @@
 # GujaratiLang project handoff
 
 Use this file to resume work on GujaratiLang in a later session or with another
-coding assistant. It summarizes the project state as of **2026-12-23 (v5.6.0 built & verified locally)**.
+coding assistant. It summarizes the project state as of **2026-12-24 (v5.7.0 built & verified locally)**.
 Recheck `git status`, `CMakeLists.txt`, and Marketplace status before acting
 because versions and workflow status can change.
 
@@ -15,15 +15,28 @@ because versions and workflow status can change.
 
 ---
 
-## Current state (v5.6.0 built & verified locally)
+## Current state (v5.7.0 built & verified locally)
 
-- **Build version:** `5.6.0` across 11 modular C99 files (`CMakeLists.txt`, `src/gj_internal.h`, `src/gpu.c`, `src/win32_hw.c`, etc.), with **1,548 CTest cases** (`1,536` unit/feature + `12` example tests).
-- **VS Code extension:** Updated to `v5.6.0` with F5 `Vidya-DAP` debugger integration ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js`, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`).
+- **Build version:** `5.7.0` across 11 modular C99 files (`CMakeLists.txt`, `src/gj_internal.h`, `src/gpu.c`, `src/win32_hw.c`, etc.), with **1,563 CTest cases** (`1,551` unit/feature + `12` example tests).
+- **VS Code extension:** Updated to `v5.7.0` with F5 `Vidya-DAP` hot-reload and distributed/SPIR-V/RPA docs ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js`, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`).
 - **Website & docs:** Updated [docs/GETTING_STARTED.md](file:///D:/gujaratilang/docs/GETTING_STARTED.md), [README.md](file:///D:/gujaratilang/README.md), [release/RELEASE_NOTES.md](file:///D:/gujaratilang/release/RELEASE_NOTES.md), and the `website/` portal (`index.html`, `docs.html`, `history.html`, `sitemap.xml`).
   ```powershell
   code --install-extension HarshitBavaliya.gujarati
   ```
 - **Website & docs:** Official portal & playground at <https://gujaratilang.hp-square.com/>; developer docs in [docs/](file:///D:/gujaratilang/docs) (`GETTING_STARTED.md`, `GAME_DEV.md`, `LANGUAGE_REFERENCE.md`, `ARCHITECTURE.md`, `DEVELOPER_GUIDE.md`, `LOCAL_LLM_RAG.md`, `SARTHI_JARVIS.md`, `VEGA_DOOT_HPAPICLIENT.md`, `CHALACHITRA_BLENDER.md`, `TEMPLATES_WEB.md`, `TEMPLATES_DESKTOP.md`, `TEMPLATES_ANDROID.md`, `tutorial.md`).
+
+---
+
+## Completed in v5.7.0
+
+**Theme:** *Distributed Actors, SPIR-V Compute Shaders, Cross-OS Desktop RPA & `Veg-VM` Profiler*  
+**Test Suite Size:** 1,563 Automated Tests (`15` new `v570_*` suites)
+
+- **Distributed `Veg-VM` Actor Clustering (`src/vm.c`):** `vm_cluster_start`/`join`/`nodes`/`stop`, `vm_actor_remote_spawn`/`send` over framed TCP with node-down failover, and CLI `vm:cluster`.
+- **Vulkan SPIR-V Shader Compiler (`src/gpu.c`):** C99 SPIR-V 1.0 binary emitter & validator (`gpu_shader_compile_spirv`, `gpu_shader_validate`, `gpu_pipeline_create`, `gpu_dispatch_kernel`, CLI `gpu:bench --spirv`).
+- **Cross-OS RPA & Camera Stream (`src/win32_hw.c`):** Dynamic `dlopen` X11/XTest (`libX11.so.6`, `libXtst.so.6`) & macOS Quartz (`CGWarpMouseCursorPosition`) parity behind `win_mouse_move`/`click`, `hw_rpa_capabilities`, and `hw_camera_stream_step`.
+- **`Veg-VM` Inline Cache, Profiler & DAP Watch/Hot-Reload (`src/vm.c`, `src/ai.c`, `editors/vscode/`):** 8-slot `VEG_OP_PROP_GET` inline cache, `vm_profile_start`/`report` (`vm:profile`), and DAP `setVariable` + `reload` on `.gj` save.
+- **Starter Kits 57–59 & Tests:** `--kit=actor-cluster`, `--kit=gpu-spirv`, `--kit=cross-rpa`, VS Code `5.7.0`, and `15` `v570_*` CTest suites (**1,563 / 1,563 passing**).
 
 ---
 
@@ -107,9 +120,9 @@ because versions and workflow status can change.
 
 ---
 
-## Planned Next Release (`v5.7.0`)
+## Planned Next Release (`v5.8.0`)
 
-Future `v5.7.0` focus candidates: live distributed actor clustering across hosts, Vulkan SPIR-V custom shader compiler pass in `src/gpu.c`, and Linux/macOS Wayland/XTest/Accessibility parity.
+Future `v5.8.0` focus candidates: live multi-host Raft state replication for `vm_cluster_*`, live Vulkan `vkCreateComputePipelines` execution over emitted SPIR-V blobs, and Wayland `libwayland-client` virtual-pointer/portal integration.
 
 ---
 

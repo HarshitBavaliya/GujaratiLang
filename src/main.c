@@ -332,11 +332,11 @@ int main(int argc, char **argv)
 #endif
 #endif
     if (argc >= 2 && (strcmp(argv[1], "--version") == 0 || strcmp(argv[1], "-v") == 0)) {
-        printf("5.6.0\n");
+        printf("5.7.0\n");
         return EXIT_SUCCESS;
     }
     if (argc >= 2 && (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "help") == 0 || strcmp(argv[1], "મદદ") == 0)) {
-        printf("GujaratiLang v5.6.0 — The Sovereign Gujarati Programming Language\n");
+        printf("GujaratiLang v5.7.0 — The Sovereign Gujarati Programming Language\n");
         printf("Usage:\n");
         printf("  gujarati <file.gj|file.gjbc>             Run via Veg-VM v5 fast execution path\n");
         printf("  gujarati --vm <file.gj>                  Run explicitly via Veg-VM v5 bytecode engine\n");
@@ -486,6 +486,27 @@ int main(int argc, char **argv)
     if (argc >= 2 && (strcmp(argv[1], "kit:win-uia") == 0 || strcmp(argv[1], "new:win-uia") == 0)) {
         return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_win_uia", "win-uia");
     }
+    if (argc >= 2 && (strcmp(argv[1], "kit:actor-cluster") == 0 || strcmp(argv[1], "new:actor-cluster") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_actor_cluster", "actor-cluster");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:gpu-spirv") == 0 || strcmp(argv[1], "new:gpu-spirv") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_gpu_spirv", "gpu-spirv");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:cross-rpa") == 0 || strcmp(argv[1], "new:cross-rpa") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_cross_rpa", "cross-rpa");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "vm:cluster") == 0 || strcmp(argv[1], "વેગ:ક્લસ્ટર") == 0)) {
+        const char *pstr = NULL, *jstr = NULL;
+        for (int i = 2; i + 1 < argc; i++) {
+            if (strcmp(argv[i], "--port") == 0) pstr = argv[i + 1];
+            else if (strcmp(argv[i], "--join") == 0) jstr = argv[i + 1];
+        }
+        return run_cli_vm_cluster(pstr, jstr, v49_argv_has_flag(argc, argv, "--once"));
+    }
+    if (argc >= 2 && (strcmp(argv[1], "vm:profile") == 0 || strcmp(argv[1], "વેગ:પ્રોફાઇલ") == 0)) {
+        return run_cli_vm_profile((argc >= 3 && argv[2][0] != '-') ? argv[2] : NULL,
+                                  (argc >= 4 && argv[3][0] != '-') ? argv[3] : NULL);
+    }
     if (argc >= 2 && (strcmp(argv[1], "vm:supervise") == 0 || strcmp(argv[1], "વેગ:સુપર") == 0)) {
         return run_cli_vm_supervise(argc >= 3 ? argv[2] : NULL, argc >= 4 ? argv[3] : NULL);
     }
@@ -493,7 +514,7 @@ int main(int argc, char **argv)
         return run_cli_gpu_info_or_bench(0);
     }
     if (argc >= 2 && (strcmp(argv[1], "gpu:bench") == 0 || strcmp(argv[1], "જીપીયુ:બેન્ચ") == 0)) {
-        return run_cli_gpu_info_or_bench(1);
+        return run_cli_gpu_info_or_bench(v49_argv_has_flag(argc, argv, "--spirv") ? 2 : 1);
     }
     if (argc >= 2 && (strcmp(argv[1], "hw:scan") == 0 || strcmp(argv[1], "યંત્ર:તપાસ") == 0)) {
         return run_cli_hw_scan();

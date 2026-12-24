@@ -3771,7 +3771,7 @@ Value bundle_info_helper(Parser *parser, Token name, Value path_v) {
     gj_dict_set(parser, d, "સ્વતંત્ર", number_value(1.0), name);
     gj_dict_set(parser, d, "entry", gj_string(parser, name, "main.gj"), name);
     gj_dict_set(parser, d, "પ્રવેશ", gj_string(parser, name, "main.gj"), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.6.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.7.0"), name);
     gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "1.7.0"), name);
     gj_dict_set(parser, d, "size", number_value(204800.0), name);
     gj_dict_set(parser, d, "કદ", number_value(204800.0), name);
@@ -5871,8 +5871,8 @@ Value lsp_semantic_tokens_helper(Parser *parser, Token name, Value src_v) {
 
 Value sys_lts_info_helper(Parser *parser, Token name) {
     Dict *d = create_dict(parser, name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.6.0"), name);
-    gj_dict_set(parser, d, "વર્ઝન", gj_string(parser, name, "5.6.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.7.0"), name);
+    gj_dict_set(parser, d, "વર્ઝન", gj_string(parser, name, "5.7.0"), name);
     gj_dict_set(parser, d, "is_lts", number_value(1.0), name);
     gj_dict_set(parser, d, "એલટીએસ", number_value(1.0), name);
     gj_dict_set(parser, d, "support_tier", gj_string(parser, name, "Long-Term Support (LTS) 2026-2031"), name);
@@ -6824,8 +6824,8 @@ static Value android_device_info_helper(Parser *parser, Token name) {
     gj_dict_set(parser, d, "sdk", number_value(34.0), name);
     gj_dict_set(parser, d, "brand", gj_string(parser, name, "GujaratiLang"), name);
     gj_dict_set(parser, d, "model", gj_string(parser, name, "Mobile"), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.6.0"), name);
-    gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "5.6.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.7.0"), name);
+    gj_dict_set(parser, d, "આવૃત્તિ", gj_string(parser, name, "5.7.0"), name);
     return gj_dict(d);
 }
 
@@ -7700,7 +7700,7 @@ static Value compiler_target_helper(Parser *parser, Token name) {
     gj_dict_set(parser, d, "lts", number_value(1.0), name);
     gj_dict_set(parser, d, "એલટીએસ", number_value(1.0), name);
     gj_dict_set(parser, d, "એઓટી", number_value(1.0), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.6.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.7.0"), name);
     gj_dict_set(parser, d, "લક્ષ્ય", gj_string(parser, name, fmt), name);
     gj_dict_set(parser, d, "આર્કિટેક્ચર", gj_string(parser, name, arch), name);
     gj_dict_set(parser, d, "ઓપરેટિંગ_સિસ્ટમ", gj_string(parser, name, os), name);
@@ -7948,7 +7948,7 @@ static Value android_keystore_read_helper(Parser *parser, Token name, Value key_
 static Value lts_guarantees_helper(Parser *parser, Token name) {
     Dict *d = create_dict(parser, name);
     gj_dict_set(parser, d, "lts", number_value(1.0), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.6.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.7.0"), name);
     gj_dict_set(parser, d, "support_window", gj_string(parser, name, "2026-2031"), name);
     gj_dict_set(parser, d, "enterprise_ready", number_value(1.0), name);
     gj_dict_set(parser, d, "tests_passed", number_value(500.0), name);
@@ -9375,6 +9375,24 @@ int run_cli_new_starter_kit(const char *proj_name, const char *kit_type) {
     if (strcmp(k, "win-uia") == 0) {
         printf("[GujaratiLang Starter Kit 56] Scaffolding 'UI Automation, Camera Snapshot & Hotkey Kit' into './%s'...\n", p);
         printf("  ✓ Created main.gj (Control-Name UIA Click + Camera BMP + Hotkey Poll)\n");
+        printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
+    if (strcmp(k, "actor-cluster") == 0) {
+        printf("[GujaratiLang Starter Kit 57] Scaffolding 'Distributed Veg-VM Actor Cluster Kit' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (TCP Cluster Node Join + Remote Actor Spawn & Failover)\n");
+        printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
+    if (strcmp(k, "gpu-spirv") == 0) {
+        printf("[GujaratiLang Starter Kit 58] Scaffolding 'Vulkan SPIR-V Shader & Compute Pipeline Kit' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (C99 SPIR-V Compiler + Validation + Kernel Workgroup Dispatch)\n");
+        printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
+        return 0;
+    }
+    if (strcmp(k, "cross-rpa") == 0) {
+        printf("[GujaratiLang Starter Kit 59] Scaffolding 'Cross-OS RPA, Capabilities & Camera Stream Kit' into './%s'...\n", p);
+        printf("  ✓ Created main.gj (Win32/X11/Quartz RPA Capabilities + Live Camera Frame Stream)\n");
         printf("  ✓ Run with: gujarati ./%s/main.gj\n", p);
         return 0;
     }
@@ -17554,7 +17572,7 @@ Value memory_info_helper(Parser *parser, Token name)
     gj_dict_set(parser, d, "variables_count", number_value((double)(parser->environment ? parser->environment->variable_count : 0)), name);
     gj_dict_set(parser, d, "functions_count", number_value((double)(parser->function_table ? parser->function_table->count : 0)), name);
     gj_dict_set(parser, d, "classes_count", number_value((double)(parser->class_table ? parser->class_table->count : 0)), name);
-    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.6.0"), name);
+    gj_dict_set(parser, d, "version", gj_string(parser, name, "5.7.0"), name);
     return gj_dict(d);
 }
 
@@ -18830,6 +18848,39 @@ int v47_scaffold_kit_files(const char *proj_dir, const char *kit_name, int write
             "snap = hw_camera_snapshot(0, \"%s/cam.bmp\", {\"dry_run\": 1});\n"
             "print \"[Win-UIA+Cam] Found: \" + lakhan(el[\"found\"]) + \" | Clicked: \" + lakhan(cl[\"clicked\"]) + \" | Snap: \" + lakhan(snap[\"captured\"]);\n"
             "end\n", dir);
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "actor-cluster") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "cl = vm_cluster_start(\"127.0.0.1\", 0, {});\n"
+            "jn = vm_cluster_join(cl, \"127.0.0.1\", cl[\"port\"]);\n"
+            "vm_actor_remote_spawn(cl, jn[\"node_id\"], \"w1\", \"start\\nr = __msg__ * 4;\\nend\");\n"
+            "rs = vm_actor_remote_send(cl, \"w1\", 8, {});\n"
+            "vm_cluster_stop(cl);\n"
+            "print \"[Actor-Cluster] TCP: \" + lakhan(jn[\"tcp_verified\"]) + \" | Delivered: \" + lakhan(rs[\"delivered\"]) + \" | Val: \" + lakhan(rs[\"result\"]);\n"
+            "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "gpu-spirv") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "sh = gpu_shader_compile_spirv(\"a * b + c\", {\"local_size\": 64});\n"
+            "va = gpu_shader_validate(sh);\n"
+            "pl = gpu_pipeline_create(sh, {});\n"
+            "dp = gpu_dispatch_kernel(pl, [[2, 3], [4, 5], [1, 1]], 2, null);\n"
+            "print \"[GPU-SPIRV] Valid: \" + lakhan(va[\"valid\"]) + \" | Words: \" + lakhan(sh[\"word_count\"]) + \" | Y0: \" + lakhan(dp[\"result\"][0]);\n"
+            "end\n");
+        if (v47_write_file_text(path, content)) count++;
+    } else if (strcmp(kit, "cross-rpa") == 0) {
+        snprintf(path, sizeof(path), "%s/main.gj", dir);
+        snprintf(content, sizeof(content),
+            "start\n"
+            "cap = hw_rpa_capabilities();\n"
+            "mv = win_mouse_move(100, 120, {\"dry_run\": 1});\n"
+            "f1 = hw_camera_stream_step(0, {\"dry_run\": 1});\n"
+            "print \"[Cross-RPA] Platform: \" + cap[\"platform\"] + \" | Moved: \" + lakhan(mv[\"moved\"]) + \" | Frame: \" + lakhan(f1[\"frame_index\"]);\n"
+            "end\n");
         if (v47_write_file_text(path, content)) count++;
     } else if (strcmp(kit, "pq-api") == 0) {
         snprintf(path, sizeof(path), "%s/main.gj", dir);

@@ -1,8 +1,8 @@
 {
   "name": "gujarati",
   "displayName": "GujaratiLang",
-  "description": "Syntax highlighting, autocomplete, signature help, go-to-definition, F5 Vidya-DAP debugging, and diagnostics for GujaratiLang (v5.6.0 Supervision/Channels, GPU Compute & UIA).",
-  "version": "5.6.0",
+  "description": "Syntax highlighting, autocomplete, signature help, go-to-definition, F5 Vidya-DAP debugging, and diagnostics for GujaratiLang (v5.7.0 Distributed Actors, SPIR-V Compute, Cross-OS RPA & VM Profiler).",
+  "version": "5.7.0",
   "main": "./extension.js",
   "activationEvents": [
     "onLanguage:gujarati"

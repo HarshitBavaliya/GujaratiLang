@@ -1,3 +1,24 @@
+# GujaratiLang v5.7.0: Distributed Actor Clustering, SPIR-V Compute Shaders, Cross-OS RPA & Veg-VM Profiler (વિતરિત એક્ટર, સ્પિર-વી શેડર, ક્રોસ-ઓએસ આરપીએ અને પ્રોફાઇલર)
+
+GujaratiLang **v5.7.0** is officially released! Reaching **1,563 Automated Tests (100% Pass Rate)** across **11 modular ANSI C99 compilation units** with zero external dependencies:
+
+### 1. Distributed Veg-VM Actor Clustering (`vm:cluster`)
+- Added framed TCP actor clustering (`vm_cluster_start`, `vm_cluster_join`, `vm_cluster_nodes`, `vm_actor_remote_spawn`, `vm_actor_remote_send`, `vm_cluster_stop`, CLI `gujarati vm:cluster`) with automatic failover when a worker node disconnects in [src/vm.c](../src/vm.c).
+
+### 2. Vulkan SPIR-V Custom Shader Compiler & Compute Pipeline (`gpu:bench --spirv`)
+- Added a zero-dependency C99 SPIR-V 1.0 binary emitter, validator, pipeline builder, and workgroup compute dispatcher (`gpu_shader_compile_spirv`, `gpu_shader_validate`, `gpu_pipeline_create`, `gpu_dispatch_kernel`) in [src/gpu.c](../src/gpu.c).
+
+### 3. Cross-OS Linux X11/XTest & macOS Quartz RPA Parity + Camera Stream (`src/win32_hw.c`)
+- Added dynamic `dlopen` X11/XTest (`libX11.so.6`, `libXtst.so.6`) and macOS CoreGraphics/Quartz (`CGWarpMouseCursorPosition`) parity behind `win_mouse_move` / `win_mouse_click`, unified `hw_rpa_capabilities()`, and live rolling frame streaming (`hw_camera_stream_step`).
+
+### 4. Veg-VM Inline Property Cache, Bytecode Profiler & DAP Watch/Hot-Reload
+- Added an 8-slot direct-mapped `VEG_OP_PROP_GET` inline cache with write invalidation, opcode profiler + JSON export (`vm_profile_start`, `vm_profile_report`, `gujarati vm:profile`) in [src/vm.c](../src/vm.c), plus DAP `setVariable` and `reload` commands in [src/ai.c](../src/ai.c) and [editors/vscode/extension.js](../editors/vscode/extension.js).
+
+### 5. Starter Kits 57–59, VS Code `5.7.0` & Tests
+- Added Starter Kits 57–59 (`--kit=actor-cluster`, `--kit=gpu-spirv`, `--kit=cross-rpa`), packaged VS Code `5.7.0` `.vsix`, and added **15 new `v570_*` CTest suites** (**1,563 / 1,563 passing**).
+
+---
+
 # GujaratiLang v5.6.0: Actor Supervision & Channels, Live F5 Vidya-DAP Server, GPU Compute Runtime & UIA/Unix Hardware Parity (વેગ સુપરવાઇઝર, લાઇવ વિદ્યા-ડેપ, જીપીયુ કમ્પ્યુટ અને યુઆઈએ)
 
 GujaratiLang **v5.6.0** is officially released! Reaching **1,548 Automated Tests (100% Pass Rate)** across **11 modular ANSI C99 compilation units** with zero external dependencies:

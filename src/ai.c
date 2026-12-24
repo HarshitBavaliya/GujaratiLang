@@ -5411,6 +5411,37 @@ static void v56_dap_dispatch_json(Parser *parser, Token name, Value sess_v, cons
             "{\"seq\":%d,\"type\":\"response\",\"request_seq\":%d,\"success\":true,\"command\":\"evaluate\","
             "\"body\":{\"result\":\"%.15g\",\"variablesReference\":0}}",
             seq * 2, seq, val);
+    } else if (strcmp(cmd, "setVariable") == 0) {
+        char vname[64] = "x", vval_s[64] = "0";
+        v56_dap_extract_json_str(req_json, "name", vname, sizeof(vname));
+        v56_dap_extract_json_str(req_json, "value", vval_s, sizeof(vval_s));
+        double nv = atof(vval_s);
+        int sid = v51_extract_handle(sess_v, 0);
+        if (sid >= 0 && sid < V55_MAX_DAP_SESSIONS && g_v55_dap_sessions[sid].used) {
+            V55DapSession *s = &g_v55_dap_sessions[sid];
+            int updated = 0;
+            for (int i = 0; i < s->var_count; i++) {
+                if (strcmp(s->var_names[i], vname) == 0) { s->var_vals[i] = nv; updated = 1; break; }
+            }
+            if (!updated && s->var_count < 32) {
+                snprintf(s->var_names[s->var_count], sizeof(s->var_names[0]), "%s", vname);
+                s->var_vals[s->var_count] = nv;
+                s->var_count++;
+            }
+        }
+        snprintf(resp_buf, cap,
+            "{\"seq\":%d,\"type\":\"response\",\"request_seq\":%d,\"success\":true,\"command\":\"setVariable\","
+            "\"body\":{\"value\":\"%.15g\",\"type\":\"number\",\"variablesReference\":0}}",
+            seq * 2, seq, nv);
+    } else if (strcmp(cmd, "reload") == 0 || strcmp(cmd, "hotReload") == 0) {
+        int sid = v51_extract_handle(sess_v, 0);
+        if (sid >= 0 && sid < V55_MAX_DAP_SESSIONS && g_v55_dap_sessions[sid].used) {
+            g_v55_dap_sessions[sid].pc = 1;
+        }
+        snprintf(resp_buf, cap,
+            "{\"seq\":%d,\"type\":\"response\",\"request_seq\":%d,\"success\":true,\"command\":\"%s\","
+            "\"body\":{\"reloaded\":true,\"pc\":1}}",
+            seq * 2, seq, cmd);
     } else {
         snprintf(resp_buf, cap,
             "{\"seq\":%d,\"type\":\"response\",\"request_seq\":%d,\"success\":true,\"command\":\"%s\",\"body\":{}}",

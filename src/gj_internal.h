@@ -1315,4 +1315,11 @@ int run_cli_vm_supervise(const char *src_file, const char *strategy_str);
 int run_cli_vidya_dap_server(const char *src_file, const char *port_str, int stdio_mode, int once_mode);
 int run_cli_gpu_info_or_bench(int is_bench);
 
+/* === GujaratiLang v5.7.0 Shared Prototypes (Distributed Actors, SPIR-V Compute, Cross-OS RPA, VM Profiler) === */
+Value parse_v570_vm_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+Value parse_v570_gpu_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+Value parse_v570_hw_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+int run_cli_vm_cluster(const char *port_str, const char *join_addr, int once_mode);
+int run_cli_vm_profile(const char *src_file, const char *out_json);
+
 #endif /* GJ_INTERNAL_H */
