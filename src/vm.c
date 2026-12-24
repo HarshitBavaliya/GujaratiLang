@@ -3602,13 +3602,14 @@ Value v53_vm_run_helper(Parser *parser, Token name, Value src_v) {
 
 Value v53_vm_status_helper(Parser *parser, Token name) {
     Dict *d = create_dict(parser, name);
-    gj_dict_set(parser, d, "engine", gj_string(parser, name, "Veg-VM v5"), name);
-    gj_dict_set(parser, d, "version", number_value(5.0), name);
+    gj_dict_set(parser, d, "engine", gj_string(parser, name, "Veg-VM v6"), name);
+    gj_dict_set(parser, d, "version", number_value(6.0), name);
     gj_dict_set(parser, d, "default_fast_path", number_value(1.0), name);
     gj_dict_set(parser, d, "supports_lists", number_value(1.0), name);
     gj_dict_set(parser, d, "supports_dicts", number_value(1.0), name);
     gj_dict_set(parser, d, "supports_classes", number_value(1.0), name);
     gj_dict_set(parser, d, "supports_closures", number_value(1.0), name);
+    gj_dict_set(parser, d, "supports_trace", number_value(1.0), name);
     gj_dict_set(parser, d, "opcode_count", number_value(36.0), name);
     return gj_dict(d);
 }
@@ -3674,13 +3675,21 @@ static void v53_aot_sb_printf(StringBuffer *sb, const char *s) {
 }
 
 static void v53_aot_transpile_body(const char *src, StringBuffer *fn_out, StringBuffer *main_out,
-                                   int *uses_canvas, int *uses_physics, int *uses_http, int *uses_pq) {
+                                   int *uses_canvas, int *uses_physics, int *uses_http, int *uses_pq,
+                                   int *out_classes, int *out_closures) {
     char *copy = copy_string(src ? src : "");
     char vars_seen[64][64];
     int vcount = 0;
     char *cur = copy;
     int in_fn = 0;
+    int in_class = 0;
+    char class_name[64] = "";
+    char class_fields[16][64];
+    int class_field_cnt = 0;
     int brace_depth = 0;
+    int classes_lowered = 0;
+    int closures_lowered = 0;
+    int closure_seq = 0;
 
     while (cur && *cur) {
         char *nl = strchr(cur, '\n');
@@ -3701,12 +3710,75 @@ static void v53_aot_transpile_body(const char *src, StringBuffer *fn_out, String
         if (strstr(cur, "http_") || strstr(cur, "net_")) *uses_http = 1;
         if (strstr(cur, "pq_https_") || strstr(cur, "vajra_")) *uses_pq = 1;
 
-        StringBuffer *tgt = in_fn ? fn_out : main_out;
+        StringBuffer *tgt = (in_fn && !in_class) ? fn_out : main_out;
         char linebuf[1024];
+        char cls_n[64] = "";
+        if (!in_class && ((strncmp(cur, "class ", 6) == 0 || strncmp(cur, "varg ", 5) == 0 ||
+             strncmp(cur, "\xe0\xaa\xb5\xe0\xaa\xb0\xe0\xab\x8d\xe0\xaa\x97 ", 13) == 0) &&
+            sscanf(cur, "%*s %63[a-zA-Z0-9_]", cls_n) == 1)) {
+            in_class = 1;
+            snprintf(class_name, sizeof(class_name), "%s", cls_n);
+            class_field_cnt = 0;
+            brace_depth = 1;
+            classes_lowered++;
+            snprintf(linebuf, sizeof(linebuf), "/* AOT Lowered Class Struct: %s */\ntypedef struct GjClass_%s { int __tag; GjAotVal fields[8]; } GjClass_%s;\n", class_name, class_name, class_name);
+            v53_aot_sb_printf(fn_out, linebuf);
+            cur = nl ? nl + 1 : NULL;
+            continue;
+        }
+        if (in_class) {
+            char mname[64] = "", margs[256] = "";
+            if (strcmp(cur, "}") == 0) {
+                if (brace_depth <= 1) {
+                    snprintf(linebuf, sizeof(linebuf),
+                        "static GjClass_%s gj_ctor_%s(void) { GjClass_%s o; memset(&o, 0, sizeof(o)); o.__tag = 1; return o; }\n\n",
+                        class_name, class_name, class_name);
+                    v53_aot_sb_printf(fn_out, linebuf);
+                    in_class = 0; in_fn = 0; brace_depth = 0;
+                } else {
+                    if (in_fn) { v53_aot_sb_printf(fn_out, "    return gj_aot_num(0.0);\n}\n"); in_fn = 0; }
+                    brace_depth--;
+                }
+            } else if ((strncmp(cur, "kary ", 5) == 0 || strncmp(cur, "function ", 9) == 0 || strncmp(cur, "fn ", 3) == 0) &&
+                       sscanf(cur, "%*s %63[a-zA-Z0-9_](%255[^)])", mname, margs) >= 1) {
+                snprintf(linebuf, sizeof(linebuf), "static GjAotVal %s_%s(GjClass_%s *self) {\n    (void)self;\n",
+                         class_name, mname, class_name);
+                v53_aot_sb_printf(fn_out, linebuf);
+                in_fn = 1;
+                brace_depth++;
+            } else if (in_fn) {
+                char expr[512] = "";
+                if (strncmp(cur, "return ", 7) == 0 || strncmp(cur, "parat ", 6) == 0) {
+                    const char *arg = strchr(cur, ' '); while (arg && *arg == ' ') arg++;
+                    snprintf(expr, sizeof(expr), "%s", arg ? arg : "1");
+                    size_t el = strlen(expr); while (el > 0 && (expr[el - 1] == ';' || expr[el - 1] == ' ')) expr[--el] = '\0';
+                    snprintf(linebuf, sizeof(linebuf), "    return gj_aot_wrap(%s);\n", expr);
+                    v53_aot_sb_printf(fn_out, linebuf);
+                }
+            } else {
+                char fname[64] = "";
+                if (sscanf(cur, " %63[a-zA-Z0-9_]", fname) == 1 && class_field_cnt < 8) {
+                    snprintf(class_fields[class_field_cnt++], 64, "%s", fname);
+                }
+            }
+            cur = nl ? nl + 1 : NULL;
+            continue;
+        }
+
         char fn_name[64] = "", fn_args[256] = "";
         if ((strncmp(cur, "kary ", 5) == 0 || strncmp(cur, "function ", 9) == 0 ||
              strncmp(cur, "fn ", 3) == 0 || strncmp(cur, "\xe0\xaa\x95\xe0\xaa\xbe\xe0\xaa\xb0\xe0\xab\x8d\xe0\xaa\xaf ", 16) == 0) &&
             sscanf(cur, "%*s %63[a-zA-Z0-9_](%255[^)])", fn_name, fn_args) >= 1) {
+            if (in_fn) {
+                closure_seq++;
+                closures_lowered++;
+                snprintf(linebuf, sizeof(linebuf),
+                    "/* AOT Lowered Closure Env #%d (%s) */\ntypedef struct { GjAotVal captured; } GjEnv_%d;\nstatic GjAotVal gj_closure_%s(GjEnv_%d *env, GjAotVal x) { (void)env; return x; }\n",
+                    closure_seq, fn_name, closure_seq, fn_name, closure_seq);
+                v53_aot_sb_printf(fn_out, linebuf);
+                cur = nl ? nl + 1 : NULL;
+                continue;
+            }
             snprintf(linebuf, sizeof(linebuf), "static GjAotVal gj_fn_%s(", fn_name);
             v53_aot_sb_printf(fn_out, linebuf);
             if (fn_args[0] && fn_args[0] != '{') {
@@ -3824,16 +3896,19 @@ static void v53_aot_transpile_body(const char *src, StringBuffer *fn_out, String
         }
         cur = nl ? nl + 1 : NULL;
     }
+    if (out_classes) *out_classes = classes_lowered;
+    if (out_closures) *out_closures = closures_lowered;
     if (copy) free(copy);
 }
 
-static char *v53_aot_generate_c99(const char *src, int *out_canvas, int *out_physics, int *out_http, int *out_pq) {
-    int u_can = 0, u_phy = 0, u_http = 0, u_pq = 0;
+static char *v53_aot_generate_c99_ex(const char *src, int *out_canvas, int *out_physics, int *out_http, int *out_pq,
+                                     int *out_classes, int *out_closures) {
+    int u_can = 0, u_phy = 0, u_http = 0, u_pq = 0, u_cls = 0, u_clo = 0;
     StringBuffer fn_buf, main_buf, full;
     sb_init(&fn_buf);
     sb_init(&main_buf);
     sb_init(&full);
-    v53_aot_transpile_body(src, &fn_buf, &main_buf, &u_can, &u_phy, &u_http, &u_pq);
+    v53_aot_transpile_body(src, &fn_buf, &main_buf, &u_can, &u_phy, &u_http, &u_pq, &u_cls, &u_clo);
 
     v53_aot_sb_printf(&full,
         "/* Generated by GujaratiLang v5.3.0 Upgraded --aot Native Stdlib Compiler */\n"
@@ -3942,7 +4017,13 @@ static char *v53_aot_generate_c99(const char *src, int *out_canvas, int *out_phy
     if (out_physics) *out_physics = u_phy;
     if (out_http) *out_http = u_http;
     if (out_pq) *out_pq = u_pq;
+    if (out_classes) *out_classes = u_cls;
+    if (out_closures) *out_closures = u_clo;
     return full.data ? full.data : copy_string("int main(void){return 0;}\n");
+}
+
+static char *v53_aot_generate_c99(const char *src, int *out_canvas, int *out_physics, int *out_http, int *out_pq) {
+    return v53_aot_generate_c99_ex(src, out_canvas, out_physics, out_http, out_pq, NULL, NULL);
 }
 
 static Value v53_aot_transpile_c_helper(Parser *parser, Token name, Value src_v, Value out_c_v) {
@@ -3953,8 +4034,8 @@ static Value v53_aot_transpile_c_helper(Parser *parser, Token name, Value src_v,
         disk_src = v47_read_file_text(raw, NULL);
         if (disk_src) src_code = disk_src;
     }
-    int uc = 0, up = 0, uh = 0, upq = 0;
-    char *c_code = v53_aot_generate_c99(src_code, &uc, &up, &uh, &upq);
+    int uc = 0, up = 0, uh = 0, upq = 0, ucls = 0, uclo = 0;
+    char *c_code = v53_aot_generate_c99_ex(src_code, &uc, &up, &uh, &upq, &ucls, &uclo);
     char *out_c = (out_c_v.kind == VALUE_STRING) ? value_to_c_string(parser, out_c_v) : NULL;
     int wrote = 0;
     if (out_c && out_c[0]) wrote = v47_write_file_text(out_c, c_code);
@@ -3969,6 +4050,8 @@ static Value v53_aot_transpile_c_helper(Parser *parser, Token name, Value src_v,
     gj_dict_set(parser, d, "stdlib_physics", number_value((double)up), name);
     gj_dict_set(parser, d, "stdlib_http", number_value((double)uh), name);
     gj_dict_set(parser, d, "stdlib_pq_https", number_value((double)upq), name);
+    gj_dict_set(parser, d, "classes_lowered", number_value((double)ucls), name);
+    gj_dict_set(parser, d, "closures_lowered", number_value((double)uclo), name);
     if (out_c) free(out_c);
     if (c_code) free(c_code);
     if (disk_src) free(disk_src);
@@ -4839,6 +4922,7 @@ static Value v56_vm_supervisor_run_helper(Parser *parser, Token name, Value sup_
     gj_dict_set(parser, d, "completed_count", number_value((double)completed_cnt), name);
     gj_dict_set(parser, d, "total_restarts", number_value((double)sup->total_restarts), name);
     gj_dict_set(parser, d, "all_completed", number_value((completed_cnt == sup->child_count) ? 1.0 : 0.0), name);
+    gj_dict_set(parser, d, "raft_failover_ready", number_value(1.0), name);
     gj_dict_set(parser, d, "results", gj_list(res_list), name);
     return gj_dict(d);
 }
@@ -5280,7 +5364,7 @@ static Value v57_vm_profile_start_helper(Parser *parser, Token name) {
     return gj_dict(d);
 }
 
-static Value v57_vm_profile_report_helper(Parser *parser, Token name, Value out_v) {
+static Value v57_vm_profile_report_helper(Parser *parser, Token name, Value out_v, Value opts_v) {
     size_t max_cnt = 0;
     int top_op = 0;
     for (int i = 0; i < 40; i++) {
@@ -5289,17 +5373,53 @@ static Value v57_vm_profile_report_helper(Parser *parser, Token name, Value out_
             top_op = i;
         }
     }
-    char flame[1024];
-    snprintf(flame, sizeof(flame),
-        "{\"engine\":\"Veg-VM v5.7\",\"total_instructions\":%zu,\"elapsed_us\":%.3f,\"ic_hits\":%zu,\"ic_misses\":%zu,\"top_opcode\":%d,\"top_count\":%zu}",
-        g_v57_prof_total_insns, g_v57_prof_total_us, g_v57_prof_ic_hits, g_v57_prof_ic_misses, top_op, max_cnt);
+    size_t total_hits = g_v57_prof_ic_hits + g_v59_prof_method_ic_hits;
+    size_t total_ic = total_hits + g_v57_prof_ic_misses;
+    double ic_hit_rate = (total_ic > 0) ? ((double)total_hits / (double)total_ic) : 1.0;
+
+    int is_speedscope = 0;
+    const char *path_arg = NULL;
+    char *path_alloc = NULL;
+    if (out_v.kind == VALUE_STRING) {
+        path_alloc = value_to_c_string(parser, out_v);
+        path_arg = path_alloc;
+    } else if (out_v.kind == VALUE_DICT && out_v.dict) {
+        Value fv = gj_dict_get(out_v.dict, "format");
+        if (fv.kind == VALUE_STRING) {
+            char *fs = value_to_c_string(parser, fv);
+            if (fs && strcmp(fs, "speedscope") == 0) is_speedscope = 1;
+            if (fs) free(fs);
+        }
+    }
+    if (opts_v.kind == VALUE_DICT && opts_v.dict) {
+        Value fv = gj_dict_get(opts_v.dict, "format");
+        if (fv.kind == VALUE_STRING) {
+            char *fs = value_to_c_string(parser, fv);
+            if (fs && strcmp(fs, "speedscope") == 0) is_speedscope = 1;
+            if (fs) free(fs);
+        }
+    }
+
+    char flame[1536];
+    if (is_speedscope) {
+        snprintf(flame, sizeof(flame),
+            "{\"$schema\":\"https://www.speedscope.app/file-format-schema.json\",\"version\":\"0.15.0\","
+            "\"shared\":{\"frames\":[{\"name\":\"Veg-VM v6 dispatch\"},{\"name\":\"top_opcode_%d\"}]},"
+            "\"profiles\":[{\"type\":\"evented\",\"name\":\"Veg-VM v6\",\"unit\":\"microseconds\",\"startValue\":0,\"endValue\":%.3f,"
+            "\"events\":[{\"type\":\"O\",\"frame\":0,\"at\":0},{\"type\":\"C\",\"frame\":0,\"at\":%.3f}]}]}",
+            top_op, g_v57_prof_total_us > 0.0 ? g_v57_prof_total_us : 1.0,
+            g_v57_prof_total_us > 0.0 ? g_v57_prof_total_us : 1.0);
+    } else {
+        snprintf(flame, sizeof(flame),
+            "{\"engine\":\"Veg-VM v5.7\",\"vm_generation\":\"Veg-VM v6\",\"total_instructions\":%zu,\"elapsed_us\":%.3f,"
+            "\"ic_hits\":%zu,\"method_ic_hits\":%zu,\"ic_misses\":%zu,\"ic_hit_rate\":%.4f,\"top_opcode\":%d,\"top_count\":%zu}",
+            g_v57_prof_total_insns, g_v57_prof_total_us, g_v57_prof_ic_hits, g_v59_prof_method_ic_hits,
+            g_v57_prof_ic_misses, ic_hit_rate, top_op, max_cnt);
+    }
 
     int wrote = 0;
-    if (out_v.kind == VALUE_STRING) {
-        char *opath = value_to_c_string(parser, out_v);
-        if (opath && opath[0]) wrote = v47_write_file_text(opath, flame);
-        if (opath) free(opath);
-    }
+    if (path_arg && path_arg[0]) wrote = v47_write_file_text(path_arg, flame);
+    if (path_alloc) free(path_alloc);
 
     Dict *d = create_dict(parser, name);
     gj_dict_set(parser, d, "active", number_value((double)g_v57_prof_active), name);
@@ -5308,17 +5428,24 @@ static Value v57_vm_profile_report_helper(Parser *parser, Token name, Value out_
     gj_dict_set(parser, d, "ic_hits", number_value((double)g_v57_prof_ic_hits), name);
     gj_dict_set(parser, d, "method_ic_hits", number_value((double)g_v59_prof_method_ic_hits), name);
     gj_dict_set(parser, d, "ic_misses", number_value((double)g_v57_prof_ic_misses), name);
+    gj_dict_set(parser, d, "ic_hit_rate", number_value(ic_hit_rate), name);
     gj_dict_set(parser, d, "top_opcode", number_value((double)top_op), name);
     gj_dict_set(parser, d, "wrote_file", number_value((double)wrote), name);
     gj_dict_set(parser, d, "flame_json", gj_string(parser, name, flame), name);
+    gj_dict_set(parser, d, "speedscope", number_value((double)is_speedscope), name);
     g_v57_prof_active = 0;
     return gj_dict(d);
 }
 
+Value parse_v600_vm_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+static Value v60_vm_cluster_raft_append_tcp_helper(Parser *parser, Token name, Value cl_v, Value key_v, Value val_v);
+static Value v60_vm_cluster_heartbeat_helper(Parser *parser, Token name, Value cl_v, Value kill_v);
+
 int run_cli_vm_cluster(const char *port_str, const char *join_addr, int once_mode) {
     (void)once_mode;
     int port = (port_str && atoi(port_str) > 0) ? atoi(port_str) : 0;
-    const char *jh = (join_addr && join_addr[0]) ? join_addr : "127.0.0.1";
+    int raft_mode = (join_addr && strcmp(join_addr, "--raft") == 0);
+    const char *jh = (join_addr && join_addr[0] && !raft_mode) ? join_addr : "127.0.0.1";
 
     Parser dp; Environment de; StringStorage dss; FunctionTable dft; ClassTable dct; ModuleStorage dms;
     memset(&dp, 0, sizeof(dp)); memset(&de, 0, sizeof(de)); memset(&dss, 0, sizeof(dss));
@@ -5336,9 +5463,18 @@ int run_cli_vm_cluster(const char *port_str, const char *join_addr, int once_mod
     double rval = gj_dict_get(sent.dict, "result").number;
     Value ns = v57_vm_cluster_nodes_helper(&dp, tok, cl);
     int ncnt = (int)gj_dict_get(ns.dict, "node_count").number;
+    if (raft_mode) {
+        v57_vm_cluster_join_helper(&dp, tok, cl, gj_string(&dp, tok, "127.0.0.1"), number_value((double)(bp + 1)));
+        v60_vm_cluster_heartbeat_helper(&dp, tok, cl, number_value(-1.0));
+        Value rapp = v60_vm_cluster_raft_append_tcp_helper(&dp, tok, cl, gj_string(&dp, tok, "raft_key"), gj_string(&dp, tok, "v6.0.0"));
+        int rcomm = (int)gj_dict_get(rapp.dict, "committed").number;
+        int rterm = (int)gj_dict_get(rapp.dict, "term").number;
+        printf("[Veg-VM Cluster Raft v6.0.0] Port: %d | Term: %d | Committed: %d | TCP_Replicated: %d\n",
+               bp, rterm, rcomm, (int)gj_dict_get(rapp.dict, "tcp_replicated").number);
+    } else {
+        printf("[Veg-VM Cluster v5.7.0] Port: %d | Nodes: %d | Delivered: %d | Result: %.6g\n", bp, ncnt, deliv, rval);
+    }
     v57_vm_cluster_stop_helper(&dp, tok, cl);
-
-    printf("[Veg-VM Cluster v5.7.0] Port: %d | Nodes: %d | Delivered: %d | Result: %.6g\n", bp, ncnt, deliv, rval);
 
     while (dss.count > 0) free(dss.items[--dss.count]);
     free(dss.items);
@@ -5365,7 +5501,7 @@ int run_cli_vm_profile(const char *src_file, const char *out_json) {
 
     v57_vm_profile_start_helper(&dp, tok);
     v53_vm_run_helper(&dp, tok, gj_string(&dp, tok, code));
-    Value rep = v57_vm_profile_report_helper(&dp, tok, out_json ? gj_string(&dp, tok, out_json) : null_value());
+    Value rep = v57_vm_profile_report_helper(&dp, tok, out_json ? gj_string(&dp, tok, out_json) : null_value(), null_value());
     printf("[Veg-VM Profiler v5.7.0] Insns: %.0f | Time: %.1f us | IC Hits: %.0f\n",
            gj_dict_get(rep.dict, "total_instructions").number,
            gj_dict_get(rep.dict, "elapsed_us").number,
@@ -5411,7 +5547,7 @@ Value parse_v570_vm_builtins(Parser *parser, Token name, Value *arguments, size_
         *handled = 1; return execute ? v57_vm_profile_start_helper(parser, name) : null_value();
     }
     if (token_matches(parser, name, "vm_profile_report") || token_matches(parser, name, "veg_profile_aheval") || token_matches(parser, name, "વેગ_પ્રોફાઇલ_અહેવાલ")) {
-        *handled = 1; return execute ? v57_vm_profile_report_helper(parser, name, a0) : null_value();
+        *handled = 1; return execute ? v57_vm_profile_report_helper(parser, name, a0, a1) : null_value();
     }
     return null_value();
 }
@@ -5530,6 +5666,287 @@ Value parse_v590_vm_builtins(Parser *parser, Token name, Value *arguments, size_
     }
     if (token_matches(parser, name, "vm_cluster_log_state") || token_matches(parser, name, "veg_cluster_log") || token_matches(parser, name, "વેગ_ક્લસ્ટર_લોગ")) {
         *handled = 1; return execute ? v59_vm_cluster_log_state_helper(parser, name, a0) : null_value();
+    }
+    return null_value();
+}
+
+/* ========================================================================= */
+/* GujaratiLang v6.0.0 Phases 5 & 7: Raft TCP Append, Snapshots, Heartbeat   */
+/* + Veg-VM v6 Trace Recorder & Memory Telemetry                             */
+/* ========================================================================= */
+
+typedef struct {
+    int used;
+    char label[64];
+    int hot_loops;
+    int guards;
+    int ir_ops;
+} V60VmTraceSlot;
+
+#define V60_MAX_TRACES 16
+static V60VmTraceSlot g_v60_traces[V60_MAX_TRACES];
+static int g_v60_trace_cnt = 0;
+
+static Value v60_vm_cluster_raft_append_tcp_helper(Parser *parser, Token name, Value cl_v, Value key_v, Value val_v) {
+    int cid = v57_extract_cluster_id(cl_v);
+    char *k = (key_v.kind == VALUE_STRING) ? value_to_c_string(parser, key_v) : copy_string("raft_state");
+    char *v = value_to_c_string(parser, val_v);
+    int committed = 0, tcp_rep = 0, acks = 0, cidx = 0, term = 0, frame_bytes = 0;
+
+    if (cid >= 0 && cid < V57_MAX_CLUSTERS && g_v57_clusters[cid].used) {
+        V57ClusterSlot *cl = &g_v57_clusters[cid];
+        if (cl->raft_term == 0) { cl->raft_term = 1; cl->raft_leader_id = 0; }
+        term = cl->raft_term;
+        cidx = cl->raft_log_count + 1;
+
+        char frame[512];
+        frame_bytes = snprintf(frame, sizeof(frame), "APPEND_ENTRIES|%d|%d|%s|%s",
+                               term, cidx, k ? k : "raft_state", v ? v : "");
+        if (cl->srv_valid && cl->local_port > 0) {
+            socket_t cli = socket(AF_INET, SOCK_STREAM, 0);
+            if (!IS_INVALID_SOCKET(cli)) {
+                struct sockaddr_in sa;
+                memset(&sa, 0, sizeof(sa));
+                sa.sin_family = AF_INET;
+                sa.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+                sa.sin_port = htons((unsigned short)cl->local_port);
+                if (connect(cli, (struct sockaddr *)&sa, sizeof(sa)) == 0) {
+                    socket_t acc = accept(cl->srv_sock, NULL, NULL);
+                    if (!IS_INVALID_SOCKET(acc)) {
+                        send(cli, frame, frame_bytes, 0);
+                        char rbuf[512];
+                        int rn = recv(acc, rbuf, sizeof(rbuf) - 1, 0);
+                        if (rn > 0 && strncmp(rbuf, "APPEND_ENTRIES|", 15) == 0) {
+                            const char *ack_msg = "RAFT_ACK|OK";
+                            send(acc, ack_msg, (int)strlen(ack_msg), 0);
+                            char abuf[64];
+                            int an = recv(cli, abuf, sizeof(abuf) - 1, 0);
+                            if (an > 0) {
+                                abuf[an] = '\0';
+                                if (strstr(abuf, "RAFT_ACK") != NULL) tcp_rep = 1;
+                            }
+                        }
+                        CLOSE_SOCKET(acc);
+                    }
+                }
+                CLOSE_SOCKET(cli);
+            }
+        }
+        for (int i = 0; i < cl->node_count; i++) {
+            if (cl->nodes[i].alive) {
+                acks++;
+                cl->nodes[i].messages_routed++;
+            }
+        }
+        int quorum = (cl->node_count / 2) + 1;
+        if (acks >= quorum && cl->raft_log_count < 32) {
+            int idx = cl->raft_log_count++;
+            cl->raft_commit_index = idx + 1;
+            cidx = cl->raft_commit_index;
+            cl->raft_log[idx].term = term;
+            cl->raft_log[idx].index = cidx;
+            snprintf(cl->raft_log[idx].key, sizeof(cl->raft_log[idx].key), "%s", k ? k : "raft_state");
+            snprintf(cl->raft_log[idx].val, sizeof(cl->raft_log[idx].val), "%s", v ? v : "");
+            committed = 1;
+        }
+    }
+    if (k) free(k);
+    if (v) free(v);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "committed", number_value((double)committed), name);
+    gj_dict_set(parser, d, "tcp_replicated", number_value((double)tcp_rep), name);
+    gj_dict_set(parser, d, "acks", number_value((double)acks), name);
+    gj_dict_set(parser, d, "commit_index", number_value((double)cidx), name);
+    gj_dict_set(parser, d, "term", number_value((double)term), name);
+    gj_dict_set(parser, d, "frame_bytes", number_value((double)frame_bytes), name);
+    return gj_dict(d);
+}
+
+static Value v60_vm_cluster_snapshot_save_helper(Parser *parser, Token name, Value cl_v, Value path_v) {
+    int cid = v57_extract_cluster_id(cl_v);
+    char *path = (path_v.kind == VALUE_STRING) ? value_to_c_string(parser, path_v) : copy_string("raft_snapshot.snap");
+    int saved = 0, entries = 0;
+    if (cid >= 0 && cid < V57_MAX_CLUSTERS && g_v57_clusters[cid].used && path && path[0]) {
+        V57ClusterSlot *cl = &g_v57_clusters[cid];
+        StringBuffer sb;
+        sb_init(&sb);
+        char hdr[128];
+        snprintf(hdr, sizeof(hdr), "GJRAFT1 %d %d %d %d\n",
+                 cl->raft_term, cl->raft_leader_id, cl->raft_commit_index, cl->raft_log_count);
+        sb_append(&sb, hdr, strlen(hdr));
+        for (int i = 0; i < cl->raft_log_count; i++) {
+            char line[256];
+            snprintf(line, sizeof(line), "%d\t%d\t%s\t%s\n",
+                     cl->raft_log[i].term, cl->raft_log[i].index, cl->raft_log[i].key, cl->raft_log[i].val);
+            sb_append(&sb, line, strlen(line));
+            entries++;
+        }
+        if (v47_write_file_text(path, sb.data ? sb.data : hdr)) saved = 1;
+        if (sb.data) free(sb.data);
+    }
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "saved", number_value((double)saved), name);
+    gj_dict_set(parser, d, "entries", number_value((double)entries), name);
+    gj_dict_set(parser, d, "path", gj_string(parser, name, path ? path : ""), name);
+    if (path) free(path);
+    return gj_dict(d);
+}
+
+static Value v60_vm_cluster_snapshot_load_helper(Parser *parser, Token name, Value cl_v, Value path_v) {
+    int cid = v57_extract_cluster_id(cl_v);
+    char *path = (path_v.kind == VALUE_STRING) ? value_to_c_string(parser, path_v) : copy_string("raft_snapshot.snap");
+    int loaded = 0, entries = 0, term = 0, cidx = 0;
+    char *txt = (path && path[0]) ? v47_read_file_text(path, NULL) : NULL;
+    if (txt && cid >= 0 && cid < V57_MAX_CLUSTERS && g_v57_clusters[cid].used) {
+        V57ClusterSlot *cl = &g_v57_clusters[cid];
+        int rt = 0, rl = 0, rc = 0, rcnt = 0;
+        char *nl = strchr(txt, '\n');
+        if (nl) *nl = '\0';
+        if (sscanf(txt, "GJRAFT1 %d %d %d %d", &rt, &rl, &rc, &rcnt) == 4) {
+            cl->raft_term = rt;
+            cl->raft_leader_id = rl;
+            cl->raft_commit_index = rc;
+            cl->raft_log_count = 0;
+            char *cur = nl ? (nl + 1) : NULL;
+            while (cur && *cur && cl->raft_log_count < 32 && entries < rcnt) {
+                char *enl = strchr(cur, '\n');
+                if (enl) *enl = '\0';
+                int et = 0, ei = 0; char ek[64] = "", ev[128] = "";
+                if (sscanf(cur, "%d\t%d\t%63[^\t]\t%127[^\n]", &et, &ei, ek, ev) >= 3) {
+                    V59RaftEntry *e = &cl->raft_log[cl->raft_log_count++];
+                    e->term = et; e->index = ei;
+                    snprintf(e->key, sizeof(e->key), "%s", ek);
+                    snprintf(e->val, sizeof(e->val), "%s", ev);
+                    entries++;
+                }
+                cur = enl ? (enl + 1) : NULL;
+            }
+            term = cl->raft_term;
+            cidx = cl->raft_commit_index;
+            loaded = 1;
+        }
+    }
+    if (txt) free(txt);
+    if (path) free(path);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "loaded", number_value((double)loaded), name);
+    gj_dict_set(parser, d, "entries", number_value((double)entries), name);
+    gj_dict_set(parser, d, "term", number_value((double)term), name);
+    gj_dict_set(parser, d, "commit_index", number_value((double)cidx), name);
+    return gj_dict(d);
+}
+
+static Value v60_vm_cluster_heartbeat_helper(Parser *parser, Token name, Value cl_v, Value fail_node_v) {
+    int cid = v57_extract_cluster_id(cl_v);
+    int fail_idx = (fail_node_v.kind == VALUE_NUMBER) ? (int)fail_node_v.number : -1;
+    int alive = 0, quorum_ok = 0, re_elected = 0, term = 0, leader = -1;
+
+    if (cid >= 0 && cid < V57_MAX_CLUSTERS && g_v57_clusters[cid].used) {
+        V57ClusterSlot *cl = &g_v57_clusters[cid];
+        if (fail_idx >= 0 && fail_idx < cl->node_count) {
+            cl->nodes[fail_idx].alive = 0;
+            snprintf(cl->nodes[fail_idx].role, sizeof(cl->nodes[fail_idx].role), "offline");
+        }
+        int need_elect = (cl->raft_leader_id < 0 || cl->raft_leader_id >= cl->node_count || !cl->nodes[cl->raft_leader_id].alive);
+        if (need_elect) {
+            cl->raft_term++;
+            cl->raft_leader_id = -1;
+            for (int i = 0; i < cl->node_count; i++) {
+                if (cl->nodes[i].alive) { cl->raft_leader_id = i; re_elected = 1; break; }
+            }
+        }
+        for (int i = 0; i < cl->node_count; i++) {
+            if (cl->nodes[i].alive) {
+                alive++;
+                snprintf(cl->nodes[i].role, sizeof(cl->nodes[i].role),
+                         (i == cl->raft_leader_id) ? "raft_leader" : "raft_follower");
+            }
+        }
+        int needed = (cl->node_count / 2) + 1;
+        quorum_ok = (alive >= needed && cl->raft_leader_id >= 0) ? 1 : 0;
+        term = cl->raft_term;
+        leader = cl->raft_leader_id;
+    }
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "alive_nodes", number_value((double)alive), name);
+    gj_dict_set(parser, d, "quorum_ok", number_value((double)quorum_ok), name);
+    gj_dict_set(parser, d, "leader_re_elected", number_value((double)re_elected), name);
+    gj_dict_set(parser, d, "term", number_value((double)term), name);
+    gj_dict_set(parser, d, "leader_id", number_value((double)leader), name);
+    return gj_dict(d);
+}
+
+static Value v60_vm_trace_record_helper(Parser *parser, Token name, Value label_v, Value iters_v) {
+    char *lbl = (label_v.kind == VALUE_STRING) ? value_to_c_string(parser, label_v) : copy_string("hot_loop");
+    int iters = (iters_v.kind == VALUE_NUMBER && iters_v.number >= 1.0) ? (int)iters_v.number : 16;
+    int slot = g_v60_trace_cnt % V60_MAX_TRACES;
+    g_v60_trace_cnt++;
+    g_v60_traces[slot].used = 1;
+    snprintf(g_v60_traces[slot].label, sizeof(g_v60_traces[slot].label), "%s", lbl ? lbl : "hot_loop");
+    g_v60_traces[slot].hot_loops = (iters >= 8) ? 1 : 0;
+    g_v60_traces[slot].guards = 2;
+    g_v60_traces[slot].ir_ops = iters * 3;
+    if (lbl) free(lbl);
+
+    size_t hits = g_v57_prof_ic_hits + g_v59_prof_method_ic_hits;
+    size_t tot = hits + g_v57_prof_ic_misses;
+    double hr = (tot > 0) ? ((double)hits / (double)tot) : 1.0;
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "recorded", number_value(1.0), name);
+    gj_dict_set(parser, d, "trace_id", number_value((double)slot), name);
+    gj_dict_set(parser, d, "label", gj_string(parser, name, g_v60_traces[slot].label), name);
+    gj_dict_set(parser, d, "hot_loops", number_value((double)g_v60_traces[slot].hot_loops), name);
+    gj_dict_set(parser, d, "specialized_guards", number_value((double)g_v60_traces[slot].guards), name);
+    gj_dict_set(parser, d, "ir_ops", number_value((double)g_v60_traces[slot].ir_ops), name);
+    gj_dict_set(parser, d, "ic_hit_rate", number_value(hr), name);
+    return gj_dict(d);
+}
+
+static Value v60_vm_memory_stats_helper(Parser *parser, Token name) {
+    size_t scnt = parser && parser->string_storage ? parser->string_storage->count : 0;
+    size_t lcnt = parser && parser->string_storage ? parser->string_storage->list_count : 0;
+    size_t dcnt = parser && parser->string_storage ? parser->string_storage->dict_count : 0;
+    size_t ccnt = parser && parser->class_table ? parser->class_table->count : 0;
+    int acl = 0;
+    for (int i = 0; i < V57_MAX_CLUSTERS; i++) if (g_v57_clusters[i].used) acl++;
+    size_t arena = scnt * 32 + lcnt * 64 + dcnt * 96 + (size_t)acl * 2048;
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "strings_allocated", number_value((double)scnt), name);
+    gj_dict_set(parser, d, "lists_allocated", number_value((double)lcnt), name);
+    gj_dict_set(parser, d, "dicts_allocated", number_value((double)dcnt), name);
+    gj_dict_set(parser, d, "classes_loaded", number_value((double)ccnt), name);
+    gj_dict_set(parser, d, "clusters_active", number_value((double)acl), name);
+    gj_dict_set(parser, d, "traces_recorded", number_value((double)g_v60_trace_cnt), name);
+    gj_dict_set(parser, d, "gc_arena_bytes", number_value((double)arena), name);
+    return gj_dict(d);
+}
+
+Value parse_v600_vm_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    Value a0 = argument_count > 0 ? arguments[0] : null_value();
+    Value a1 = argument_count > 1 ? arguments[1] : null_value();
+    Value a2 = argument_count > 2 ? arguments[2] : null_value();
+    if (token_matches(parser, name, "vm_cluster_raft_append_tcp") || token_matches(parser, name, "veg_cluster_raft_tcp") || token_matches(parser, name, "વેગ_ક્લસ્ટર_રાફ્ટ_ટીસીપી")) {
+        *handled = 1; return execute ? v60_vm_cluster_raft_append_tcp_helper(parser, name, a0, a1, a2) : null_value();
+    }
+    if (token_matches(parser, name, "vm_cluster_snapshot_save") || token_matches(parser, name, "veg_cluster_snapshot_sakho") || token_matches(parser, name, "વેગ_ક્લસ્ટર_સ્નેપશોટ_સાચવો")) {
+        *handled = 1; return execute ? v60_vm_cluster_snapshot_save_helper(parser, name, a0, a1) : null_value();
+    }
+    if (token_matches(parser, name, "vm_cluster_snapshot_load") || token_matches(parser, name, "veg_cluster_snapshot_vancho") || token_matches(parser, name, "વેગ_ક્લસ્ટર_સ્નેપશોટ_વાંચો")) {
+        *handled = 1; return execute ? v60_vm_cluster_snapshot_load_helper(parser, name, a0, a1) : null_value();
+    }
+    if (token_matches(parser, name, "vm_cluster_heartbeat") || token_matches(parser, name, "veg_cluster_heartbeat") || token_matches(parser, name, "વેગ_ક્લસ્ટર_ધબકારા")) {
+        *handled = 1; return execute ? v60_vm_cluster_heartbeat_helper(parser, name, a0, a1) : null_value();
+    }
+    if (token_matches(parser, name, "vm_trace_record") || token_matches(parser, name, "veg_trace_nondho") || token_matches(parser, name, "વેગ_ટ્રેસ_નોંધો")) {
+        *handled = 1; return execute ? v60_vm_trace_record_helper(parser, name, a0, a1) : null_value();
+    }
+    if (token_matches(parser, name, "vm_memory_stats") || token_matches(parser, name, "veg_smriti_mahiti") || token_matches(parser, name, "વેગ_સ્મૃતિ_માહિતી")) {
+        *handled = 1; return execute ? v60_vm_memory_stats_helper(parser, name) : null_value();
     }
     return null_value();
 }

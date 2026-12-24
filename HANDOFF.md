@@ -1,7 +1,7 @@
 # GujaratiLang project handoff
 
 Use this file to resume work on GujaratiLang in a later session or with another
-coding assistant. It summarizes the project state as of **2026-12-24 (v5.9.0 built & verified locally)**.
+coding assistant. It summarizes the project state as of **2026-12-24 (v6.0.0 built & verified locally)**.
 Recheck `git status`, `CMakeLists.txt`, and Marketplace status before acting
 because versions and workflow status can change.
 
@@ -10,20 +10,29 @@ because versions and workflow status can change.
 - **Repository:** <https://github.com/HarshitBavaliya/GujaratiLang>
 - **Default branch:** `main`
 - **Local workspace:** `D:\gujaratilang`
-- **Core architecture:** Modular zero-dependency pure ANSI C99 interpreter, AOT compiler, WebAssembly emitter, and multi-domain runtime split across [src/gj_internal.h](file:///D:/gujaratilang/src/gj_internal.h) and 9 compilation units ([src/lexer.c](file:///D:/gujaratilang/src/lexer.c), [src/parser.c](file:///D:/gujaratilang/src/parser.c), [src/vm.c](file:///D:/gujaratilang/src/vm.c), [src/game.c](file:///D:/gujaratilang/src/game.c), [src/net.c](file:///D:/gujaratilang/src/net.c), [src/ai.c](file:///D:/gujaratilang/src/ai.c), [src/underbash.c](file:///D:/gujaratilang/src/underbash.c), [src/builtins_legacy.c](file:///D:/gujaratilang/src/builtins_legacy.c), [src/main.c](file:///D:/gujaratilang/src/main.c)).
+- **Core architecture:** Modular zero-dependency pure ANSI C99 interpreter, AOT compiler, WebAssembly emitter, and multi-domain runtime split across [src/gj_internal.h](file:///D:/gujaratilang/src/gj_internal.h) and compilation units ([src/lexer.c](file:///D:/gujaratilang/src/lexer.c), [src/parser.c](file:///D:/gujaratilang/src/parser.c), [src/vm.c](file:///D:/gujaratilang/src/vm.c), [src/game.c](file:///D:/gujaratilang/src/game.c), [src/net.c](file:///D:/gujaratilang/src/net.c), [src/ai.c](file:///D:/gujaratilang/src/ai.c), [src/underbash.c](file:///D:/gujaratilang/src/underbash.c), [src/win32_hw.c](file:///D:/gujaratilang/src/win32_hw.c), [src/gpu.c](file:///D:/gujaratilang/src/gpu.c), [src/builtins_legacy.c](file:///D:/gujaratilang/src/builtins_legacy.c), [src/main.c](file:///D:/gujaratilang/src/main.c)).
 - **Trilingual parity:** Programs (`.gj`) support **Native Gujarati Unicode** (`આવો`, `છાપો`, `જો`, `કાર્ય`), **Romanized Gujarati** (`aavo`, `chhapo`, `jo`, `kary`), and **English** (`start`, `print`, `if`, `function`) keywords interchangeably.
 
 ---
 
-## Current state (v5.9.0 built & verified locally)
+## Current state (v6.0.0 built & verified locally)
 
-- **Build version:** `5.9.0` across 11 modular C99 files (`CMakeLists.txt`, `src/gj_internal.h`, `src/gpu.c`, `src/win32_hw.c`, etc.), with **1,587 CTest cases** (`1,575` unit/feature + `12` example tests).
-- **VS Code extension:** Updated to `v5.9.0` with Raft/Vulkan/Wayland & Hybrid AI/HPixel highlighting/docs ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js`, `syntaxes/gujarati.tmLanguage.json`, `snippets/gujarati.code-snippets`, `README.md`, `CHANGELOG.md`).
+- **Build version:** `6.0.0` across 11 modular C99 files, with **1,622 CTest cases** (`1,610` unit/feature + `12` example tests).
+- **VS Code extension:** Updated to `v6.0.0` with Sovereign AI v2, HPixel Studio, Vulkan DAG, Raft TCP, AOT OOP & Veg-VM v6 docs/snippets/debuggers ([editors/vscode/package.json](file:///D:/gujaratilang/editors/vscode/package.json#L5), `extension.js`, `snippets/gujarati.code-snippets`).
 - **Website & docs:** Updated [docs/GETTING_STARTED.md](file:///D:/gujaratilang/docs/GETTING_STARTED.md), [README.md](file:///D:/gujaratilang/README.md), [release/RELEASE_NOTES.md](file:///D:/gujaratilang/release/RELEASE_NOTES.md), and the `website/` portal (`index.html`, `docs.html`, `history.html`, `sitemap.xml`).
-  ```powershell
-  code --install-extension HarshitBavaliya.gujarati
-  ```
-- **Website & docs:** Official portal & playground at <https://gujaratilang.hp-square.com/>; developer docs in [docs/](file:///D:/gujaratilang/docs) (`GETTING_STARTED.md`, `GAME_DEV.md`, `LANGUAGE_REFERENCE.md`, `ARCHITECTURE.md`, `DEVELOPER_GUIDE.md`, `LOCAL_LLM_RAG.md`, `SARTHI_JARVIS.md`, `VEGA_DOOT_HPAPICLIENT.md`, `CHALACHITRA_BLENDER.md`, `TEMPLATES_WEB.md`, `TEMPLATES_DESKTOP.md`, `TEMPLATES_ANDROID.md`, `tutorial.md`).
+
+---
+
+## Completed in v6.0.0 (50-Point, 10-Phase Release)
+
+**Theme:** *Sovereign AI v2, Reactive HPixel Studio, Vulkan Compute DAG, Raft TCP/Snapshots, AOT OOP/Closures & Veg-VM v6*  
+**Test Suite Size:** 1,622 Automated Tests (`35` new `v600_*` suites)
+
+- **Phases 1 & 2 (`src/ai.c`):** `gguf_mmap_open`, `gguf_q4_dot`, `gguf_q8_dot`, `ai_kv_cache_compact`, `ai_beam_sample`, `ai_speculative_step`, `ai_memory_graph_add`/`query`, `ai_guardrail_scan`, `rag_hybrid_rerank`, `/v1/models` + `/v1/embeddings` in `ai:serve`.
+- **Phase 3 (`src/net.c` + `D:\hpixel`):** `hpixel_studio_init`, `hpixel_watch_check`, `hpixel_ws_broadcast` (`/ws/hpixel` RFC 6455), CLI `hpixel:dev`, plus `subscribeStore()` + chunked `streamChat()` in `D:\hpixel\src\gj-bridge.ts`.
+- **Phase 4 (`src/gpu.c`):** `gpu_vk_pipeline_build`, `gpu_command_graph_create`/`add`/`exec`, `rms_norm`, `silu`, `softmax_pass`, CLI `gpu:bench --dag`.
+- **Phases 5, 6, 7 & 9 (`src/vm.c`, `src/ai.c`, `editors/vscode/`):** `vm_cluster_raft_append_tcp`, `vm_cluster_snapshot_save`/`load`, `vm_cluster_heartbeat`, CLI `vm:cluster --raft --once`, C99 `--aot` class/closure lowering, `Veg-VM v6`, `vm_trace_record`, `vm_memory_stats`, `ic_hit_rate`, Speedscope JSON, DAP `setDataBreakpoints`/`setExceptionBreakpoints`, VS Code `6.0.0`.
+- **Phases 8 & 10 (`src/win32_hw.c`, `src/builtins_legacy.c`):** `win_wayland_portal_probe`, `hw_camera_frame_decode`, `win_quartz_event_test`, `hw_usb_hid_report_parse`, CLI `hw:scan --deep`, Starter Kits 66–68, and `35` `v600_*` CTest suites.
 
 ---
 

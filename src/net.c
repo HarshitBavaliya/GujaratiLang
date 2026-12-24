@@ -4630,7 +4630,7 @@ static void v58_hp_handle_http(socket_t acc, const char *dist_dir, const char *r
 
     if (strcmp(url_path, "/api/health") == 0) {
         char body[256];
-        snprintf(body, sizeof(body), "{\"ok\":true,\"engine\":\"GujaratiLang-HPixel/5.8.0\",\"app\":\"%s\"}", app_name);
+        snprintf(body, sizeof(body), "{\"ok\":true,\"engine\":\"GujaratiLang-HPixel/6.0.0\",\"app\":\"%s\"}", app_name);
         char hdr[512];
         snprintf(hdr, sizeof(hdr), "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: %zu\r\nConnection: close\r\n\r\n%s", strlen(body), body);
         send(acc, hdr, (int)strlen(hdr), 0);
@@ -4643,6 +4643,15 @@ static void v58_hp_handle_http(socket_t acc, const char *dist_dir, const char *r
         char hdr[512];
         snprintf(hdr, sizeof(hdr), "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: %zu\r\nConnection: close\r\n\r\n%s", strlen(body), body);
         send(acc, hdr, (int)strlen(hdr), 0);
+        return;
+    }
+    if (strcmp(url_path, "/ws/hpixel") == 0 && strstr(req_raw, "Sec-WebSocket-Key") != NULL) {
+        if (v52_ws_server_handshake(acc, req_raw, strlen(req_raw))) {
+            char delta[256];
+            snprintf(delta, sizeof(delta), "{\"type\":\"store_sync\",\"app\":\"%s\",\"version\":\"6.0.0\"}", app_name);
+            v52_ws_send_raw(acc, 0x1, 0, delta, strlen(delta));
+            (*rpc_hits)++;
+        }
         return;
     }
     if (strcmp(url_path, "/api/ai/stream") == 0) {
@@ -4818,6 +4827,228 @@ Value parse_v580_net_builtins(Parser *parser, Token name, Value *arguments, size
     }
     if (token_matches(parser, name, "hpixel_serve") || token_matches(parser, name, "hpixel_seva") || token_matches(parser, name, "એચપિક્સેલ_સેવા")) {
         *handled = 1; return execute ? v58_hpixel_serve_helper(parser, name, a0, a1, a2) : null_value();
+    }
+    return null_value();
+}
+
+/* ========================================================================= */
+/* GujaratiLang v6.0.0 Phase 3: Reactive HPixel Studio & RFC 6455 Store Sync */
+/* ========================================================================= */
+
+static void v60_mkdir_p(const char *dir) {
+    if (!dir || !dir[0]) return;
+#ifdef _WIN32
+    CreateDirectoryA(dir, NULL);
+#else
+    mkdir(dir, 0755);
+#endif
+}
+
+static Value v60_hpixel_studio_init_helper(Parser *parser, Token name, Value dir_v, Value app_v) {
+    char *dir = (dir_v.kind == VALUE_STRING) ? value_to_c_string(parser, dir_v) : copy_string("hpixel_studio");
+    char *app = (app_v.kind == VALUE_STRING) ? value_to_c_string(parser, app_v) : copy_string("StudioApp");
+    const char *dpath = (dir && dir[0]) ? dir : "hpixel_studio";
+    const char *aname = (app && app[0]) ? app : "StudioApp";
+
+    v60_mkdir_p(dpath);
+    char hp_path[512], gj_path[512], html_path[512];
+    snprintf(hp_path, sizeof(hp_path), "%s/App.hp", dpath);
+    snprintf(gj_path, sizeof(gj_path), "%s/server.gj", dpath);
+    snprintf(html_path, sizeof(html_path), "%s/index.html", dpath);
+
+    char hp_src[1024], gj_src[1024], html_src[512];
+    snprintf(hp_src, sizeof(hp_src),
+        "component %s {\n  state count = 0\n  view {\n    div { h1 { \"%s Studio\" } button(onClick = inc) { \"Count: {count}\" } }\n  }\n}\n",
+        aname, aname);
+    snprintf(gj_src, sizeof(gj_src),
+        "aavo\n  chhapo \"HPixel Studio v6.0.0 -> %s\";\n  res = hpixel_serve(0, \".\", {\"app_name\": \"%s\", \"once\": 1});\n  chhapo res[\"requests_served\"];\naavjo\n",
+        aname, aname);
+    snprintf(html_src, sizeof(html_src),
+        "<!doctype html><html><head><title>%s Studio</title></head><body><div id=\"app\">%s</div></body></html>\n",
+        aname, aname);
+
+    int created = 0;
+    if (v47_write_file_text(hp_path, hp_src)) created++;
+    if (v47_write_file_text(gj_path, gj_src)) created++;
+    if (v47_write_file_text(html_path, html_src)) created++;
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "initialized", number_value(created == 3 ? 1.0 : 0.0), name);
+    gj_dict_set(parser, d, "dir", gj_string(parser, name, dpath), name);
+    gj_dict_set(parser, d, "app_name", gj_string(parser, name, aname), name);
+    gj_dict_set(parser, d, "files_created", number_value((double)created), name);
+    if (dir) free(dir);
+    if (app) free(app);
+    return gj_dict(d);
+}
+
+static Value v60_hpixel_watch_check_helper(Parser *parser, Token name, Value path_v, Value prev_mtime_v) {
+    char *path = (path_v.kind == VALUE_STRING) ? value_to_c_string(parser, path_v) : copy_string("App.hp");
+    double prev_m = (prev_mtime_v.kind == VALUE_NUMBER) ? prev_mtime_v.number : -1.0;
+    double cur_mtime = 0.0, fsize = 0.0;
+    int exists = 0;
+    if (path && path[0]) {
+#ifdef _WIN32
+        WIN32_FILE_ATTRIBUTE_DATA fad;
+        if (GetFileAttributesExA(path, GetFileExInfoStandard, &fad)) {
+            exists = 1;
+            ULONGLONG ft = ((ULONGLONG)fad.ftLastWriteTime.dwHighDateTime << 32) | (ULONGLONG)fad.ftLastWriteTime.dwLowDateTime;
+            cur_mtime = (double)(ft / 10000000ULL);
+            fsize = (double)(((ULONGLONG)fad.nFileSizeHigh << 32) | (ULONGLONG)fad.nFileSizeLow);
+        }
+#else
+        struct stat st;
+        if (stat(path, &st) == 0) {
+            exists = 1;
+            cur_mtime = (double)st.st_mtime;
+            fsize = (double)st.st_size;
+        }
+#endif
+    }
+    int changed = (exists && (prev_m < 0.0 || fabs(cur_mtime - prev_m) > 0.5)) ? 1 : 0;
+    if (path) free(path);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "exists", number_value((double)exists), name);
+    gj_dict_set(parser, d, "mtime", number_value(cur_mtime), name);
+    gj_dict_set(parser, d, "size", number_value(fsize), name);
+    gj_dict_set(parser, d, "changed", number_value((double)changed), name);
+    gj_dict_set(parser, d, "reload_signal", number_value((double)changed), name);
+    return gj_dict(d);
+}
+
+static Value v60_hpixel_ws_broadcast_helper(Parser *parser, Token name, Value store_v, Value delta_v) {
+    char *store = (store_v.kind == VALUE_STRING) ? value_to_c_string(parser, store_v) : copy_string("counter");
+    char *delta = value_to_c_string(parser, delta_v);
+    char payload[512];
+    snprintf(payload, sizeof(payload), "{\"store\":\"%s\",\"delta\":\"%s\",\"ws\":\"/ws/hpixel\"}",
+             store ? store : "counter", delta ? delta : "1");
+    if (store) free(store);
+    if (delta) free(delta);
+
+    int bound = 0, bound_port = 0, handshaked = 0, ws_ok = 0, frame_bytes = 0;
+    char received[512] = "";
+
+    v49_ensure_wsa();
+    socket_t srv = socket(AF_INET, SOCK_STREAM, 0);
+    if (!IS_INVALID_SOCKET(srv)) {
+        int yes = 1;
+        setsockopt(srv, SOL_SOCKET, SO_REUSEADDR, (const char *)&yes, sizeof(yes));
+        struct sockaddr_in addr;
+        memset(&addr, 0, sizeof(addr));
+        addr.sin_family = AF_INET;
+        addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        addr.sin_port = htons(0);
+        if (bind(srv, (struct sockaddr *)&addr, sizeof(addr)) == 0 && listen(srv, 4) == 0) {
+            bound = 1;
+            socklen_t alen = sizeof(addr);
+            if (getsockname(srv, (struct sockaddr *)&addr, &alen) == 0) bound_port = (int)ntohs(addr.sin_port);
+            socket_t cli = socket(AF_INET, SOCK_STREAM, 0);
+            if (!IS_INVALID_SOCKET(cli)) {
+                struct sockaddr_in ca;
+                memset(&ca, 0, sizeof(ca));
+                ca.sin_family = AF_INET;
+                ca.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+                ca.sin_port = htons((unsigned short)bound_port);
+                if (connect(cli, (struct sockaddr *)&ca, sizeof(ca)) == 0) {
+                    socket_t acc = accept(srv, NULL, NULL);
+                    if (!IS_INVALID_SOCKET(acc)) {
+                        const char *ws_req =
+                            "GET /ws/hpixel HTTP/1.1\r\n"
+                            "Host: 127.0.0.1\r\n"
+                            "Upgrade: websocket\r\n"
+                            "Connection: Upgrade\r\n"
+                            "Sec-WebSocket-Key: Z3VqYXJhdGlsYW5ndjYwMA==\r\n"
+                            "Sec-WebSocket-Version: 13\r\n\r\n";
+                        send(cli, ws_req, (int)strlen(ws_req), 0);
+                        char hbuf[1024];
+                        int hn = v52_read_http_head(acc, hbuf, sizeof(hbuf), 1000);
+                        if (hn > 0 && v52_ws_server_handshake(acc, hbuf, (size_t)hn)) {
+                            char sbuf[1024];
+                            int sn = v52_read_http_head(cli, sbuf, sizeof(sbuf), 1000);
+                            if (sn > 0 && strstr(sbuf, "101 Switching Protocols") != NULL) {
+                                handshaked = 1;
+                                v52_ws_send_raw(acc, 0x1, 0, payload, strlen(payload));
+                                int op = 0; uint8_t *odata = NULL; size_t olen = 0;
+                                if (v52_ws_recv_raw(cli, 1000, &op, &odata, &olen) && odata) {
+                                    ws_ok = 1;
+                                    frame_bytes = (int)olen;
+                                    size_t cp = (olen < sizeof(received) - 1) ? olen : (sizeof(received) - 1);
+                                    memcpy(received, odata, cp);
+                                    received[cp] = '\0';
+                                    free(odata);
+                                }
+                            }
+                        }
+                        CLOSE_SOCKET(acc);
+                    }
+                }
+                CLOSE_SOCKET(cli);
+            }
+        }
+        CLOSE_SOCKET(srv);
+    }
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "bound", number_value((double)bound), name);
+    gj_dict_set(parser, d, "port", number_value((double)bound_port), name);
+    gj_dict_set(parser, d, "handshaked", number_value((double)handshaked), name);
+    gj_dict_set(parser, d, "ws_ok", number_value((double)ws_ok), name);
+    gj_dict_set(parser, d, "frame_bytes", number_value((double)frame_bytes), name);
+    gj_dict_set(parser, d, "payload", gj_string(parser, name, received), name);
+    return gj_dict(d);
+}
+
+int run_cli_hpixel_dev(const char *app_hp, const char *port_str, int once_mode) {
+    (void)once_mode;
+    const char *hp = (app_hp && app_hp[0] && app_hp[0] != '-') ? app_hp : "App.hp";
+    int port = (port_str && atoi(port_str) > 0) ? atoi(port_str) : 0;
+
+    Parser dp; Environment de; StringStorage dss; FunctionTable dft; ClassTable dct; ModuleStorage dms;
+    memset(&dp, 0, sizeof(dp)); memset(&de, 0, sizeof(de)); memset(&dss, 0, sizeof(dss));
+    memset(&dft, 0, sizeof(dft)); memset(&dct, 0, sizeof(dct)); memset(&dms, 0, sizeof(dms));
+    dp.environment = &de; dp.globals = &de; dp.string_storage = &dss;
+    dp.function_table = &dft; dp.class_table = &dct; dp.modules = &dms;
+    Token tok = make_token(TOKEN_IDENTIFIER, 1, 1);
+
+    Value wres = v60_hpixel_watch_check_helper(&dp, tok, gj_string(&dp, tok, hp), number_value(-1.0));
+    Value wsres = v60_hpixel_ws_broadcast_helper(&dp, tok, gj_string(&dp, tok, "app_state"), gj_string(&dp, tok, "dev_ready"));
+    int ws_ok = (int)gj_dict_get(wsres.dict, "ws_ok").number;
+    int ws_port = (int)gj_dict_get(wsres.dict, "port").number;
+    int wchg = (int)gj_dict_get(wres.dict, "changed").number;
+
+    Dict *opts = create_dict(&dp, tok);
+    gj_dict_set(&dp, opts, "once", number_value(1.0), tok);
+    Value sres = v58_hpixel_serve_helper(&dp, tok, number_value((double)port), gj_string(&dp, tok, "."), gj_dict(opts));
+    int bp = (int)gj_dict_get(sres.dict, "port").number;
+    int sv = (int)gj_dict_get(sres.dict, "requests_served").number;
+
+    printf("[HPixel Dev Studio v6.0.0] File: %s (watch=%d) | HTTP Port: %d (served=%d) | WS /ws/hpixel Port: %d (ws_ok=%d)\n",
+           hp, wchg, bp, sv, ws_port, ws_ok);
+
+    while (dss.count > 0) free(dss.items[--dss.count]);
+    free(dss.items);
+    while (dss.list_count > 0) { List *l = dss.lists[--dss.list_count]; free(l->items); free(l); }
+    free(dss.lists);
+    while (dss.dict_count > 0) {
+        Dict *d = dss.dicts[--dss.dict_count];
+        if (d) { for (size_t i = 0; i < d->count; i++) free(d->entries[i].key); free(d->entries); free(d); }
+    }
+    free(dss.dicts);
+    return (sv > 0 && ws_ok) ? 0 : 1;
+}
+
+Value parse_v600_net_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    Value a0 = argument_count > 0 ? arguments[0] : null_value();
+    Value a1 = argument_count > 1 ? arguments[1] : null_value();
+    if (token_matches(parser, name, "hpixel_studio_init") || token_matches(parser, name, "hpixel_studio_banavo") || token_matches(parser, name, "એચપિક્સેલ_સ્ટુડિયો_બનાવો")) {
+        *handled = 1; return execute ? v60_hpixel_studio_init_helper(parser, name, a0, a1) : null_value();
+    }
+    if (token_matches(parser, name, "hpixel_watch_check") || token_matches(parser, name, "hpixel_jovo") || token_matches(parser, name, "એચપિક્સેલ_જોવો")) {
+        *handled = 1; return execute ? v60_hpixel_watch_check_helper(parser, name, a0, a1) : null_value();
+    }
+    if (token_matches(parser, name, "hpixel_ws_broadcast") || token_matches(parser, name, "hpixel_ws_prasaran") || token_matches(parser, name, "એચપિક્સેલ_ડબલ્યુએસ_પ્રસારણ")) {
+        *handled = 1; return execute ? v60_hpixel_ws_broadcast_helper(parser, name, a0, a1) : null_value();
     }
     return null_value();
 }

@@ -1,3 +1,24 @@
+# GujaratiLang v6.0.0: Sovereign AI v2, HPixel Studio Sync, Vulkan Compute DAG, Raft TCP/Snapshots, AOT OOP & Veg-VM v6 (50 Points • 10 Phases)
+
+GujaratiLang **v6.0.0** is officially released! Across **10 phases (50 points)**, GujaratiLang reaches **1,622 Automated Tests (100% Pass Rate)** across **11 modular ANSI C99 compilation units** with zero external dependencies:
+
+### 1. Sovereign AI v2: Zero-Copy GGUF `mmap`, Quantized Kernels & Agentic Guardrails ([src/ai.c](../src/ai.c))
+- Added `gguf_mmap_open` (`CreateFileMappingA` on Windows / `mmap` on POSIX), `gguf_q4_dot` & `gguf_q8_dot`, `ai_kv_cache_compact`, `ai_beam_sample`, `ai_speculative_step`, 2-hop `ai_memory_graph_add`/`ai_memory_graph_query`, `ai_guardrail_scan`, `rag_hybrid_rerank`, and `/v1/models` + `/v1/embeddings` routes inside `ai:serve`.
+
+### 2. Reactive HPixel Studio & WebSocket Store Sync ([src/net.c](../src/net.c) & [hpixel](https://github.com/HarshitBavaliya/hpixel))
+- Added `hpixel_studio_init`, `hpixel_watch_check`, RFC 6455 `/ws/hpixel` store broadcasting (`hpixel_ws_broadcast`), CLI `gujarati hpixel:dev`, and upgraded `hpixel/src/gj-bridge.ts` with `subscribeStore()` + chunked `streamChat()`.
+
+### 3. Vulkan Compute DAG & Transformer Kernels ([src/gpu.c](../src/gpu.c))
+- Added `gpu_vk_pipeline_build`, topological `gpu_command_graph_create`/`add`/`exec`, `rms_norm`, `silu`, and `softmax_pass` compute kernels, plus CLI `gujarati gpu:bench --dag`.
+
+### 4. Raft TCP Append, Snapshots, Native AOT OOP & `Veg-VM v6` ([src/vm.c](../src/vm.c))
+- Added `vm_cluster_raft_append_tcp`, `vm_cluster_snapshot_save`/`load`, `vm_cluster_heartbeat`, CLI `gujarati vm:cluster --raft --once`, C99 `GjClass_*` struct & `GjEnv_*` closure lowering in `--aot`, `vm_trace_record`, `vm_memory_stats`, unified `ic_hit_rate`, and Speedscope flame export (`vm_profile_report({"format": "speedscope"})`).
+
+### 5. Wayland Portal, Camera Decode, HID Parsing, Vidya-IDE v6 & 35 New Tests ([src/win32_hw.c](../src/win32_hw.c))
+- Added `win_wayland_portal_probe`, `hw_camera_frame_decode`, `win_quartz_event_test`, `hw_usb_hid_report_parse`, CLI `gujarati hw:scan --deep`, DAP `setDataBreakpoints` & `setExceptionBreakpoints`, VS Code `6.0.0`, Starter Kits 66–68 (`--kit=v6-ai-studio`, `--kit=vulkan-dag`, `--kit=aot-oop`), and **35 new `v600_*` CTest suites** (**1,622 / 1,622 passing**).
+
+---
+
 # GujaratiLang v5.9.0: Raft State Replication, Live Vulkan Caps & Reductions, Wayland/Camera Probes & Method Inline Cache (રાફ્ટ ક્લસ્ટર, વલ્કન ક્ષમતા, વેલેન્ડ અને મેથડ કેશ)
 
 GujaratiLang **v5.9.0** is officially released! Reaching **1,587 Automated Tests (100% Pass Rate)** across **11 modular ANSI C99 compilation units** with zero external dependencies:

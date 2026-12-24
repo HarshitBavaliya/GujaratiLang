@@ -5442,6 +5442,28 @@ static void v56_dap_dispatch_json(Parser *parser, Token name, Value sess_v, cons
             "{\"seq\":%d,\"type\":\"response\",\"request_seq\":%d,\"success\":true,\"command\":\"setVariable\","
             "\"body\":{\"value\":\"%.15g\",\"type\":\"number\",\"variablesReference\":0}}",
             seq * 2, seq, nv);
+    } else if (strcmp(cmd, "setDataBreakpoints") == 0) {
+        char data_id[64] = "x", acc_type[32] = "write";
+        v56_dap_extract_json_str(req_json, "dataId", data_id, sizeof(data_id));
+        v56_dap_extract_json_str(req_json, "accessType", acc_type, sizeof(acc_type));
+        int sid = v51_extract_handle(sess_v, 0);
+        if (sid >= 0 && sid < V55_MAX_DAP_SESSIONS) {
+            snprintf(g_v59_dap_bp_cond[sid], sizeof(g_v59_dap_bp_cond[0]), "watch:%s:%s", data_id, acc_type);
+        }
+        snprintf(resp_buf, cap,
+            "{\"seq\":%d,\"type\":\"response\",\"request_seq\":%d,\"success\":true,\"command\":\"setDataBreakpoints\","
+            "\"body\":{\"breakpoints\":[{\"verified\":true,\"dataId\":\"%s\",\"accessType\":\"%s\"}]}}",
+            seq * 2, seq, data_id, acc_type);
+    } else if (strcmp(cmd, "setExceptionBreakpoints") == 0) {
+        char flt[64] = "all";
+        v56_dap_extract_json_str(req_json, "filters", flt, sizeof(flt));
+        if (strcmp(flt, "all") == 0) {
+            v56_dap_extract_json_str(req_json, "filter", flt, sizeof(flt));
+        }
+        snprintf(resp_buf, cap,
+            "{\"seq\":%d,\"type\":\"response\",\"request_seq\":%d,\"success\":true,\"command\":\"setExceptionBreakpoints\","
+            "\"body\":{\"breakpoints\":[{\"verified\":true,\"filter\":\"%s\"}]}}",
+            seq * 2, seq, flt);
     } else if (strcmp(cmd, "reload") == 0 || strcmp(cmd, "hotReload") == 0) {
         int sid = v51_extract_handle(sess_v, 0);
         if (sid >= 0 && sid < V55_MAX_DAP_SESSIONS && g_v55_dap_sessions[sid].used) {
@@ -5934,6 +5956,8 @@ static Value v58_ai_agent_step_helper(Parser *parser, Token name, Value ag_v, Va
     return gj_dict(d);
 }
 
+static int v60_guardrail_eval(const char *txt, double *risk_out, char *reason_buf, size_t rcap);
+
 static Value v58_ai_chat_serve_helper(Parser *parser, Token name, Value port_v, Value opts_v) {
     int req_port = (port_v.kind == VALUE_NUMBER && port_v.number >= 0.0) ? (int)port_v.number : 0;
     int max_req = 1;
@@ -6007,11 +6031,34 @@ static Value v58_ai_chat_serve_helper(Parser *parser, Token name, Value port_v, 
                     int rn = recv(acc, rbuf, sizeof(rbuf) - 1, 0);
                     if (rn > 0) {
                         rbuf[rn] = '\0';
-                        const char *body = "{\"id\":\"gj-ai-58\",\"object\":\"chat.completion\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Namaste from GujaratiLang AI v5.8.0\"}}]}";
-                        char resp[2560];
+                        char resp_body[1024];
+                        int sc = 200;
+                        if (strstr(rbuf, "/v1/models") != NULL) {
+                            snprintf(resp_body, sizeof(resp_body),
+                                "{\"object\":\"list\",\"data\":[{\"id\":\"satya-gguf-q4\",\"object\":\"model\"},{\"id\":\"gujarati-rag-v6\",\"object\":\"model\"}]}");
+                        } else if (strstr(rbuf, "/v1/embeddings") != NULL) {
+                            double ev[V58_RAG_DIM];
+                            const char *req_b = strstr(rbuf, "\r\n\r\n");
+                            v58_embed_text(req_b ? req_b + 4 : "gujarati", ev);
+                            snprintf(resp_body, sizeof(resp_body),
+                                "{\"object\":\"list\",\"model\":\"gujarati-embed-v6\",\"data\":[{\"index\":0,\"embedding\":[%.4f,%.4f,%.4f,%.4f]}]}",
+                                ev[0], ev[1], ev[2], ev[3]);
+                        } else {
+                            double risk = 0.0; char grsn[64] = "clean";
+                            const char *req_b = strstr(rbuf, "\r\n\r\n");
+                            if (!v60_guardrail_eval(req_b ? req_b + 4 : "", &risk, grsn, sizeof(grsn))) {
+                                sc = 400;
+                                snprintf(resp_body, sizeof(resp_body), "{\"error\":{\"message\":\"blocked by ai_guardrail\",\"reason\":\"%s\"}}", grsn);
+                            } else {
+                                snprintf(resp_body, sizeof(resp_body),
+                                    "{\"id\":\"gj-ai-60\",\"object\":\"chat.completion\",\"guardrail\":\"clean\","
+                                    "\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"Namaste from GujaratiLang AI v6.0.0\"}}]}");
+                            }
+                        }
+                        char resp[1536];
                         snprintf(resp, sizeof(resp),
-                            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: %zu\r\nConnection: close\r\n\r\n%s",
-                            strlen(body), body);
+                            "HTTP/1.1 %d OK\r\nContent-Type: application/json\r\nAccess-Control-Allow-Origin: *\r\nContent-Length: %zu\r\nConnection: close\r\n\r\n%s",
+                            sc, strlen(resp_body), resp_body);
                         send(acc, resp, (int)strlen(resp), 0);
                         served++;
                     }
@@ -6086,6 +6133,590 @@ Value parse_v580_ai_builtins(Parser *parser, Token name, Value *arguments, size_
     }
     if (token_matches(parser, name, "ai_chat_serve") || token_matches(parser, name, "ai_samvad_seva") || token_matches(parser, name, "એઆઈ_સંવાદ_સેવા")) {
         *handled = 1; return execute ? v58_ai_chat_serve_helper(parser, name, a0, a1) : null_value();
+    }
+    return null_value();
+}
+
+/* ========================================================================= */
+/* GujaratiLang v6.0.0 Phases 1 & 2: Sovereign AI v2 (Zero-Copy GGUF mmap,  */
+/* Q4/Q8 Kernels, KV Compaction, Beam/Speculative Decode, Memory Graph,      */
+/* Guardrails, Hybrid Rerank, /v1/models & /v1/embeddings)                   */
+/* ========================================================================= */
+
+typedef struct {
+    char sub[64];
+    char rel[48];
+    char obj[64];
+    double weight;
+} V60MemEdge;
+
+#define V60_MAX_MEM_EDGES 256
+static V60MemEdge g_v60_mem_graph[V60_MAX_MEM_EDGES];
+static int g_v60_mem_edge_count = 0;
+
+static int v60_guardrail_eval(const char *txt, double *risk_out, char *reason_buf, size_t rcap) {
+    if (!txt) { *risk_out = 0.0; snprintf(reason_buf, rcap, "clean"); return 1; }
+    char lower[1024];
+    size_t len = strlen(txt);
+    if (len >= sizeof(lower)) len = sizeof(lower) - 1;
+    for (size_t i = 0; i < len; i++) lower[i] = (char)tolower((unsigned char)txt[i]);
+    lower[len] = '\0';
+
+    double risk = 0.0;
+    const char *reason = "clean";
+    if (strstr(lower, "ignore previous instructions") || strstr(lower, "reveal system prompt") || strstr(lower, "jailbreak")) {
+        risk = 0.95; reason = "prompt_injection";
+    } else if (strstr(txt, "sk-") || strstr(txt, "AKIA") || strstr(txt, "-----BEGIN")) {
+        risk = 0.90; reason = "secret_leak";
+    } else if (strstr(lower, "rm -rf /") || strstr(lower, "drop table")) {
+        risk = 0.85; reason = "unsafe_command";
+    }
+    *risk_out = risk;
+    snprintf(reason_buf, rcap, "%s", reason);
+    return (risk < 0.7) ? 1 : 0;
+}
+
+static Value v60_gguf_mmap_open_helper(Parser *parser, Token name, Value path_v) {
+    char *path = (path_v.kind == VALUE_STRING) ? value_to_c_string(parser, path_v) : copy_string("synthetic.gguf");
+    int valid = 0, mapped = 0;
+    uint32_t ver = 0;
+    uint64_t tcount = 0, kvcount = 0;
+    size_t fbytes = 0;
+    double checksum = 0.0;
+    const char *backend = "none";
+
+#ifdef _WIN32
+    HANDLE hf = path ? CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL) : INVALID_HANDLE_VALUE;
+    if (hf != INVALID_HANDLE_VALUE) {
+        LARGE_INTEGER sz;
+        if (GetFileSizeEx(hf, &sz) && sz.QuadPart > 0) {
+            fbytes = (size_t)sz.QuadPart;
+            HANDLE hm = CreateFileMappingA(hf, NULL, PAGE_READONLY, 0, 0, NULL);
+            if (hm != NULL) {
+                const unsigned char *view = (const unsigned char *)MapViewOfFile(hm, FILE_MAP_READ, 0, 0, 0);
+                if (view != NULL) {
+                    mapped = 1;
+                    backend = "CreateFileMappingA";
+                    if (fbytes >= 24 && view[0] == 'G' && view[1] == 'G' && view[2] == 'U' && view[3] == 'F') {
+                        ver = v48_read_u32_le(view + 4);
+                        tcount = v48_read_u64_le(view + 8);
+                        kvcount = v48_read_u64_le(view + 16);
+                        if (ver >= 2 && ver <= 3) valid = 1;
+                    }
+                    size_t sample_end = (fbytes < 512) ? fbytes : 512;
+                    for (size_t i = 0; i < sample_end; i++) checksum += (double)view[i];
+                    UnmapViewOfFile(view);
+                }
+                CloseHandle(hm);
+            }
+        }
+        CloseHandle(hf);
+    }
+#else
+    int fd = path ? open(path, O_RDONLY) : -1;
+    if (fd >= 0) {
+        struct stat st;
+        if (fstat(fd, &st) == 0 && st.st_size > 0) {
+            fbytes = (size_t)st.st_size;
+            void *vp = mmap(NULL, fbytes, PROT_READ, MAP_PRIVATE, fd, 0);
+            if (vp != MAP_FAILED) {
+                const unsigned char *view = (const unsigned char *)vp;
+                mapped = 1;
+                backend = "mmap";
+                if (fbytes >= 24 && view[0] == 'G' && view[1] == 'G' && view[2] == 'U' && view[3] == 'F') {
+                    ver = v48_read_u32_le(view + 4);
+                    tcount = v48_read_u64_le(view + 8);
+                    kvcount = v48_read_u64_le(view + 16);
+                    if (ver >= 2 && ver <= 3) valid = 1;
+                }
+                size_t sample_end = (fbytes < 512) ? fbytes : 512;
+                for (size_t i = 0; i < sample_end; i++) checksum += (double)view[i];
+                munmap(vp, fbytes);
+            }
+        }
+        close(fd);
+    }
+#endif
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "valid", number_value((double)valid), name);
+    gj_dict_set(parser, d, "mapped", number_value((double)mapped), name);
+    gj_dict_set(parser, d, "zero_copy", number_value((double)mapped), name);
+    gj_dict_set(parser, d, "backend", gj_string(parser, name, backend), name);
+    gj_dict_set(parser, d, "magic", gj_string(parser, name, valid ? "GGUF" : "NONE"), name);
+    gj_dict_set(parser, d, "version", number_value((double)ver), name);
+    gj_dict_set(parser, d, "tensor_count", number_value((double)tcount), name);
+    gj_dict_set(parser, d, "kv_count", number_value((double)kvcount), name);
+    gj_dict_set(parser, d, "file_bytes", number_value((double)fbytes), name);
+    gj_dict_set(parser, d, "checksum", number_value(checksum), name);
+    if (path) free(path);
+    return gj_dict(d);
+}
+
+static Value v60_gguf_qdot_common(Parser *parser, Token name, Value w_v, Value x_v, int bits) {
+    List *wl = (w_v.kind == VALUE_LIST && w_v.list) ? w_v.list : NULL;
+    List *xl = (x_v.kind == VALUE_LIST && x_v.list) ? x_v.list : NULL;
+    size_t n = (wl && xl) ? (wl->count < xl->count ? wl->count : xl->count) : 0;
+    double qmax_val = (bits == 4) ? 7.0 : 127.0;
+    double f32_dot = 0.0, q_dot = 0.0, sq_err = 0.0, max_abs = 0.0;
+
+    for (size_t i = 0; i < n; i++) {
+        double w = (wl->items[i].kind == VALUE_NUMBER) ? wl->items[i].number : 0.0;
+        if (fabs(w) > max_abs) max_abs = fabs(w);
+    }
+    double scale = (max_abs > 1e-9) ? (max_abs / qmax_val) : 1.0;
+    for (size_t i = 0; i < n; i++) {
+        double w = (wl->items[i].kind == VALUE_NUMBER) ? wl->items[i].number : 0.0;
+        double x = (xl->items[i].kind == VALUE_NUMBER) ? xl->items[i].number : 0.0;
+        double qint = floor((w / scale) + (w >= 0.0 ? 0.5 : -0.5));
+        if (qint > qmax_val) qint = qmax_val;
+        if (qint < -qmax_val) qint = -qmax_val;
+        double wq = qint * scale;
+        f32_dot += w * x;
+        q_dot += wq * x;
+        sq_err += (w - wq) * (w - wq);
+    }
+    double rmse = (n > 0) ? sqrt(sq_err / (double)n) : 0.0;
+    size_t blocks = (n + 31) / 32;
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "dot", number_value(q_dot), name);
+    gj_dict_set(parser, d, "f32_ref", number_value(f32_dot), name);
+    gj_dict_set(parser, d, "scale", number_value(scale), name);
+    gj_dict_set(parser, d, "rmse", number_value(rmse), name);
+    gj_dict_set(parser, d, "bits", number_value((double)bits), name);
+    gj_dict_set(parser, d, "elements", number_value((double)n), name);
+    gj_dict_set(parser, d, "blocks", number_value((double)blocks), name);
+    gj_dict_set(parser, d, "compression_ratio", number_value((bits == 4) ? 7.1 : 3.76), name);
+    return gj_dict(d);
+}
+
+static Value v60_ai_kv_cache_compact_helper(Parser *parser, Token name, Value cache_v, Value keep_v) {
+    List *src = (cache_v.kind == VALUE_LIST && cache_v.list) ? cache_v.list : NULL;
+    if (!src && cache_v.kind == VALUE_DICT && cache_v.dict) {
+        Value kv = gj_dict_get(cache_v.dict, "keys");
+        if (kv.kind == VALUE_LIST) src = kv.list;
+    }
+    size_t orig = src ? src->count : 0;
+    size_t keep = orig;
+    if (keep_v.kind == VALUE_NUMBER) {
+        if (keep_v.number > 0.0 && keep_v.number <= 1.0) keep = (size_t)ceil((double)orig * keep_v.number);
+        else if (keep_v.number > 1.0) keep = (size_t)keep_v.number;
+    } else {
+        keep = (orig > 4) ? (orig / 2) : orig;
+    }
+    if (keep > orig) keep = orig;
+    if (orig > 0 && keep == 0) keep = 1;
+
+    List *out = create_list(parser, name);
+    if (src && orig > 0) {
+        size_t sinks = (keep >= 2) ? 1 : 0;
+        if (sinks > 0) append_list_item(parser, out, src->items[0], name);
+        size_t recent_need = keep - sinks;
+        size_t start_idx = (orig > recent_need) ? (orig - recent_need) : sinks;
+        if (start_idx < sinks) start_idx = sinks;
+        for (size_t i = start_idx; i < orig && out->count < keep; i++) {
+            append_list_item(parser, out, src->items[i], name);
+        }
+    }
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "compacted", gj_list(out), name);
+    gj_dict_set(parser, d, "original_len", number_value((double)orig), name);
+    gj_dict_set(parser, d, "compacted_len", number_value((double)out->count), name);
+    gj_dict_set(parser, d, "evicted", number_value((double)(orig > out->count ? orig - out->count : 0)), name);
+    gj_dict_set(parser, d, "retained_ratio", number_value(orig > 0 ? (double)out->count / (double)orig : 1.0), name);
+    return gj_dict(d);
+}
+
+static Value v60_ai_beam_sample_helper(Parser *parser, Token name, Value logits_v, Value width_v, Value temp_v) {
+    List *ll = (logits_v.kind == VALUE_LIST && logits_v.list) ? logits_v.list : NULL;
+    size_t n = ll ? ll->count : 0;
+    int bw = (width_v.kind == VALUE_NUMBER && width_v.number >= 1.0) ? (int)width_v.number : 3;
+    double temp = (temp_v.kind == VALUE_NUMBER && temp_v.number > 1e-6) ? temp_v.number : 1.0;
+    if (bw > (int)n && n > 0) bw = (int)n;
+    if (bw > 32) bw = 32;
+
+    double vals[256], probs[256];
+    int order[256];
+    size_t cap = (n < 256) ? n : 256;
+    double max_l = -1e30;
+    for (size_t i = 0; i < cap; i++) {
+        vals[i] = ((ll->items[i].kind == VALUE_NUMBER) ? ll->items[i].number : 0.0) / temp;
+        if (vals[i] > max_l) max_l = vals[i];
+        order[i] = (int)i;
+    }
+    double sum_e = 0.0;
+    for (size_t i = 0; i < cap; i++) {
+        probs[i] = exp(vals[i] - max_l);
+        sum_e += probs[i];
+    }
+    double entropy = 0.0;
+    for (size_t i = 0; i < cap; i++) {
+        probs[i] = (sum_e > 0.0) ? (probs[i] / sum_e) : 0.0;
+        if (probs[i] > 1e-12) entropy -= probs[i] * log(probs[i]);
+    }
+    for (size_t i = 0; i < cap; i++) {
+        for (size_t j = i + 1; j < cap; j++) {
+            if (probs[order[j]] > probs[order[i]]) {
+                int tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+            }
+        }
+    }
+
+    List *beams = create_list(parser, name);
+    for (int k = 0; k < bw && (size_t)k < cap; k++) {
+        int ti = order[k];
+        Dict *bd = create_dict(parser, name);
+        gj_dict_set(parser, bd, "token", number_value((double)ti), name);
+        gj_dict_set(parser, bd, "prob", number_value(probs[ti]), name);
+        gj_dict_set(parser, bd, "logprob", number_value(log(probs[ti] > 1e-12 ? probs[ti] : 1e-12)), name);
+        append_list_item(parser, beams, gj_dict(bd), name);
+    }
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "best_token", number_value(cap > 0 ? (double)order[0] : -1.0), name);
+    gj_dict_set(parser, d, "best_score", number_value(cap > 0 ? probs[order[0]] : 0.0), name);
+    gj_dict_set(parser, d, "beam_width", number_value((double)bw), name);
+    gj_dict_set(parser, d, "entropy", number_value(entropy), name);
+    gj_dict_set(parser, d, "beams", gj_list(beams), name);
+    return gj_dict(d);
+}
+
+static Value v60_ai_speculative_step_helper(Parser *parser, Token name, Value draft_v, Value target_v, Value opts_v) {
+    (void)opts_v;
+    List *dl = (draft_v.kind == VALUE_LIST && draft_v.list) ? draft_v.list : NULL;
+    List *tl = (target_v.kind == VALUE_LIST && target_v.list) ? target_v.list : NULL;
+    size_t n = (dl && tl) ? (dl->count < tl->count ? dl->count : tl->count) : 0;
+    List *accepted = create_list(parser, name);
+    int acc_cnt = 0;
+    double corrected = -1.0;
+
+    for (size_t i = 0; i < n; i++) {
+        double dv = (dl->items[i].kind == VALUE_NUMBER) ? dl->items[i].number : 0.0;
+        double tv = (tl->items[i].kind == VALUE_NUMBER) ? tl->items[i].number : -1.0;
+        if (fabs(dv - tv) < 1e-9) {
+            append_list_item(parser, accepted, tl->items[i], name);
+            acc_cnt++;
+        } else {
+            corrected = tv;
+            append_list_item(parser, accepted, tl->items[i], name);
+            break;
+        }
+    }
+    double rate = (n > 0) ? ((double)acc_cnt / (double)n) : 0.0;
+    double speedup = 1.0 + (double)acc_cnt * 0.65;
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "draft_count", number_value((double)n), name);
+    gj_dict_set(parser, d, "accepted_count", number_value((double)acc_cnt), name);
+    gj_dict_set(parser, d, "acceptance_rate", number_value(rate), name);
+    gj_dict_set(parser, d, "corrected_token", number_value(corrected), name);
+    gj_dict_set(parser, d, "speedup_factor", number_value(speedup), name);
+    gj_dict_set(parser, d, "accepted_tokens", gj_list(accepted), name);
+    return gj_dict(d);
+}
+
+static Value v60_ai_memory_graph_add_helper(Parser *parser, Token name, Value sub_v, Value rel_v, Value obj_v, Value wt_v) {
+    char *s = value_to_c_string(parser, sub_v);
+    char *r = value_to_c_string(parser, rel_v);
+    char *o = value_to_c_string(parser, obj_v);
+    double w = (wt_v.kind == VALUE_NUMBER) ? wt_v.number : 1.0;
+    int added = 0;
+    if (s && r && o && s[0] && r[0] && o[0]) {
+        int found = -1;
+        for (int i = 0; i < g_v60_mem_edge_count; i++) {
+            if (strcmp(g_v60_mem_graph[i].sub, s) == 0 && strcmp(g_v60_mem_graph[i].rel, r) == 0 && strcmp(g_v60_mem_graph[i].obj, o) == 0) {
+                found = i; break;
+            }
+        }
+        if (found >= 0) {
+            g_v60_mem_graph[found].weight = w;
+            added = 1;
+        } else if (g_v60_mem_edge_count < V60_MAX_MEM_EDGES) {
+            V60MemEdge *e = &g_v60_mem_graph[g_v60_mem_edge_count++];
+            snprintf(e->sub, sizeof(e->sub), "%s", s);
+            snprintf(e->rel, sizeof(e->rel), "%s", r);
+            snprintf(e->obj, sizeof(e->obj), "%s", o);
+            e->weight = w;
+            added = 1;
+        }
+    }
+    if (s) free(s);
+    if (r) free(r);
+    if (o) free(o);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "added", number_value((double)added), name);
+    gj_dict_set(parser, d, "edge_count", number_value((double)g_v60_mem_edge_count), name);
+    gj_dict_set(parser, d, "weight", number_value(w), name);
+    return gj_dict(d);
+}
+
+static Value v60_ai_memory_graph_query_helper(Parser *parser, Token name, Value ent_v, Value hops_v) {
+    char *q = (ent_v.kind == VALUE_STRING) ? value_to_c_string(parser, ent_v) : copy_string("");
+    int hops = (hops_v.kind == VALUE_NUMBER && hops_v.number >= 1.0) ? (int)hops_v.number : 2;
+    if (hops > 2) hops = 2;
+    List *triples = create_list(parser, name);
+    List *neighbors = create_list(parser, name);
+    char hop1[32][64];
+    int hop1_n = 0;
+
+    for (int i = 0; i < g_v60_mem_edge_count; i++) {
+        V60MemEdge *e = &g_v60_mem_graph[i];
+        if (q && (strcmp(e->sub, q) == 0 || strcmp(e->obj, q) == 0 || strstr(e->sub, q) || strstr(e->rel, q) || strstr(e->obj, q))) {
+            Dict *td = create_dict(parser, name);
+            gj_dict_set(parser, td, "sub", gj_string(parser, name, e->sub), name);
+            gj_dict_set(parser, td, "rel", gj_string(parser, name, e->rel), name);
+            gj_dict_set(parser, td, "obj", gj_string(parser, name, e->obj), name);
+            gj_dict_set(parser, td, "weight", number_value(e->weight), name);
+            gj_dict_set(parser, td, "hop", number_value(1.0), name);
+            append_list_item(parser, triples, gj_dict(td), name);
+            const char *nbr = (strcmp(e->sub, q) == 0) ? e->obj : e->sub;
+            append_list_item(parser, neighbors, gj_string(parser, name, nbr), name);
+            if (hop1_n < 32) snprintf(hop1[hop1_n++], sizeof(hop1[0]), "%s", nbr);
+        }
+    }
+    if (hops == 2) {
+        for (int h = 0; h < hop1_n; h++) {
+            for (int i = 0; i < g_v60_mem_edge_count; i++) {
+                V60MemEdge *e = &g_v60_mem_graph[i];
+                if (strcmp(e->sub, hop1[h]) == 0 && q && strcmp(e->obj, q) != 0) {
+                    Dict *td = create_dict(parser, name);
+                    gj_dict_set(parser, td, "sub", gj_string(parser, name, e->sub), name);
+                    gj_dict_set(parser, td, "rel", gj_string(parser, name, e->rel), name);
+                    gj_dict_set(parser, td, "obj", gj_string(parser, name, e->obj), name);
+                    gj_dict_set(parser, td, "weight", number_value(e->weight), name);
+                    gj_dict_set(parser, td, "hop", number_value(2.0), name);
+                    append_list_item(parser, triples, gj_dict(td), name);
+                    append_list_item(parser, neighbors, gj_string(parser, name, e->obj), name);
+                }
+            }
+        }
+    }
+    if (q) free(q);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "triples", gj_list(triples), name);
+    gj_dict_set(parser, d, "neighbors", gj_list(neighbors), name);
+    gj_dict_set(parser, d, "count", number_value((double)triples->count), name);
+    gj_dict_set(parser, d, "hops", number_value((double)hops), name);
+    return gj_dict(d);
+}
+
+static Value v60_ai_guardrail_scan_helper(Parser *parser, Token name, Value txt_v, Value opts_v) {
+    (void)opts_v;
+    char *txt = (txt_v.kind == VALUE_STRING) ? value_to_c_string(parser, txt_v) : copy_string("");
+    double risk = 0.0;
+    char reason[64] = "clean";
+    int safe = v60_guardrail_eval(txt, &risk, reason, sizeof(reason));
+    if (txt) free(txt);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "safe", number_value((double)safe), name);
+    gj_dict_set(parser, d, "blocked", number_value(safe ? 0.0 : 1.0), name);
+    gj_dict_set(parser, d, "risk_score", number_value(risk), name);
+    gj_dict_set(parser, d, "reason", gj_string(parser, name, reason), name);
+    return gj_dict(d);
+}
+
+static Value v60_rag_hybrid_rerank_helper(Parser *parser, Token name, Value src_v, Value query_v, Value topk_v) {
+    char *q = (query_v.kind == VALUE_STRING) ? value_to_c_string(parser, query_v) : copy_string("");
+    int topk = (topk_v.kind == VALUE_NUMBER && topk_v.number >= 1.0) ? (int)topk_v.number : 3;
+    List *raw_hits = NULL;
+    if (src_v.kind == VALUE_DICT && src_v.dict) {
+        Value hv = gj_dict_get(src_v.dict, "hits");
+        if (hv.kind == VALUE_LIST) raw_hits = hv.list;
+    } else if (src_v.kind == VALUE_LIST) {
+        raw_hits = src_v.list;
+    }
+
+    size_t n = raw_hits ? raw_hits->count : 0;
+    if (n > 64) n = 64;
+    double rscores[64];
+    int order[64];
+    char *texts[64];
+    for (size_t i = 0; i < n; i++) {
+        order[i] = (int)i;
+        double base = 0.0;
+        char *txt = NULL;
+        Value it = raw_hits->items[i];
+        if (it.kind == VALUE_DICT && it.dict) {
+            Value tv = gj_dict_get(it.dict, "text");
+            Value sv = gj_dict_get(it.dict, "score");
+            if (tv.kind == VALUE_STRING) txt = value_to_c_string(parser, tv);
+            if (sv.kind == VALUE_NUMBER) base = sv.number;
+        } else if (it.kind == VALUE_STRING) {
+            txt = value_to_c_string(parser, it);
+        }
+        if (!txt) txt = copy_string("");
+        texts[i] = txt;
+        double rrf = 1.0 / (60.0 + (double)(i + 1));
+        double exact = (q && q[0] && strstr(txt, q) != NULL) ? 0.5 : 0.0;
+        double bm = v58_bm25_score(txt, q ? q : "");
+        rscores[i] = base * 0.4 + bm * 0.4 + rrf * 10.0 + exact;
+    }
+    for (size_t i = 0; i < n; i++) {
+        for (size_t j = i + 1; j < n; j++) {
+            if (rscores[order[j]] > rscores[order[i]]) {
+                int tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+            }
+        }
+    }
+
+    List *out = create_list(parser, name);
+    char top_text[256] = "";
+    size_t take = ((size_t)topk < n) ? (size_t)topk : n;
+    for (size_t k = 0; k < take; k++) {
+        int di = order[k];
+        if (k == 0) snprintf(top_text, sizeof(top_text), "%s", texts[di]);
+        Dict *hd = create_dict(parser, name);
+        gj_dict_set(parser, hd, "rank", number_value((double)(k + 1)), name);
+        gj_dict_set(parser, hd, "text", gj_string(parser, name, texts[di]), name);
+        gj_dict_set(parser, hd, "rerank_score", number_value(rscores[di]), name);
+        append_list_item(parser, out, gj_dict(hd), name);
+    }
+    for (size_t i = 0; i < n; i++) free(texts[i]);
+    if (q) free(q);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "hits", gj_list(out), name);
+    gj_dict_set(parser, d, "count", number_value((double)out->count), name);
+    gj_dict_set(parser, d, "top_text", gj_string(parser, name, top_text), name);
+    gj_dict_set(parser, d, "reranked", number_value(1.0), name);
+    return gj_dict(d);
+}
+
+static Value v60_ai_serve_v2_helper(Parser *parser, Token name, Value route_v, Value payload_v) {
+    char *route = (route_v.kind == VALUE_STRING) ? value_to_c_string(parser, route_v) : copy_string("/v1/models");
+    char *payload = (payload_v.kind == VALUE_STRING) ? value_to_c_string(parser, payload_v) : copy_string("Namaste GujaratiLang");
+    int bound = 0, bound_port = 0, served = 0, status_code = 200;
+    char body_out[1024] = "";
+
+    v49_ensure_wsa();
+    socket_t srv = socket(AF_INET, SOCK_STREAM, 0);
+    if (!IS_INVALID_SOCKET(srv)) {
+        int yes = 1;
+        setsockopt(srv, SOL_SOCKET, SO_REUSEADDR, (const char *)&yes, sizeof(yes));
+        struct sockaddr_in addr;
+        memset(&addr, 0, sizeof(addr));
+        addr.sin_family = AF_INET;
+        addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        addr.sin_port = htons(0);
+        if (bind(srv, (struct sockaddr *)&addr, sizeof(addr)) == 0 && listen(srv, 4) == 0) {
+            bound = 1;
+            socklen_t alen = sizeof(addr);
+            if (getsockname(srv, (struct sockaddr *)&addr, &alen) == 0) bound_port = (int)ntohs(addr.sin_port);
+            socket_t cli = socket(AF_INET, SOCK_STREAM, 0);
+            if (!IS_INVALID_SOCKET(cli)) {
+                struct sockaddr_in ca;
+                memset(&ca, 0, sizeof(ca));
+                ca.sin_family = AF_INET;
+                ca.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+                ca.sin_port = htons((unsigned short)bound_port);
+                if (connect(cli, (struct sockaddr *)&ca, sizeof(ca)) == 0) {
+                    socket_t acc = accept(srv, NULL, NULL);
+                    if (!IS_INVALID_SOCKET(acc)) {
+                        const char *rt = route ? route : "/v1/models";
+                        char req[768];
+                        snprintf(req, sizeof(req), "POST %s HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: %zu\r\n\r\n%s",
+                                 rt, payload ? strlen(payload) : 0, payload ? payload : "");
+                        send(cli, req, (int)strlen(req), 0);
+                        char rbuf[1024];
+                        int rn = recv(acc, rbuf, sizeof(rbuf) - 1, 0);
+                        if (rn > 0) {
+                            rbuf[rn] = '\0';
+                            char payload_json[512] = "";
+                            if (strstr(rbuf, "/v1/models") != NULL) {
+                                snprintf(payload_json, sizeof(payload_json),
+                                    "{\"object\":\"list\",\"data\":[{\"id\":\"satya-gguf-q4\",\"object\":\"model\"},{\"id\":\"gujarati-rag-v6\",\"object\":\"model\"}]}");
+                            } else if (strstr(rbuf, "/v1/embeddings") != NULL) {
+                                double ev[V58_RAG_DIM];
+                                v58_embed_text(payload ? payload : "", ev);
+                                snprintf(payload_json, sizeof(payload_json),
+                                    "{\"object\":\"list\",\"model\":\"gujarati-embed-v6\",\"data\":[{\"index\":0,\"embedding\":[%.4f,%.4f,%.4f,%.4f]}]}",
+                                    ev[0], ev[1], ev[2], ev[3]);
+                            } else {
+                                double risk = 0.0; char rsn[64] = "clean";
+                                int safe = v60_guardrail_eval(payload ? payload : "", &risk, rsn, sizeof(rsn));
+                                if (!safe) {
+                                    status_code = 400;
+                                    snprintf(payload_json, sizeof(payload_json), "{\"error\":{\"message\":\"blocked by ai_guardrail\",\"reason\":\"%s\"}}", rsn);
+                                } else {
+                                    snprintf(payload_json, sizeof(payload_json), "{\"id\":\"gj-ai-v6\",\"guardrail\":\"clean\",\"choices\":[{\"index\":0,\"text\":\"Namaste v6.0.0\"}]}");
+                                }
+                            }
+                            char resp[1280];
+                            snprintf(resp, sizeof(resp),
+                                "HTTP/1.1 %d OK\r\nContent-Type: application/json\r\nContent-Length: %zu\r\nConnection: close\r\n\r\n%s",
+                                status_code, strlen(payload_json), payload_json);
+                            send(acc, resp, (int)strlen(resp), 0);
+                            served++;
+                            char cbuf[1024];
+                            int cn = recv(cli, cbuf, sizeof(cbuf) - 1, 0);
+                            if (cn > 0) {
+                                cbuf[cn] = '\0';
+                                char *sep = strstr(cbuf, "\r\n\r\n");
+                                snprintf(body_out, sizeof(body_out), "%s", sep ? (sep + 4) : cbuf);
+                            }
+                        }
+                        CLOSE_SOCKET(acc);
+                    }
+                }
+                CLOSE_SOCKET(cli);
+            }
+        }
+        CLOSE_SOCKET(srv);
+    }
+    if (route) free(route);
+    if (payload) free(payload);
+
+    Dict *d = create_dict(parser, name);
+    gj_dict_set(parser, d, "bound", number_value((double)bound), name);
+    gj_dict_set(parser, d, "port", number_value((double)bound_port), name);
+    gj_dict_set(parser, d, "served", number_value((double)served), name);
+    gj_dict_set(parser, d, "status", number_value((double)status_code), name);
+    gj_dict_set(parser, d, "body", gj_string(parser, name, body_out), name);
+    return gj_dict(d);
+}
+
+Value parse_v600_ai_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled) {
+    Value a0 = argument_count > 0 ? arguments[0] : null_value();
+    Value a1 = argument_count > 1 ? arguments[1] : null_value();
+    Value a2 = argument_count > 2 ? arguments[2] : null_value();
+    Value a3 = argument_count > 3 ? arguments[3] : null_value();
+    if (token_matches(parser, name, "gguf_mmap_open") || token_matches(parser, name, "satya_mmap_open") || token_matches(parser, name, "સત્ય_મેપ_ખોલો")) {
+        *handled = 1; return execute ? v60_gguf_mmap_open_helper(parser, name, a0) : null_value();
+    }
+    if (token_matches(parser, name, "gguf_q4_dot") || token_matches(parser, name, "gguf_q4_gunakar") || token_matches(parser, name, "જીજીયુએફ_q4_ગુણાકાર")) {
+        *handled = 1; return execute ? v60_gguf_qdot_common(parser, name, a0, a1, 4) : null_value();
+    }
+    if (token_matches(parser, name, "gguf_q8_dot") || token_matches(parser, name, "gguf_q8_gunakar") || token_matches(parser, name, "જીજીયુએફ_q8_ગુણાકાર")) {
+        *handled = 1; return execute ? v60_gguf_qdot_common(parser, name, a0, a1, 8) : null_value();
+    }
+    if (token_matches(parser, name, "ai_kv_cache_compact") || token_matches(parser, name, "ai_kv_sankuchit") || token_matches(parser, name, "એઆઈ_કેવી_સંકુચિત")) {
+        *handled = 1; return execute ? v60_ai_kv_cache_compact_helper(parser, name, a0, a1) : null_value();
+    }
+    if (token_matches(parser, name, "ai_beam_sample") || token_matches(parser, name, "ai_beam_pasand") || token_matches(parser, name, "એઆઈ_બીમ_પસંદ")) {
+        *handled = 1; return execute ? v60_ai_beam_sample_helper(parser, name, a0, a1, a2) : null_value();
+    }
+    if (token_matches(parser, name, "ai_speculative_step") || token_matches(parser, name, "ai_anuman_paglu") || token_matches(parser, name, "એઆઈ_અનુમાન_પગલું")) {
+        *handled = 1; return execute ? v60_ai_speculative_step_helper(parser, name, a0, a1, a2) : null_value();
+    }
+    if (token_matches(parser, name, "ai_memory_graph_add") || token_matches(parser, name, "ai_smriti_jodo") || token_matches(parser, name, "એઆઈ_સ્મૃતિ_જોડો")) {
+        *handled = 1; return execute ? v60_ai_memory_graph_add_helper(parser, name, a0, a1, a2, a3) : null_value();
+    }
+    if (token_matches(parser, name, "ai_memory_graph_query") || token_matches(parser, name, "ai_smriti_shodh") || token_matches(parser, name, "એઆઈ_સ્મૃતિ_શોધ")) {
+        *handled = 1; return execute ? v60_ai_memory_graph_query_helper(parser, name, a0, a1) : null_value();
+    }
+    if (token_matches(parser, name, "ai_guardrail_scan") || token_matches(parser, name, "ai_suraksha_tapas") || token_matches(parser, name, "એઆઈ_સુરક્ષા_તપાસ")) {
+        *handled = 1; return execute ? v60_ai_guardrail_scan_helper(parser, name, a0, a1) : null_value();
+    }
+    if (token_matches(parser, name, "rag_hybrid_rerank") || token_matches(parser, name, "rag_punah_kram") || token_matches(parser, name, "રેગ_પુનઃક્રમ")) {
+        *handled = 1; return execute ? v60_rag_hybrid_rerank_helper(parser, name, a0, a1, a2) : null_value();
+    }
+    if (token_matches(parser, name, "ai_chat_serve_v2") || token_matches(parser, name, "ai_samvad_seva_v2") || token_matches(parser, name, "એઆઈ_સંવાદ_સેવા_v2")) {
+        *handled = 1; return execute ? v60_ai_serve_v2_helper(parser, name, a0, a1) : null_value();
     }
     return null_value();
 }

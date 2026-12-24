@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 if(POLICY CMP0091)
     cmake_policy(SET CMP0091 NEW)
 endif()
-project(gujaratilang VERSION 5.9.0 LANGUAGES C)
+project(gujaratilang VERSION 6.0.0 LANGUAGES C)
 
 include(CTest)
 
@@ -1611,7 +1611,42 @@ if(BUILD_TESTING)
             v590_trilingual_v590_gujarati
             v590_kit_raft_cluster_run
             v590_kit_vulkan_live_run
-            v590_kit_wayland_rpa_run)
+            v590_kit_wayland_rpa_run
+            v600_version_cli_600
+            v600_phase1_gguf_mmap_open
+            v600_phase1_gguf_q4_q8_dot
+            v600_phase1_kv_cache_compact
+            v600_phase1_ai_beam_sample
+            v600_phase2_speculative_step
+            v600_phase2_memory_graph
+            v600_phase2_guardrail_scan
+            v600_phase2_rag_hybrid_rerank
+            v600_phase2_ai_serve_v2_routes
+            v600_phase3_hpixel_studio_init
+            v600_phase3_hpixel_watch_check
+            v600_phase3_hpixel_ws_broadcast
+            v600_cli_hpixel_dev
+            v600_phase4_vk_pipeline_and_kernels
+            v600_phase4_gpu_command_graph_dag
+            v600_cli_gpu_bench_dag
+            v600_phase5_raft_append_tcp
+            v600_phase5_raft_snapshot_save_load
+            v600_phase5_raft_heartbeat_failover
+            v600_cli_vm_cluster_raft
+            v600_phase6_aot_class_closure_lowering
+            v600_cli_aot_emit_c_oop
+            v600_phase7_vm_status_v6
+            v600_phase7_vm_trace_and_memory_stats
+            v600_phase7_vm_profile_ic_hit_rate
+            v600_phase8_wayland_portal_quartz
+            v600_phase8_camera_decode_and_hid_parse
+            v600_cli_hw_scan_deep
+            v600_phase9_dap_watchpoints_and_speedscope
+            v600_trilingual_v600_roman
+            v600_trilingual_v600_gujarati
+            v600_kit_v6_ai_studio_run
+            v600_kit_vulkan_dag_run
+            v600_kit_aot_oop_run)
         add_test(
             NAME ${test_case}
             COMMAND "${CMAKE_COMMAND}"

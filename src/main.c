@@ -332,14 +332,14 @@ int main(int argc, char **argv)
 #endif
 #endif
     if (argc >= 2 && (strcmp(argv[1], "--version") == 0 || strcmp(argv[1], "-v") == 0)) {
-        printf("5.9.0\n");
+        printf("6.0.0\n");
         return EXIT_SUCCESS;
     }
     if (argc >= 2 && (strcmp(argv[1], "--help") == 0 || strcmp(argv[1], "-h") == 0 || strcmp(argv[1], "help") == 0 || strcmp(argv[1], "મદદ") == 0)) {
-        printf("GujaratiLang v5.9.0 — The Sovereign Gujarati Programming Language\n");
+        printf("GujaratiLang v6.0.0 — The Sovereign Gujarati Programming Language\n");
         printf("Usage:\n");
-        printf("  gujarati <file.gj|file.gjbc>             Run via Veg-VM v5 fast execution path\n");
-        printf("  gujarati --vm <file.gj>                  Run explicitly via Veg-VM v5 bytecode engine\n");
+        printf("  gujarati <file.gj|file.gjbc>             Run via Veg-VM v6 fast execution path\n");
+        printf("  gujarati --vm <file.gj>                  Run explicitly via Veg-VM v6 bytecode engine\n");
         printf("  gujarati --no-vm <file.gj>               Run via AST interpreter\n");
         printf("  gujarati --aot <file.gj> [-o out.exe]    Compile .gj + stdlib to native executable\n");
         printf("  gujarati --repl                          Start interactive REPL\n");
@@ -513,6 +513,23 @@ int main(int argc, char **argv)
     if (argc >= 2 && (strcmp(argv[1], "kit:wayland-rpa") == 0 || strcmp(argv[1], "new:wayland-rpa") == 0)) {
         return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_wayland_rpa", "wayland-rpa");
     }
+    if (argc >= 2 && (strcmp(argv[1], "kit:v6-ai-studio") == 0 || strcmp(argv[1], "new:v6-ai-studio") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_v6_ai_studio", "v6-ai-studio");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:vulkan-dag") == 0 || strcmp(argv[1], "new:vulkan-dag") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_vulkan_dag", "vulkan-dag");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "kit:aot-oop") == 0 || strcmp(argv[1], "new:aot-oop") == 0)) {
+        return run_cli_new_starter_kit((argc >= 3 && argv[2][0] != '-') ? argv[2] : "my_aot_oop", "aot-oop");
+    }
+    if (argc >= 2 && (strcmp(argv[1], "hpixel:dev") == 0 || strcmp(argv[1], "એચપિક્સેલ:વિકાસ") == 0)) {
+        const char *pstr = NULL;
+        const char *app_hp = (argc >= 3 && argv[2][0] != '-') ? argv[2] : "App.hp";
+        for (int i = 2; i + 1 < argc; i++) {
+            if (strcmp(argv[i], "--port") == 0) pstr = argv[i + 1];
+        }
+        return run_cli_hpixel_dev(app_hp, pstr, v49_argv_has_flag(argc, argv, "--once"));
+    }
     if (argc >= 2 && (strcmp(argv[1], "ai:serve") == 0 || strcmp(argv[1], "એઆઈ:સેવા") == 0)) {
         const char *pstr = NULL, *mstr = NULL;
         for (int i = 2; i + 1 < argc; i++) {
@@ -535,6 +552,7 @@ int main(int argc, char **argv)
             if (strcmp(argv[i], "--port") == 0) pstr = argv[i + 1];
             else if (strcmp(argv[i], "--join") == 0) jstr = argv[i + 1];
         }
+        if (v49_argv_has_flag(argc, argv, "--raft")) jstr = "--raft";
         return run_cli_vm_cluster(pstr, jstr, v49_argv_has_flag(argc, argv, "--once"));
     }
     if (argc >= 2 && (strcmp(argv[1], "vm:profile") == 0 || strcmp(argv[1], "વેગ:પ્રોફાઇલ") == 0)) {
@@ -548,10 +566,11 @@ int main(int argc, char **argv)
         return run_cli_gpu_info_or_bench(0);
     }
     if (argc >= 2 && (strcmp(argv[1], "gpu:bench") == 0 || strcmp(argv[1], "જીપીયુ:બેન્ચ") == 0)) {
-        return run_cli_gpu_info_or_bench(v49_argv_has_flag(argc, argv, "--spirv") ? 2 : 1);
+        int mode = v49_argv_has_flag(argc, argv, "--dag") ? 3 : (v49_argv_has_flag(argc, argv, "--spirv") ? 2 : 1);
+        return run_cli_gpu_info_or_bench(mode);
     }
     if (argc >= 2 && (strcmp(argv[1], "hw:scan") == 0 || strcmp(argv[1], "યંત્ર:તપાસ") == 0)) {
-        return run_cli_hw_scan();
+        return v49_argv_has_flag(argc, argv, "--deep") ? run_cli_hw_scan_deep() : run_cli_hw_scan();
     }
     if (argc >= 2 && (strcmp(argv[1], "win:rpa") == 0 || strcmp(argv[1], "તંત્ર:આરપીએ") == 0)) {
         const char *act = (argc >= 3 && argv[2][0] != '-') ? argv[2] : "mouse";

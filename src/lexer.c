@@ -3427,6 +3427,40 @@ static int is_builtin_v58(Parser *parser, Token name)
     return 0;
 }
 
+/* === GujaratiLang v6.0.0: Zero-Copy GGUF, Guardrails, HPixel Studio, Vulkan DAG, Raft TCP, Veg-VM v6, Wayland/HID === */
+static int is_builtin_v60(Parser *parser, Token name)
+{
+    if (token_matches(parser, name, "gguf_mmap_open") || token_matches(parser, name, "satya_mmap_open") || token_matches(parser, name, "સત્ય_મેપ_ખોલો")) return 1;
+    if (token_matches(parser, name, "gguf_q4_dot") || token_matches(parser, name, "gguf_q4_gunakar") || token_matches(parser, name, "જીજીયુએફ_q4_ગુણાકાર")) return 1;
+    if (token_matches(parser, name, "gguf_q8_dot") || token_matches(parser, name, "gguf_q8_gunakar") || token_matches(parser, name, "જીજીયુએફ_q8_ગુણાકાર")) return 1;
+    if (token_matches(parser, name, "ai_kv_cache_compact") || token_matches(parser, name, "ai_kv_sankuchit") || token_matches(parser, name, "એઆઈ_કેવી_સંકુચિત")) return 1;
+    if (token_matches(parser, name, "ai_beam_sample") || token_matches(parser, name, "ai_beam_pasand") || token_matches(parser, name, "એઆઈ_બીમ_પસંદ")) return 1;
+    if (token_matches(parser, name, "ai_speculative_step") || token_matches(parser, name, "ai_anuman_paglu") || token_matches(parser, name, "એઆઈ_અનુમાન_પગલું")) return 1;
+    if (token_matches(parser, name, "ai_memory_graph_add") || token_matches(parser, name, "ai_smriti_jodo") || token_matches(parser, name, "એઆઈ_સ્મૃતિ_જોડો")) return 1;
+    if (token_matches(parser, name, "ai_memory_graph_query") || token_matches(parser, name, "ai_smriti_shodh") || token_matches(parser, name, "એઆઈ_સ્મૃતિ_શોધ")) return 1;
+    if (token_matches(parser, name, "ai_guardrail_scan") || token_matches(parser, name, "ai_suraksha_tapas") || token_matches(parser, name, "એઆઈ_સુરક્ષા_તપાસ")) return 1;
+    if (token_matches(parser, name, "rag_hybrid_rerank") || token_matches(parser, name, "rag_punah_kram") || token_matches(parser, name, "રેગ_પુનઃક્રમ")) return 1;
+    if (token_matches(parser, name, "ai_chat_serve_v2") || token_matches(parser, name, "ai_samvad_seva_v2") || token_matches(parser, name, "એઆઈ_સંવાદ_સેવા_v2")) return 1;
+    if (token_matches(parser, name, "hpixel_studio_init") || token_matches(parser, name, "hpixel_studio_banavo") || token_matches(parser, name, "એચપિક્સેલ_સ્ટુડિયો_બનાવો")) return 1;
+    if (token_matches(parser, name, "hpixel_watch_check") || token_matches(parser, name, "hpixel_jovo") || token_matches(parser, name, "એચપિક્સેલ_જોવો")) return 1;
+    if (token_matches(parser, name, "hpixel_ws_broadcast") || token_matches(parser, name, "hpixel_ws_prasaran") || token_matches(parser, name, "એચપિક્સેલ_ડબલ્યુએસ_પ્રસારણ")) return 1;
+    if (token_matches(parser, name, "gpu_vk_pipeline_build") || token_matches(parser, name, "gpu_vk_pipeline_banavo") || token_matches(parser, name, "જીપીયુ_વલ્કન_પાઇપલાઇન")) return 1;
+    if (token_matches(parser, name, "gpu_command_graph_create") || token_matches(parser, name, "gpu_aadesh_naksho_banavo") || token_matches(parser, name, "જીપીયુ_આદેશ_નકશો_બનાવો")) return 1;
+    if (token_matches(parser, name, "gpu_command_graph_add") || token_matches(parser, name, "gpu_aadesh_naksho_jodo") || token_matches(parser, name, "જીપીયુ_આદેશ_નકશો_જોડો")) return 1;
+    if (token_matches(parser, name, "gpu_command_graph_exec") || token_matches(parser, name, "gpu_aadesh_naksho_chalavo") || token_matches(parser, name, "જીપીયુ_આદેશ_નકશો_ચલાવો")) return 1;
+    if (token_matches(parser, name, "vm_cluster_raft_append_tcp") || token_matches(parser, name, "veg_cluster_raft_tcp") || token_matches(parser, name, "વેગ_ક્લસ્ટર_રાફ્ટ_ટીસીપી")) return 1;
+    if (token_matches(parser, name, "vm_cluster_snapshot_save") || token_matches(parser, name, "veg_cluster_snapshot_sakho") || token_matches(parser, name, "વેગ_ક્લસ્ટર_સ્નેપશોટ_સાચવો")) return 1;
+    if (token_matches(parser, name, "vm_cluster_snapshot_load") || token_matches(parser, name, "veg_cluster_snapshot_vancho") || token_matches(parser, name, "વેગ_ક્લસ્ટર_સ્નેપશોટ_વાંચો")) return 1;
+    if (token_matches(parser, name, "vm_cluster_heartbeat") || token_matches(parser, name, "veg_cluster_heartbeat") || token_matches(parser, name, "વેગ_ક્લસ્ટર_ધબકારા")) return 1;
+    if (token_matches(parser, name, "vm_trace_record") || token_matches(parser, name, "veg_trace_nondho") || token_matches(parser, name, "વેગ_ટ્રેસ_નોંધો")) return 1;
+    if (token_matches(parser, name, "vm_memory_stats") || token_matches(parser, name, "veg_smriti_mahiti") || token_matches(parser, name, "વેગ_સ્મૃતિ_માહિતી")) return 1;
+    if (token_matches(parser, name, "win_wayland_portal_probe") || token_matches(parser, name, "tantra_wayland_portal") || token_matches(parser, name, "તંત્ર_વેલેન્ડ_પોર્ટલ")) return 1;
+    if (token_matches(parser, name, "hw_camera_frame_decode") || token_matches(parser, name, "hw_camera_frame_ukelo") || token_matches(parser, name, "યંત્ર_કેમેરા_ફ્રેમ_ઉકેલો")) return 1;
+    if (token_matches(parser, name, "win_quartz_event_test") || token_matches(parser, name, "tantra_quartz_parikshan") || token_matches(parser, name, "તંત્ર_ક્વાર્ટઝ_પરીક્ષણ")) return 1;
+    if (token_matches(parser, name, "hw_usb_hid_report_parse") || token_matches(parser, name, "hw_usb_hid_visheshan") || token_matches(parser, name, "યંત્ર_યુએસબી_હિડ_વિશ્લેષણ")) return 1;
+    return 0;
+}
+
 /* === GujaratiLang v5.9.0: Raft Clustering, Vulkan Caps/Reductions & Wayland/Camera === */
 static int is_builtin_v59(Parser *parser, Token name)
 {
@@ -4264,6 +4298,7 @@ static int is_builtin_v40(Parser *parser, Token name)
 
 int is_builtin_function_name(Parser *parser, Token name)
 {
+    if (is_builtin_v60(parser, name)) return 1;
     if (is_builtin_v59(parser, name)) return 1;
     if (is_builtin_v58(parser, name)) return 1;
     if (is_builtin_v57(parser, name)) return 1;

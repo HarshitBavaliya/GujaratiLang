@@ -43,6 +43,7 @@ typedef SOCKET socket_t;
 #include <netdb.h>
 #include <strings.h>
 #include <fcntl.h>
+#include <sys/mman.h>
 #ifndef MAX_PATH
 #define MAX_PATH 1024
 #endif
@@ -1333,5 +1334,14 @@ int run_cli_hpixel_serve(const char *dist_dir, const char *port_str, int once_mo
 Value parse_v590_vm_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
 Value parse_v590_gpu_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
 Value parse_v590_hw_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+
+/* === GujaratiLang v6.0.0 Shared Prototypes (Zero-Copy GGUF mmap, Agentic Guardrails, HPixel Studio, Vulkan Compute DAG, Raft Snapshots, AOT OOP/Closures, Veg-VM v6, HID/Wayland, DAP Watchpoints) === */
+Value parse_v600_ai_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+Value parse_v600_net_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+Value parse_v600_gpu_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+Value parse_v600_vm_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+Value parse_v600_hw_builtins(Parser *parser, Token name, Value *arguments, size_t argument_count, int execute, int *handled);
+int run_cli_hpixel_dev(const char *app_hp, const char *port_str, int once_mode);
+int run_cli_hw_scan_deep(void);
 
 #endif /* GJ_INTERNAL_H */

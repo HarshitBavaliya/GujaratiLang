@@ -1,8 +1,35 @@
-// Zero-dependency VS Code extension host for GujaratiLang (v5.6.0 Vidya-IDE v2 + Live F5 Vidya-DAP)
+// Zero-dependency VS Code extension host for GujaratiLang (v6.0.0 Vidya-IDE v6 + Live F5 Vidya-DAP)
 const vscode = require("vscode");
 const { spawn } = require("child_process");
 
 const BUILTIN_DOCS = [
+  { name: "gguf_mmap_open", sig: "gguf_mmap_open(path)", doc: "Zero-copy OS mmap / CreateFileMappingA GGUF v2/v3 model loader." },
+  { name: "gguf_q4_dot", sig: "gguf_q4_dot(weights, inputs)", doc: "4-bit quantized block dot product kernel with RMSE & scale telemetry." },
+  { name: "gguf_q8_dot", sig: "gguf_q8_dot(weights, inputs)", doc: "8-bit quantized block dot product kernel." },
+  { name: "ai_kv_cache_compact", sig: "ai_kv_cache_compact(cache_or_keys, keep_ratio_or_max)", doc: "Sliding sink + recent KV-cache compaction preserving prefix tokens." },
+  { name: "ai_beam_sample", sig: "ai_beam_sample(logits, beam_width, temp)", doc: "Top-k beam search sampler returning sorted beams, logprobs, and entropy." },
+  { name: "ai_speculative_step", sig: "ai_speculative_step(draft_tokens, target_tokens, opts)", doc: "Speculative decoding draft verification step returning acceptance rate and speedup." },
+  { name: "ai_memory_graph_add", sig: "ai_memory_graph_add(sub, rel, obj, weight)", doc: "Add a weighted directed triple edge to the Sovereign AI agent memory graph." },
+  { name: "ai_memory_graph_query", sig: "ai_memory_graph_query(entity, max_hops)", doc: "Query 1-hop/2-hop knowledge triples from the agent memory graph." },
+  { name: "ai_guardrail_scan", sig: "ai_guardrail_scan(text, opts)", doc: "Prompt-injection, secret-leak, and unsafe-command guardrail scanner." },
+  { name: "rag_hybrid_rerank", sig: "rag_hybrid_rerank(search_result, query, topk)", doc: "Second-stage Reciprocal Rank Fusion (RRF) + exact match RAG reranker." },
+  { name: "hpixel_studio_init", sig: "hpixel_studio_init(dir, app_name)", doc: "Scaffold a reactive HPixel + GujaratiLang v6 fullstack studio workspace." },
+  { name: "hpixel_watch_check", sig: "hpixel_watch_check(path, prev_mtime)", doc: "Inspect file modification timestamp for HPixel hot-reload." },
+  { name: "hpixel_ws_broadcast", sig: "hpixel_ws_broadcast(store_name, delta)", doc: "Broadcast a reactive HPixel store delta frame over RFC 6455 /ws/hpixel." },
+  { name: "gpu_vk_pipeline_build", sig: "gpu_vk_pipeline_build(shader_or_expr, opts)", doc: "Compile SPIR-V compute shader and build a Vulkan pipeline descriptor." },
+  { name: "gpu_command_graph_create", sig: "gpu_command_graph_create(name)", doc: "Create a GPU compute DAG for dependency-ordered kernel execution." },
+  { name: "gpu_command_graph_add", sig: "gpu_command_graph_add(graph, op, inputs, dep_node)", doc: "Append a kernel node (rms_norm, silu, softmax_pass, gelu) to a GPU DAG." },
+  { name: "gpu_command_graph_exec", sig: "gpu_command_graph_exec(graph)", doc: "Execute all topological stages of a GPU compute DAG with automatic barriers." },
+  { name: "vm_cluster_raft_append_tcp", sig: "vm_cluster_raft_append_tcp(cluster, key, val)", doc: "Append and commit a Raft log entry via framed APPEND_ENTRIES TCP loopback." },
+  { name: "vm_cluster_snapshot_save", sig: "vm_cluster_snapshot_save(cluster, path)", doc: "Persist Raft term, leader, and replicated log snapshot to disk." },
+  { name: "vm_cluster_snapshot_load", sig: "vm_cluster_snapshot_load(cluster, path)", doc: "Restore Raft log state from a saved snapshot file." },
+  { name: "vm_cluster_heartbeat", sig: "vm_cluster_heartbeat(cluster, failed_node_idx)", doc: "Verify cluster quorum heartbeat and trigger instant leader re-election on failure." },
+  { name: "vm_trace_record", sig: "vm_trace_record(label, iters)", doc: "Record Veg-VM v6 trace IR ops, loop specializations, and unified IC hit rate." },
+  { name: "vm_memory_stats", sig: "vm_memory_stats()", doc: "Return Veg-VM v6 string/list/dict pool and GC arena memory telemetry." },
+  { name: "win_wayland_portal_probe", sig: "win_wayland_portal_probe()", doc: "Probe xdg-desktop-portal, Win32 UIA/DXGI, and macOS Quartz capture capabilities." },
+  { name: "hw_camera_frame_decode", sig: "hw_camera_frame_decode(format, width, height)", doc: "Decode YUYV422 camera frames to RGB888 sample pixels." },
+  { name: "win_quartz_event_test", sig: "win_quartz_event_test(event_type, opts)", doc: "Non-intrusive cross-OS accessibility & Quartz input readiness test." },
+  { name: "hw_usb_hid_report_parse", sig: "hw_usb_hid_report_parse(report_bytes_or_hex)", doc: "Parse USB HID descriptor/report packets into usage page, buttons, and dx/dy axes." },
   { name: "vm_chan_create", sig: "vm_chan_create(capacity, policy)", doc: "Create a thread-safe bounded Veg-VM channel ('drop_newest', 'drop_oldest', 'block', 'error')." },
   { name: "vm_supervisor_create", sig: "vm_supervisor_create(strategy, max_restarts)", doc: "Create an OTP-style Veg-VM actor supervision tree ('one_for_one' or 'all_for_one')." },
   { name: "dap_handle_packet", sig: "dap_handle_packet(session, request_json)", doc: "Process a Debug Adapter Protocol JSON-RPC request in Vidya-DAP." },

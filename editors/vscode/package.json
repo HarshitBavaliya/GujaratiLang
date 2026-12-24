@@ -1,8 +1,8 @@
 {
   "name": "gujarati",
   "displayName": "GujaratiLang",
-  "description": "Syntax highlighting, autocomplete, signature help, go-to-definition, F5 Vidya-DAP debugging, and diagnostics for GujaratiLang (v5.9.0 Raft Replication, Live Vulkan Caps, Wayland/Camera Probes & Hybrid AI/HPixel).",
-  "version": "5.9.0",
+  "description": "Syntax highlighting, autocomplete, signature help, go-to-definition, F5 Vidya-DAP v6 (watchpoints & Speedscope), and diagnostics for GujaratiLang (v6.0.0 Sovereign AI v2, Reactive HPixel, Vulkan Compute DAG, Raft TCP, AOT OOP & Veg-VM v6).",
+  "version": "6.0.0",
   "main": "./extension.js",
   "activationEvents": [
     "onLanguage:gujarati"
@@ -88,8 +88,15 @@
           {
             "type": "gujarati",
             "request": "launch",
-            "name": "Debug Active GujaratiLang File",
+            "name": "Debug Active GujaratiLang File (Vidya-DAP v6)",
             "program": "${file}"
+          },
+          {
+            "type": "gujarati",
+            "request": "launch",
+            "name": "Debug GujaratiLang with Watchpoints",
+            "program": "${file}",
+            "stopOnEntry": true
           }
         ]
       }

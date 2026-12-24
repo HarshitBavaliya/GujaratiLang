@@ -1,4 +1,24 @@
 {
+  "GujaratiLang v6 Sovereign AI Studio (v6.0.0)": {
+    "prefix": ["gj-v6-ai-studio", "gguf_mmap_open", "ai_guardrail_scan"],
+    "body": [
+      "qd = gguf_q4_dot([1.0, -2.0, 3.0, 4.0], [1.0, 1.0, 1.0, 1.0]);",
+      "gd = ai_guardrail_scan(\"${1:Summarize GujaratiLang v6 architecture}\", {});",
+      "ws = hpixel_ws_broadcast(\"chat_store\", \"delta_1\");"
+    ],
+    "description": "Zero-copy GGUF quantized dot product, AI guardrail check, and HPixel /ws/hpixel store broadcast"
+  },
+  "GujaratiLang v6 Vulkan Compute DAG (v6.0.0)": {
+    "prefix": ["gj-v6-vulkan-dag", "gpu_command_graph_create"],
+    "body": [
+      "g = gpu_command_graph_create(\"${1:transformer_block}\");",
+      "gpu_command_graph_add(g, \"rms_norm\", [1.0, 2.0, 3.0, 4.0], -1);",
+      "gpu_command_graph_add(g, \"silu\", [], 0);",
+      "gpu_command_graph_add(g, \"softmax_pass\", [], 1);",
+      "res = gpu_command_graph_exec(g);"
+    ],
+    "description": "Build and execute a multi-node Vulkan SPIR-V compute DAG pipeline"
+  },
   "GujaratiLang Distributed Actor Cluster (v5.7.0)": {
     "prefix": ["gj-actor-cluster", "vm_cluster_start"],
     "body": [

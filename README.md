@@ -1,6 +1,6 @@
 # GujaratiLang
 
-**GujaratiLang (`v5.9.0`)** is a trilingual, zero-dependency programming language runtime implemented in modular pure ANSI C99 (**11 source units**), featuring **Raft Cluster Replication**, **Live Vulkan Compute Caps & GELU/Reductions**, **Wayland/AT-SPI/Quartz RPA & Camera Bus Probes**, **`Veg-VM` Property/Method Inline Caches & Conditional DAP Breakpoints**, plus **Hybrid BM25+Vector RAG, Tool-Calling AI Agents, GPU Attention, Live `/v1/chat/completions` SSE Server**, and **Native HPixel Fullstack Runtime**.
+**GujaratiLang (`v6.0.0`)** is a trilingual, zero-dependency programming language runtime implemented in modular pure ANSI C99 (**11 source units**), featuring **Sovereign AI v2** (zero-copy `mmap` GGUF, Q4/Q8 kernels, KV compaction, beam & speculative decoding, memory graph, prompt guardrails, hybrid RAG rerank & `/v1/models` + `/v1/embeddings`), **Reactive HPixel Studio v2** (`hpixel:dev`, RFC 6455 `/ws/hpixel` store sync), **Vulkan Compute Command DAG** (`rms_norm`, `silu`, `softmax_pass`), **Raft TCP Append & Snapshots**, **AOT Class & Closure Lowering**, **`Veg-VM v6` Trace Recorder & Speedscope Profiling**, **Wayland Portal / Camera Decode / HID Parsing**, and **Vidya-IDE v6 DAP Watchpoints**.
 
 New to GujaratiLang? Visit the official website and try the interactive playground at [gujaratilang.hp-square.com](https://gujaratilang.hp-square.com/), or start with the [beginner tutorial](docs/tutorial.md). If
 you use Visual Studio Code, install the
@@ -11,13 +11,23 @@ you use Visual Studio Code, install the
 Whether you are writing applications in GujaratiLang or contributing to the C99 engine itself, explore our comprehensive developer guides:
 
 - 🎮 **[Game Development Guide](docs/GAME_DEV.md)**: Build 2D/3D games with Khel-Window, Khel-2D, Gati v2 physics, Niyantran v2 ECS, Dhwani-SFX, Khel-Web HTML5 bundling, Khel-3D & Underbash-Setu.
-- 🚀 **[Getting Started Guide](docs/GETTING_STARTED.md)**: Quick installation, writing programs across all 3 language styles, REPL usage, and scaffolding projects with the 65 pre-coded starter kits.
+- 🚀 **[Getting Started Guide](docs/GETTING_STARTED.md)**: Quick installation, writing programs across all 3 language styles, REPL usage, and scaffolding projects with the 68 pre-coded starter kits.
 - 🛠️ **[Core Engine Developer Guide](docs/DEVELOPER_GUIDE.md)**: Definitive guide for contributing to the C99 interpreter, compiler, build workflows (MSVC / GCC / Clang), and a step-by-step tutorial on adding new built-in functions.
 - 🏛️ **[Runtime Architecture](docs/ARCHITECTURE.md)**: Deep dive into lexical analysis, recursive descent AST parsing, the tagged union `Value` system, environment scoping, and zero-dependency subsystems.
 - 📖 **[Complete Language Reference](docs/LANGUAGE_REFERENCE.md)**: Exhaustive catalog of trilingual keywords, operators, control flow, object-oriented classes, and standard library built-ins.
 - 🤝 **[Contributing Guidelines](CONTRIBUTING.md)**: Code of conduct, pull request checklist, and quality assurance rules (C99 purity, trilingual parity, 100% test pass rate).
 
 ## Current features
+
+### What's New in v6.0.0: 50-Point Sovereign AI v2, HPixel Studio Sync, Vulkan Compute DAG, Raft TCP/Snapshots, AOT OOP & Veg-VM v6 (1,622 Automated Tests Milestone)
+
+GujaratiLang **v6.0.0** is a major 10-phase, 50-point release reaching **1,622 Automated Tests (100% Pass Rate)** across **11 modular C99 files** with zero external dependencies:
+
+- **Phase 1 & 2 — Sovereign AI v2 (`src/ai.c`)**: Zero-copy OS `mmap`/`CreateFileMappingA` GGUF loader (`gguf_mmap_open`), 4-bit/8-bit dot kernels (`gguf_q4_dot`, `gguf_q8_dot`), sliding KV-cache compaction (`ai_kv_cache_compact`), beam & speculative decoding (`ai_beam_sample`, `ai_speculative_step`), 2-hop agent memory graph (`ai_memory_graph_add`, `ai_memory_graph_query`), prompt-injection/secret guardrails (`ai_guardrail_scan`), RRF RAG reranking (`rag_hybrid_rerank`), plus `/v1/models` and `/v1/embeddings` routes in `ai:serve`.
+- **Phase 3 — Reactive HPixel Studio v2 (`src/net.c` + `HarshitBavaliya/hpixel`)**: Scaffolding (`hpixel_studio_init`), hot-reload file watching (`hpixel_watch_check`), RFC 6455 WebSocket store broadcasting over `/ws/hpixel` (`hpixel_ws_broadcast`), CLI `gujarati hpixel:dev <App.hp> [--once]`, and `subscribeStore()` + streaming `streamChat()` in `D:\hpixel\src\gj-bridge.ts`.
+- **Phase 4 — Vulkan Compute DAG (`src/gpu.c`)**: SPIR-V pipeline builder (`gpu_vk_pipeline_build`), dependency-ordered DAG executor (`gpu_command_graph_create`, `gpu_command_graph_add`, `gpu_command_graph_exec`), `silu`, `rms_norm`, and `softmax_pass` compute kernels, plus `gujarati gpu:bench --dag`.
+- **Phase 5, 6, 7 & 9 — Raft TCP, AOT OOP, Veg-VM v6 & Vidya-IDE v6 (`src/vm.c`, `src/ai.c`, `editors/vscode`)**: Framed TCP `APPEND_ENTRIES` replication (`vm_cluster_raft_append_tcp`), snapshot save/load (`vm_cluster_snapshot_save`/`load`), leader heartbeat failover (`vm_cluster_heartbeat`, `gujarati vm:cluster --raft --once`), native `--aot` C99 `GjClass_*` struct & `GjEnv_*` closure lowering, `Veg-VM v6` trace recorder & memory pool telemetry (`vm_trace_record`, `vm_memory_stats`, `ic_hit_rate`), Speedscope flame JSON export, DAP `setDataBreakpoints`/`setExceptionBreakpoints`, and VS Code `6.0.0`.
+- **Phase 8 & 10 — Cross-OS Hardware, Starter Kits 66–68 & Test Suite (`src/win32_hw.c`)**: Wayland portal probe (`win_wayland_portal_probe`), YUYV422 camera frame decode (`hw_camera_frame_decode`), Quartz/accessibility check (`win_quartz_event_test`), USB HID descriptor/report parser (`hw_usb_hid_report_parse`), `gujarati hw:scan --deep`, Starter Kits 66–68 (`--kit=v6-ai-studio`, `--kit=vulkan-dag`, `--kit=aot-oop`), and **35 new `v600_*` CTest suites** (**1,622 total**).
 
 ### What's New in v5.9.0: Raft Quorum Replication, Live Vulkan Caps & Reductions, Wayland/Camera Probes & Method Inline Cache (1,587 Automated Tests Milestone)
 
